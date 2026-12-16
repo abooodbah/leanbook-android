@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The desktop app's Japanese (assets/reader/text.js), word for word.
+     Android-only strings stay English (AppStringsTest). -->
+<resources>
+    <string name="empty_title">ライブラリもアカウントも不要で EPUB の本を読めます。</string>
+    <string name="empty_message">.epub ファイルを開くと、ここで読めます。LeanBook は本の中のスクリプトを実行せず、本が指し示すものを取得しません。</string>
+    <string name="open_book">本を開く</string>
+</resources>
