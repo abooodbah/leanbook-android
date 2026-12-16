@@ -1,0 +1,61 @@
+# Progress
+
+Updated with every merge. The next session starts here.
+
+## The request
+
+Build LeanBook for Android: a read-only EPUB reader, the Android version of
+desktop LeanBook, started from LeanDoc for Android 0.4.0 as the skeleton
+(`docs/ORIGIN.md`). Desktop LeanBook has no `v0.1.0` tag yet, so everything
+is ported from commit `be1a1de`, its main head when this round started.
+Decisions are in `docs/SPEC.md`.
+
+## Plan
+
+One pull request per step. Each starts with a commit that holds only tests
+and fails in CI, then the code, then any further tests. Each is merged when
+CI is green. Branch names start with `book/`.
+
+1. Skeleton: the renamed project, CI on an emulator at API 34 and API 26,
+   licence notices, `docs/ORIGIN.md`, `docs/SPEC.md`, this file, and an
+   empty screen with an Open button.
+2. Core: the desktop core built with the NDK, the JNI layer, a test that the
+   core built for Android gives byte-identical output to the desktop core
+   for every generated book, and damaged files run in CI.
+3. Reading: the reader page, the host addresses and refusals, "Open with"
+   and the Open button, the safety tests, contents, the scrolling view,
+   links and footnotes, and the remembered place.
+4. Phone features: the paged view, Find, the text settings, themes,
+   languages and the settings sheet.
+5. Store and site: `store/`, fastlane metadata, `store/closed-test.md`, the
+   site, and a README with measured numbers.
+6. Version 0.1.0: the version pull request, `docs/releases/v0.1.0.md`,
+   `CHANGELOG.md`, and the tag and release commands below.
+
+## Done
+
+(nothing merged yet)
+
+## In progress
+
+- Step 1, branch `book/skeleton`.
+
+## Remaining
+
+Steps 2 to 6.
+
+## Known gaps
+
+- None recorded yet.
+
+## Measured numbers
+
+None yet. Every number will come from an emulator in CI, and says so.
+
+## Decisions made
+
+- The repository is public; GitHub's standard runners cost nothing.
+- The app origin is the desktop Windows host's `https://app.leanbook.invalid/`
+  (`docs/SPEC.md` section 3).
+- One book at a time and no recent-files list, as LeanDoc for Android keeps
+  none (`docs/SPEC.md` section 5).
