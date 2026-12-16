@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's own text. English is the fallback: values-zh-rCN and values-ja
+     translate only the strings the desktop app translates, with the
+     desktop's words (assets/reader/text.js), and AppStringsTest lists the
+     rest. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="app_name" translatable="false">LeanBook</string>
+
+    <!-- The empty screen: the desktop's empty.title, empty.message and
+         empty.openButton. -->
+    <string name="empty_title">Read EPUB books without a library or an account.</string>
+    <string name="empty_message">Open an .epub file to read it here. LeanBook does not run scripts in a book or fetch anything the book points to.</string>
+    <string name="open_book">Open a book</string>
+
+    <!-- Shown when the Open button finds no file picker. -->
+    <string name="no_file_picker">This device has no file picker.</string>
+</resources>

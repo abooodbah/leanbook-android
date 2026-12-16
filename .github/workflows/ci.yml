@@ -1,0 +1,207 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Each commit gets its own run, so a commit that only adds failing tests keeps
+# its red result next to the fix that follows it.
+concurrency:
+  group: ci-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Lint, unit tests, release build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Lint, unit tests, release APK and bundle
+        run: ./gradlew --no-daemon -PdebugSignRelease lint testDebugUnitTest assembleRelease bundleRelease
+
+      - name: Check the release APK requests no permissions
+        run: |
+          aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$aapt2" dump permissions "$apk" | tee permissions.txt
+          if grep -q "uses-permission" permissions.txt; then
+            echo "::error::The release APK requests a permission."
+            exit 1
+          fi
+
+      - name: Check the release APK carries no Kotlin metadata
+        run: bash scripts/check-apk-extras.sh
+
+      - name: Report sizes
+        run: |
+          {
+            echo "### Release sizes"
+            echo
+            echo "| File | Bytes |"
+            echo "| --- | ---: |"
+            for file in app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab; do
+              echo "| $(basename "$file") | $(stat -c %s "$file") |"
+            done
+            echo
+            echo "Largest entries in the release APK (compressed bytes):"
+            echo
+            echo '```'
+            unzip -v app/build/outputs/apk/release/app-release.apk | awk 'NF >= 8 && $1 ~ /^[0-9]+$/ { print $3, $1, $8 }' | sort -rn | head -n 12
+            echo '```'
+          } | tee sizes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: What is in the APK
+        run: |
+          {
+            echo "### Release APK contents"
+            echo
+            python3 scripts/apk-contents.py app/build/outputs/apk/release/app-release.apk
+          } | tee contents.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Size on an arm64 phone
+        # What Google Play builds from the bundle for one phone: bundletool's
+        # own split APKs for an arm64-v8a, API 34, 420 dpi, English device.
+        run: |
+          curl -sSfL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          echo '{"supportedAbis":["arm64-v8a"],"supportedLocales":["en-US"],"screenDensity":420,"sdkVersion":34}' > arm64.json
+          java -jar bundletool.jar build-apks --bundle=app/build/outputs/bundle/release/app-release.aab --output=arm64.apks --device-spec=arm64.json
+          mkdir -p arm64
+          java -jar bundletool.jar extract-apks --apks=arm64.apks --device-spec=arm64.json --output-dir=arm64
+          {
+            echo "### What Google Play delivers to an arm64 phone"
+            echo
+            echo "bundletool 1.17.2, device: arm64-v8a, API 34, 420 dpi, en-US."
+            echo
+            echo "| File | Bytes |"
+            echo "| --- | ---: |"
+            for apk in arm64/*.apk; do echo "| $(basename "$apk") | $(stat -c %s "$apk") |"; done
+            echo "| **Installed APKs, total** | $(cat arm64/*.apk | wc -c) |"
+            echo
+            echo "Download size (bundletool get-size total):"
+            echo
+            echo '```'
+            java -jar bundletool.jar get-size total --apks=arm64.apks --device-spec=arm64.json
+            echo '```'
+          } | tee arm64.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release build
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-build
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/mapping/release/mapping.txt
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-reports
+          path: |
+            app/build/reports
+            app/build/test-results
+
+      - name: Summary
+        if: always()
+        run: |
+          python3 scripts/ci-summary.py app/build/test-results
+          cat permissions.txt sizes.md contents.md arm64.md 2>/dev/null || true
+
+  emulator:
+    name: Emulator tests (API ${{ matrix.api }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # 26 is the minimum supported level, 34 a current one. The AOSP
+        # "default" image for API 26 has no WebView, so that level uses the
+        # Google APIs image, which has WebView 69.
+        include:
+          - api: 26
+            target: google_apis
+          - api: 34
+            target: default
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Free disk space for the emulator
+        # The emulator image, the AVD and the NDK do not fit next to every
+        # preinstalled toolchain on the runner's disk.
+        run: |
+          df -h /
+          ls "$ANDROID_HOME/ndk" || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules
+          for ndk in "$ANDROID_HOME"/ndk/*; do
+            [ "$(basename "$ndk")" = "28.2.13676358" ] || sudo rm -rf "$ndk"
+          done
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Build before the emulator starts, so its boot time is not spent compiling.
+      - name: Build the app and test APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Run instrumented tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          cores: 4
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: |
+            df -h / && free -m
+            adb shell dumpsys webviewupdate | grep -iE "current webview package|valid package" | tee webview.txt
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest || { mkdir -p app/build/outputs/androidTest-results; adb logcat -d -v brief AndroidRuntime:E TestRunner:W LeanBookPage:D chromium:W '*:S' | tail -n 150 > app/build/outputs/androidTest-results/logcat.txt; exit 1; }
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-reports-api-${{ matrix.api }}
+          path: |
+            app/build/reports/androidTests
+            app/build/outputs/androidTest-results
+
+      - name: Summary
+        if: always()
+        run: |
+          cat webview.txt 2>/dev/null || true
+          python3 scripts/ci-summary.py app/build/outputs/androidTest-results

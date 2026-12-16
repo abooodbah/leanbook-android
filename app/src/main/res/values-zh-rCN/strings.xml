@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The desktop app's Simplified Chinese (assets/reader/text.js), word for
+     word. Android-only strings stay English (AppStringsTest). -->
+<resources>
+    <string name="empty_title">无需书库或账户，即可阅读 EPUB 图书。</string>
+    <string name="empty_message">打开 .epub 文件即可在此阅读。LeanBook 不会运行书中的脚本，也不会获取书中指向的任何内容。</string>
+    <string name="open_book">打开图书</string>
+</resources>

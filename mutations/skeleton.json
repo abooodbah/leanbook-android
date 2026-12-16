@@ -1,0 +1,61 @@
+[
+  {
+    "name": "Write a Chinese string the desktop does not have",
+    "suite": "jvm",
+    "file": "app/src/main/res/values-zh-rCN/strings.xml",
+    "old": "<string name=\"open_book\">打开图书</string>",
+    "new": "<string name=\"open_book\">打开书</string>"
+  },
+  {
+    "name": "Translate an Android-only string",
+    "suite": "jvm",
+    "file": "app/src/main/res/values-ja/strings.xml",
+    "old": "    <string name=\"open_book\">本を開く</string>\n",
+    "new": "    <string name=\"open_book\">本を開く</string>\n    <string name=\"no_file_picker\">ファイル</string>\n"
+  },
+  {
+    "name": "Change a copied desktop file",
+    "suite": "jvm",
+    "file": "app/src/main/assets/reader/text.js",
+    "old": "\"empty.openButton\": \"Open a book\",",
+    "new": "\"empty.openButton\": \"Open a book!\","
+  },
+  {
+    "name": "Let Play split the languages",
+    "suite": "jvm",
+    "file": "app/build.gradle.kts",
+    "old": "enableSplit = false",
+    "new": "enableSplit = true"
+  },
+  {
+    "name": "Dim's bars take Dark's colour",
+    "suite": "jvm",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/Themes.kt",
+    "old": "private val dim = Colors(0xFF25282C.toInt(), dark = true)",
+    "new": "private val dim = Colors(0xFF1A1917.toInt(), dark = true)"
+  },
+  {
+    "name": "Ask the picker for any file",
+    "suite": "device",
+    "tests": "LaunchTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "val PICKER_TYPES = arrayOf(\"application/epub+zip\", \"application/octet-stream\")",
+    "new": "val PICKER_TYPES = arrayOf(\"*/*\")"
+  },
+  {
+    "name": "The Open button does nothing",
+    "suite": "device",
+    "tests": "LaunchTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "            setOnClickListener { pickBook() }\n",
+    "new": ""
+  },
+  {
+    "name": "Forget the picked book",
+    "suite": "device",
+    "tests": "LaunchTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "if (requestCode == REQUEST_OPEN && resultCode == RESULT_OK) pickedForTest = data?.data",
+    "new": "if (requestCode == REQUEST_OPEN && resultCode == RESULT_OK) pickedForTest = null"
+  }
+]

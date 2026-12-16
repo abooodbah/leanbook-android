@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- brand/leanbook-mark.svg from the desktop repository, without its dark
+     square, scaled into the adaptive icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.25"
+        android:scaleY="1.25"
+        android:translateX="14"
+        android:translateY="14">
+        <path
+            android:fillColor="#FAF9F7"
+            android:pathData="M7,16c8,-3 17,-3 24,2v34c-7,-5 -16,-5 -24,-2z" />
+        <path
+            android:fillColor="#FAF9F7"
+            android:pathData="M57,16c-8,-3 -17,-3 -24,2v34c7,-5 16,-5 24,-2z" />
+        <path
+            android:pathData="M31,18v34M33,18v34"
+            android:strokeWidth="1"
+            android:strokeColor="#D5CFC3" />
+        <path
+            android:pathData="M12,24h13"
+            android:strokeWidth="3.5"
+            android:strokeColor="#1D4ED8"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M12,31.5h14M12,37.5h14M12,43.5h10M38,24h14M38,30h14M38,36h14M38,42h10"
+            android:strokeWidth="2.25"
+            android:strokeColor="#1A1917"
+            android:strokeLineCap="round" />
+    </group>
+</vector>
