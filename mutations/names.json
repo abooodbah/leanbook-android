@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Leave the other app's name in a string",
+    "suite": "jvm",
+    "file": "app/src/main/res/values/strings.xml",
+    "old": "<string name=\"open_book\">Open a book</string>",
+    "new": "<string name=\"open_book\">Open a book in LeanDoc</string>"
+  }
+]

@@ -42,6 +42,8 @@ class NamesTest {
             "docs/ORIGIN.md",
             "PROGRESS.md",
             "scripts/update-core.sh",
+            // Its one entry puts the name back, to check that this test notices.
+            "mutations/names.json",
             "scripts/measure.sh",
             "scripts/test-measure.sh",
             ".github/workflows/ci.yml",

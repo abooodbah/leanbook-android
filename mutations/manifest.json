@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Add the INTERNET permission",
+    "suite": "jvm",
+    "file": "app/src/main/AndroidManifest.xml",
+    "old": "    <application\n",
+    "new": "    <uses-permission android:name=\"android.permission.INTERNET\" />\n\n    <application\n"
+  },
+  {
+    "name": "Turn WebView metrics back on",
+    "suite": "jvm",
+    "file": "app/src/main/AndroidManifest.xml",
+    "old": "android:name=\"android.webkit.WebView.MetricsOptOut\"\n            android:value=\"true\"",
+    "new": "android:name=\"android.webkit.WebView.MetricsOptOut\"\n            android:value=\"false\""
+  },
+  {
+    "name": "Turn Safe Browsing back on",
+    "suite": "jvm",
+    "file": "app/src/main/AndroidManifest.xml",
+    "old": "android:name=\"android.webkit.WebView.EnableSafeBrowsing\"\n            android:value=\"false\"",
+    "new": "android:name=\"android.webkit.WebView.EnableSafeBrowsing\"\n            android:value=\"true\""
+  },
+  {
+    "name": "Allow backups",
+    "suite": "jvm",
+    "file": "app/src/main/AndroidManifest.xml",
+    "old": "android:allowBackup=\"false\"",
+    "new": "android:allowBackup=\"true\""
+  },
+  {
+    "name": "Add the INTERNET permission, on the emulator",
+    "suite": "device",
+    "tests": "LaunchTest",
+    "file": "app/src/main/AndroidManifest.xml",
+    "old": "    <application\n",
+    "new": "    <uses-permission android:name=\"android.permission.INTERNET\" />\n\n    <application\n"
+  }
+]
