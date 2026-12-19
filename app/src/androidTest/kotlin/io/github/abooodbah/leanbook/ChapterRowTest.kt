@@ -106,6 +106,9 @@ class ChapterRowTest {
             "if(r.left<-0.5||r.right>innerWidth+0.5)out.push(n.id+' is off screen');" +
             "if(!n.textContent.trim())out.push(n.id+' has no name');" +
             "var icon=getComputedStyle(n,'::before');if(icon.content==='none'||parseFloat(icon.width)!==16)out.push(n.id+' has no icon')});" +
+            "var mask=function(id){var c=getComputedStyle(document.getElementById(id),'::before');return c.webkitMaskImage||c.maskImage};" +
+            "if(mask('previousChapter')===mask('previousPage'))out.push('chapter and page buttons have the same icon');" +
+            "if(mask('previousChapter')!==mask('nextChapter')||mask('previousPage')!==mask('nextPage'))out.push('previous and next icons differ');" +
             "var p=document.getElementById('chapterPosition');" +
             "if(!p.textContent.trim())out.push('no position');" +
             "if(p.scrollWidth>p.clientWidth+1)out.push('position is cut off sideways');" +
