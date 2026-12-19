@@ -62,6 +62,7 @@ Step 6.
 
 - Byte identity with the desktop core is shown on x86_64 only (host and emulator). arm64 needs a real phone.
 - Start: "drawn" is slower than LeanDoc 0.4.0 on the emulator (see below).
+- The swipe test (`PagedViewTest.aSwipeToTheSideTurnsThePage`) failed in 3 of 16 emulator jobs in #5: the first swipe after the long chapter opened did not turn the page. The cause is not known. A failed run now logs the chapter's touch events.
 
 ## Measured numbers
 
