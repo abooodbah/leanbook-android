@@ -1,0 +1,66 @@
+[
+  {
+    "name": "The button ignores the chapter buttons in the paged view",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "        gap += Math.max(0, window.innerHeight - nav.getBoundingClientRect().top);\n",
+    "new": "        gap += 0;\n"
+  },
+  {
+    "name": "The button is 40 px",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "    width: 48px;\n    height: 48px;\n    box-sizing: border-box;",
+    "new": "    width: 40px;\n    height: 40px;\n    box-sizing: border-box;"
+  },
+  {
+    "name": "The button is 8 px from the right edge",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "    right: 16px;\n    bottom: var(--contents-bottom, 16px);",
+    "new": "    right: 8px;\n    bottom: var(--contents-bottom, 16px);"
+  },
+  {
+    "name": "The button stays while a sheet is open",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": ":root[data-has-document]:not([data-sheet]):not([data-settings-open]) .android-fab:not([hidden])",
+    "new": ":root[data-has-document]:not([data-settings-open]) .android-fab:not([hidden])"
+  },
+  {
+    "name": "The button stays while the settings are open",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": ":not([data-sheet]):not([data-settings-open]) .android-fab",
+    "new": ":not([data-sheet]) .android-fab"
+  },
+  {
+    "name": "The scrolling view ends under the button",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "    margin-bottom: 72px;",
+    "new": "    margin-bottom: 40px;"
+  },
+  {
+    "name": "The icon is LeanBook's old list",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "icon([\"M2 4h12M2 8h12M2 12h8\"])",
+    "new": "icon([\"M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5\"])"
+  },
+  {
+    "name": "The button goes back into the top bar",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "    document.body.appendChild(button);\n    var sheet = makeSheet",
+    "new": "    toolbar.insertBefore(button, toolbar.firstChild);\n    var sheet = makeSheet"
+  }
+]

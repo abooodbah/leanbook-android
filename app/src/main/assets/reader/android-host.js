@@ -366,9 +366,9 @@
     var button = document.createElement("button");
     button.id = "contentsButton";
     button.type = "button";
-    button.className = "button button-ghost android-icon-button";
-    button.appendChild(icon(["M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5"]));
-    toolbar.insertBefore(button, toolbar.firstChild);
+    button.className = "android-fab";
+    button.appendChild(icon(["M2 4h12M2 8h12M2 12h8"]));
+    document.body.appendChild(button);
     var sheet = makeSheet("contents", button, function () {
       // The pane may have been collapsed on a wide screen; the sheet shows it.
       var toggle = document.getElementById("contentsToggle");
@@ -401,7 +401,40 @@
     }
     place();
     relabel();
+    keepButtonClear(button, list);
     return place;
+  }
+
+  // The floating button sits 16 px above the bottom of the page, and in the
+  // paged view 16 px above the chapter buttons' row. It shows only when the
+  // contents have entries, and (by android.css) not while a sheet or the
+  // settings are open.
+  function keepButtonClear(button, list) {
+    var pane = document.getElementById("readerPane");
+    var nav = document.getElementById("chapterNav");
+    var root = document.documentElement;
+    function bottom() {
+      var gap = 16;
+      if (pane && nav && !pane.hidden && pane.dataset.view === "paged" && nav.getClientRects().length) {
+        gap += Math.max(0, window.innerHeight - nav.getBoundingClientRect().top);
+      }
+      root.style.setProperty("--contents-bottom", gap + "px");
+    }
+    function entries() {
+      button.hidden = !list.querySelector("a");
+    }
+    bottom();
+    entries();
+    window.addEventListener("resize", bottom);
+    if (window.MutationObserver) {
+      new MutationObserver(entries).observe(list, { childList: true });
+      if (pane) {
+        new MutationObserver(bottom).observe(pane, { attributes: true, attributeFilter: ["data-view", "hidden"] });
+      }
+    }
+    if (window.ResizeObserver && nav) {
+      new ResizeObserver(bottom).observe(nav);
+    }
   }
 
   // Escape closes an open sheet, and Tab goes round the sheet's controls
