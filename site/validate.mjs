@@ -4,10 +4,9 @@
 //
 //   node site/validate.mjs
 //
-// It checks the page structure, that the page offers no download before
-// there is a release, the links the page must keep, local assets, image
-// sizes and alt text, that nothing loads from another host, and the
-// writing rules.
+// It checks the page structure, the link to the 0.1.0 release, the links
+// the page must keep, local assets, image sizes and alt text, that nothing
+// loads from another host, and the writing rules.
 import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, extname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,15 +70,18 @@ if (h1.length !== 1) fail(`the page needs exactly one h1, found ${h1.length}`);
 requireMatch(html, /<main\b[^>]*id="main"/, "the main landmark needs id=\"main\"");
 requireMatch(html, /<a class="skip-link" href="#main">/, "a skip link to the main content is required");
 
-// --- No download before a release -------------------------------------------
+// --- The download -------------------------------------------------------------
 //
-// Version 0.1.0 is not released yet. The pull request that offers a
-// download changes this rule in the same change.
+// Version 0.1.0 is on GitHub's releases page, with its sums. The page links
+// to that release, not to a file, so the sums and the notes are next to the
+// download. LeanBook is not on Google Play.
 
-if (/\/releases\b/.test(html)) fail("the page must not link to a release before 0.1.0 is released");
-if (/\.apk\b|\.aab\b/i.test(html)) fail("the page must not offer an APK or bundle before 0.1.0 is released");
+const RELEASE = `${REPO}/releases/tag/v0.1.0`;
+if (!html.includes(`href="${RELEASE}"`)) fail(`the page must link to the 0.1.0 release: ${RELEASE}`);
+if (/href="[^"]*\.(?:apk|aab)"/i.test(html)) fail("the page must link to the release, not straight to a file");
 if (/play\.google\.com/i.test(html)) fail("the page must not link to Google Play: LeanBook is not there");
-requireMatch(html, /<p class="status">[^<]*not released yet[^<]*<\/p>/i, "the page must say that LeanBook is not released yet");
+requireMatch(html, /<p class="status">[^<]*0\.1\.0[^<]*<\/p>/, "the page must name the version it offers");
+requireMatch(html, /\.sha256/, "the page must say how to check the download");
 
 // --- Links the page must keep -----------------------------------------------
 
@@ -255,5 +257,5 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log(`${NAME} for Android site validation passed (structure, no download yet, links, assets, and wording).`);
+  console.log(`${NAME} for Android site validation passed (structure, the download, links, assets, and wording).`);
 }

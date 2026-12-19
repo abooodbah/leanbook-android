@@ -28,12 +28,12 @@
     "new": "Limits:\n- One book at a time \u2014 always."
   },
   {
-    "name": "The page links to a release before there is one",
+    "name": "The page links to Google Play",
     "suite": "script",
     "script": "scripts/test-store.sh",
     "file": "site/index.html",
     "old": "<a href=\"https://github.com/abooodbah/leanbook-android/issues\">Issues</a>",
-    "new": "<a href=\"https://github.com/abooodbah/leanbook-android/issues\">Issues</a>\n        <a href=\"https://github.com/abooodbah/leanbook-android/releases\">Releases</a>"
+    "new": "<a href=\"https://github.com/abooodbah/leanbook-android/issues\">Issues</a>\n        <a href=\"https://play.google.com/store/apps/details?id=io.github.abooodbah.leanbook\">Google Play</a>"
   },
   {
     "name": "A script on the page",
@@ -52,11 +52,11 @@
     "new": "alt=\"Arabic book\""
   },
   {
-    "name": "The page stops saying it is not released",
+    "name": "The page drops the link to the release",
     "suite": "script",
     "script": "scripts/test-store.sh",
     "file": "site/index.html",
-    "old": "<p class=\"status\">LeanBook for Android is not released yet.</p>",
-    "new": "<p class=\"status\">LeanBook for Android is here.</p>"
+    "old": "<a class=\"button button-large button-primary\" href=\"https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.0\">",
+    "new": "<a class=\"button button-large button-primary\" href=\"https://github.com/abooodbah/leanbook-android/releases\">"
   }
 ]
