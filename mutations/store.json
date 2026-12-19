@@ -52,11 +52,11 @@
     "new": "alt=\"Arabic book\""
   },
   {
-    "name": "The page drops the link to the release",
+    "name": "The status line stops naming the version",
     "suite": "script",
     "script": "scripts/test-store.sh",
     "file": "site/index.html",
-    "old": "<a class=\"button button-large button-primary\" href=\"https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.0\">",
-    "new": "<a class=\"button button-large button-primary\" href=\"https://github.com/abooodbah/leanbook-android/releases\">"
+    "old": "<p class=\"status\">LeanBook for Android 0.1.0 is a pre-release on GitHub.</p>",
+    "new": "<p class=\"status\">LeanBook for Android is a pre-release on GitHub.</p>"
   }
 ]
