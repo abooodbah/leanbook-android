@@ -1,4 +1,6 @@
 import java.util.Properties
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -20,6 +22,9 @@ val debugSignRelease = providers.gradleProperty("debugSignRelease").isPresent
 android {
     namespace = "io.github.abooodbah.leanbook"
     compileSdk = 36
+    // r28 links native code for 16 KB pages by default, which Google Play
+    // requires for apps that target Android 15 or later.
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "io.github.abooodbah.leanbook"
@@ -28,6 +33,11 @@ android {
         versionCode = 1
         versionName = "0.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk {
+            // No phone that runs Android 8 or later uses 32-bit x86; emulators
+            // and Chromebooks are x86_64.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
     }
 
     signingConfigs {
@@ -50,6 +60,12 @@ android {
                 "proguard-rules.pro",
             )
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug").takeIf { debugSignRelease }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
         }
     }
 
@@ -93,6 +109,44 @@ android {
         resources {
             excludes += listOf("kotlin/**", "kotlin-tooling-metadata.json", "META-INF/*.kotlin_module")
         }
+    }
+}
+
+/**
+ * The desktop's test books, written by its own make_books.py at build time
+ * (never committed), with the desktop core's output for them and the
+ * queries, for the instrumented tests of the core (CoreOutputTest).
+ */
+abstract class MakeTestBooks @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:InputDirectory
+    abstract val nativeTests: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun make() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        val books = File(out, "books").apply { mkdirs() }
+        val tests = nativeTests.get().asFile
+        exec.exec { commandLine("python3", File(tests, "desktop/fixtures/make_books.py").path, books.path) }
+        // The font make_books.py writes beside the book is not a book.
+        books.listFiles()!!.filter { it.extension != "epub" }.forEach { it.delete() }
+        File(tests, "desktop-core-output.txt").copyTo(File(out, "core/desktop-core-output.txt"))
+        File(tests, "book-dump-queries.txt").copyTo(File(out, "core/book-dump-queries.txt"))
+        File(tests, "desktop/fixtures/find-cases.txt").copyTo(File(out, "core/find-cases.txt"))
+    }
+}
+
+val makeTestBooks = tasks.register<MakeTestBooks>("makeTestBooks") {
+    nativeTests.set(rootProject.layout.projectDirectory.dir("native-tests"))
+    outputDir.set(layout.buildDirectory.dir("generated/testBooks"))
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.androidTest?.sources?.assets?.addGeneratedSourceDirectory(makeTestBooks, MakeTestBooks::outputDir)
     }
 }
 
