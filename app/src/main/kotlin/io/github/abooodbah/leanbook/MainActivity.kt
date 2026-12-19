@@ -464,6 +464,7 @@ class MainActivity : Activity() {
 
     private class ReaderChrome(private val log: Boolean) : WebChromeClient() {
         override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+            if (message.message().startsWith("LBT ")) Log.i(TIMING, message.message()) // PROBE
             if (log) Log.d(PAGE_LOG, "${message.messageLevel()} ${message.message()} (${message.lineNumber()})")
             return true
         }

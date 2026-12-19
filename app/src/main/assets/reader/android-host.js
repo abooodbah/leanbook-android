@@ -31,6 +31,7 @@
   var wentBack = false;
 
   function post(text) {
+    if (text.indexOf('"rendered"') >= 0 || text.indexOf('"chapter"') >= 0) { probe("post " + text.slice(0, 40)); } // PROBE
     if (watchingBack && text.indexOf('"cause":"back"') >= 0) {
       try {
         var sent = JSON.parse(text);
@@ -148,6 +149,11 @@
     }
   }
 
+  function probe(what) { console.info("LBT " + Math.round(performance.now()) + " " + document.visibilityState + " " + what); } // PROBE
+  document.addEventListener("visibilitychange", function () { probe("visibility"); }); // PROBE
+  probe("script start"); // PROBE
+  window.addEventListener("load", function () { probe("window load"); }); // PROBE
+
   function receive(event) {
     if (typeof event.data !== "string") {
       return;
@@ -166,7 +172,9 @@
     } else if (message.type === "androidBack") {
       send({ type: "backDone", handled: goBack() });
     } else {
+      if (message.type === "book") { probe("book received"); var f = document.getElementById("chapterFrame"); if (f) { f.addEventListener("load", function () { probe("frame load " + f.src.slice(-30)); }); } } // PROBE
       window.dispatchEvent(new CustomEvent("leanbook-message", { detail: message }));
+      if (message.type === "book") { probe("book handled"); } // PROBE
       if (message.type === "book") {
         closeOtherBooks();
       }

@@ -163,6 +163,7 @@ for round in $(seq 1 "$ROUNDS"); do
       DRAWN[$label]+="$drawn"$'\n'
       if [ "$round" = "$ROUNDS" ]; then
         adb logcat -d -s "${TAG[$label]}:I" | tr -d '\r' | sed -n -E 's/.*: (phase|request|action|rendered) /\1 /p' | sed "s/^/[measure] $label: /" >&2
+        adb logcat -d | tr -d '\r' | grep -o 'LBT .*' | sed "s/^/[measure] $label page: /" >&2 || true # PROBE
       fi
       while IFS='|' read -r name ms; do
         [ -n "$name" ] && PHASE["$label|$name"]+="$ms"$'\n'
