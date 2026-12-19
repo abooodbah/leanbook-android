@@ -124,6 +124,12 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        var probeStart = 0L // PROBE
+        var probeWhat = "" // PROBE
+        android.os.Looper.getMainLooper().setMessageLogging { line -> // PROBE
+            if (line.startsWith(">>>>>")) { probeStart = SystemClock.uptimeMillis(); probeWhat = line } // PROBE
+            else if (line.startsWith("<<<<<") && !drawnReported) { val took = SystemClock.uptimeMillis() - probeStart; if (took >= 30) Log.i(TIMING, "main ${probeStart - createdAt} ms took $took ms: ${probeWhat.take(160)}") } // PROBE
+        } // PROBE
         prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
         library = BookLibrary()
         // The saved settings, each checked by the desktop's rules.
