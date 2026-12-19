@@ -399,7 +399,13 @@ class MainActivity : Activity() {
     private inner class ReaderClient : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
             val url = request.url.toString()
+            val asked = SystemClock.uptimeMillis()
             val routed = library.route(url, request.method == "GET")
+            // Until the first page is drawn, how long each request took: the
+            // measuring script reads these lines to see where a start goes.
+            if (!drawnReported) {
+                Log.i(TIMING, "request ${request.url.path} ${asked - createdAt} ms, ${SystemClock.uptimeMillis() - asked} ms")
+            }
             return when (routed?.kind) {
                 Routed.ASSET -> try {
                     respond(routed.contentType, assets.open(ASSET_ROOT + routed.assetPath), emptyMap())

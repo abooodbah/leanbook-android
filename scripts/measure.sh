@@ -161,6 +161,9 @@ for round in $(seq 1 "$ROUNDS"); do
       log "round $round $label: first frame ${total:-NA} ms, drawn $drawn ms"
       FIRST[$label]+="${total:-NA}"$'\n'
       DRAWN[$label]+="$drawn"$'\n'
+      if [ "$round" = "$ROUNDS" ]; then
+        adb logcat -d -s "${TAG[$label]}:I" | tr -d '\r' | sed -n -E 's/.*: (phase|request|action|rendered) /\1 /p' | sed "s/^/[measure] $label: /" >&2
+      fi
       while IFS='|' read -r name ms; do
         [ -n "$name" ] && PHASE["$label|$name"]+="$ms"$'\n'
       done < <(phases "$label")
