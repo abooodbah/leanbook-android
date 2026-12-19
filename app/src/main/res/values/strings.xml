@@ -14,4 +14,10 @@
 
     <!-- Shown when the Open button finds no file picker. -->
     <string name="no_file_picker">This device has no file picker.</string>
+
+    <!-- Shown when no app on the phone opens a web or mail link from a book. -->
+    <string name="no_app_for_link">No app on this phone opens this link.</string>
+
+    <!-- Shown instead of the reader when Android's WebView cannot start. -->
+    <string name="webview_missing">LeanBook needs Android System WebView, and it could not start. Turn it on or update it in Google Play, then open LeanBook again.</string>
 </resources>

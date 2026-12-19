@@ -47,15 +47,15 @@
     "suite": "device",
     "tests": "LaunchTest",
     "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
-    "old": "            setOnClickListener { pickBook() }\n",
-    "new": ""
+    "old": "            \"open\" -> pickBook()\n",
+    "new": "            \"open\" -> Unit\n"
   },
   {
     "name": "Forget the picked book",
     "suite": "device",
     "tests": "LaunchTest",
     "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
-    "old": "if (requestCode == REQUEST_OPEN && resultCode == RESULT_OK) pickedForTest = data?.data",
-    "new": "if (requestCode == REQUEST_OPEN && resultCode == RESULT_OK) pickedForTest = null"
+    "old": "            pickedForTest = uri\n",
+    "new": "            pickedForTest = null\n"
   }
 ]

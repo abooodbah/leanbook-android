@@ -18,8 +18,27 @@ assets="$here/app/src/main/assets/reader"
 cpp="$here/app/src/main/cpp"
 tests="$here/native-tests/desktop"
 
-mkdir -p "$assets"
-cp "$desktop/assets/text.js" "$assets/"
+# The reader page: the desktop's files and the pinned fonts from its
+# node_modules (run "npm ci" in the desktop checkout first). reader.html gets
+# two lines, after reader.css and before text.js, for the Android files;
+# nothing else changes.
+rm -rf "$assets/fonts"
+mkdir -p "$assets/fonts"
+cp "$desktop/assets/reader.css" "$desktop/assets/reader.js" "$desktop/assets/find.js" \
+  "$desktop/assets/text.js" "$assets/"
+sed -e 's#^\(    <link rel="stylesheet" href="/reader.css" />\)$#\1\n    <link rel="stylesheet" href="/android.css" />#' \
+  -e 's#^\(    <script src="/text.js" defer></script>\)$#    <script src="/android-host.js" defer></script>\n\1#' \
+  "$desktop/assets/reader.html" > "$assets/reader.html"
+test "$(grep -c 'android' "$assets/reader.html")" = 2
+for font in ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2 \
+  ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2 \
+  ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2 \
+  ibm-plex-serif/files/ibm-plex-serif-latin-600-normal.woff2 \
+  ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2; do
+  cp "$desktop/node_modules/@fontsource/$font" "$assets/fonts/"
+done
+# The licence notices ship in the APK beside the fonts they cover.
+cp "$here/THIRD_PARTY_NOTICES.md" "$here/app/src/main/assets/THIRD_PARTY_NOTICES.md"
 
 # The core, whole and unchanged, with miniz and pugixml and their licences.
 # HostText.inc is what the desktop build writes from text.js with its own
@@ -49,6 +68,7 @@ cp "$desktop/tools/inspect/main.cpp" "$tests/inspect/"
 cd "$here"
 {
   echo "# Written by scripts/update-core.sh from desktop LeanBook commit ${DESKTOP_COMMIT:-$(git -C "$desktop" rev-parse HEAD)}"
+  echo "# The desktop's reader.html, before the two Android lines: $(sha256sum "$desktop/assets/reader.html" | cut -d' ' -f1)"
   find app/src/main/assets/reader app/src/main/cpp/core app/src/main/cpp/miniz \
     app/src/main/cpp/pugixml native-tests/desktop -type f \
     ! -name android-host.js ! -name android.css | LC_ALL=C sort | xargs sha256sum

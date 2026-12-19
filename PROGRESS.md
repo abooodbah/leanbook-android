@@ -35,18 +35,19 @@ CI is green. Branch names start with `book/`.
 ## Done
 
 - Step 1, skeleton: [#1](https://github.com/abooodbah/leanbook-android/pull/1), merged as `f59fed5`. 17 JVM tests, 3 instrumented tests on API 26 and API 34. 14 mutations (10 JVM, 4 device), all caught.
+- Step 2, core: [#2](https://github.com/abooodbah/leanbook-android/pull/2), merged as `b7cf094`. 17 JVM tests, 10 instrumented tests on API 26 and API 34, the desktop core tests on the host, the desktop core's output matched for 17 books, 23,078 fuzz runs without a crash. 8 mutations; the device ones run on main after the merge.
 
 ## In progress
 
-- Step 2, branch `book/core`, [#2](https://github.com/abooodbah/leanbook-android/pull/2).
+- Step 3, branch `book/reading`, [#3](https://github.com/abooodbah/leanbook-android/pull/3).
 
 ## Remaining
 
-Steps 3 to 6.
+Steps 4 to 6.
 
 ## Known gaps
 
-- None recorded yet.
+- Byte identity with the desktop core is shown on x86_64 only (host and emulator). arm64 needs a real phone.
 
 ## Measured numbers
 

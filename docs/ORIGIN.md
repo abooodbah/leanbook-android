@@ -16,7 +16,10 @@ commit. `DesktopFilesTest` fails when a copied file differs from its sum.
 
 | Here | Desktop |
 | --- | --- |
-| `app/src/main/assets/reader/text.js` | `assets/text.js` |
+| `app/src/main/assets/reader/text.js`, `reader.css`, `reader.js`, `find.js` | `assets/` |
+| `app/src/main/assets/reader/reader.html` | `assets/reader.html`, with two lines added: `android.css` and `android-host.js`. The sums file records the desktop's own file before the change, and `ReaderAssetsTest` checks that only those two lines differ |
+| `app/src/main/assets/reader/fonts/` | the five IBM Plex `.woff2` files the desktop installs from `@fontsource` 5.3.0 (`npm ci`) |
+| `app/src/main/assets/THIRD_PARTY_NOTICES.md` | a copy of this repository's `THIRD_PARTY_NOTICES.md`, so the notices ship in the app |
 | `app/src/main/cpp/core/` | `src/core/*.cpp`, `*.h` |
 | `app/src/main/cpp/core/HostText.inc` | written by the desktop's `scripts/host-text.mjs` |
 | `app/src/main/cpp/miniz/`, `app/src/main/cpp/pugixml/` | `third_party/miniz/`, `third_party/pugixml/`, with their licence files |
@@ -40,7 +43,9 @@ when a file outside this list of records still carries the other app's name.
 | `app/build.gradle.kts` | the same file; the NDK settings follow LeanDoc's, the CMake file is LeanBook's |
 | `app/src/main/AndroidManifest.xml` | the same file, without the Word intent filters |
 | `app/src/main/kotlin/.../Themes.kt` | `Themes.kt` |
-| `app/src/main/kotlin/.../MainActivity.kt` | written for LeanBook; the file picker code follows `MainActivity.kt` |
+| `app/src/main/kotlin/.../MainActivity.kt` | written for LeanBook; its structure follows `MainActivity.kt`: the file picker, the request routing, the message port, the render process recovery and back |
+| `app/src/main/assets/reader/android-host.js`, `android.css` | written for LeanBook, on the pattern of LeanDoc's `android-host.js` and `android.css`: the message bridge, the system dark mode, sheets and back |
+| `scripts/measure.sh` | written for LeanBook, on the pattern of LeanDoc's measurement script; it measures both apps in turn |
 | `app/src/main/res/values*/themes.xml`, `colors.xml`, `language.xml`, `mipmap-anydpi/ic_launcher.xml` | the same files |
 | `app/src/test/.../ThemesTest.kt`, `ManifestTest.kt`, `AppStringsTest.kt` | the same tests, for LeanBook's manifest and strings |
 | `app/src/androidTest/.../LaunchTest.kt` | `LaunchTest.kt`, for the empty screen |

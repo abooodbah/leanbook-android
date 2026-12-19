@@ -5,3 +5,6 @@
 -keep class io.github.abooodbah.leanbook.ServedPart {
     <init>(int, byte[], byte[]);
 }
+-keep class io.github.abooodbah.leanbook.Routed {
+    <init>(int, int, byte[], byte[], byte[]);
+}

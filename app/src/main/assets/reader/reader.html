@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>LeanBook</title>
+    <link rel="stylesheet" href="/reader.css" />
+    <link rel="stylesheet" href="/android.css" />
+    <script src="/android-host.js" defer></script>
+    <script src="/text.js" defer></script>
+    <script src="/find.js" defer></script>
+    <script src="/reader.js" defer></script>
+  </head>
+  <body>
+    <header class="chrome" id="chrome">
+      <div class="topbar">
+        <div class="identity" role="group" aria-label="Current book" data-i18n-aria-label="app.currentBook">
+          <span class="wordmark" aria-hidden="true">LB</span>
+          <span class="file-copy">
+            <strong id="fileName">LeanBook</strong>
+            <span id="fileMeta" data-i18n="app.tagline">EPUB book reader</span>
+          </span>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Reader controls" data-i18n-aria-label="toolbar.label">
+          <button id="themeButton" class="button button-ghost theme-button" type="button" aria-keyshortcuts="Control+Shift+T"><span id="themeSwatch" class="theme-swatch" data-swatch="system" aria-hidden="true"></span><span id="themeLabel" data-i18n="theme.system">System</span></button>
+          <button
+            id="settingsButton"
+            class="button button-ghost button-icon"
+            type="button"
+            aria-label="Settings and keyboard shortcuts"
+            data-i18n-aria-label="settings.buttonLabel"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="settingsPanel"
+            aria-keyshortcuts="Control+/"
+            title="Settings and shortcuts (Ctrl+/)"
+            data-i18n-title="settings.buttonTitle"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 4h6M11 4h3M2 8h2M7 8h7M2 12h7M12 12h2" />
+              <circle cx="9.5" cy="4" r="1.5" />
+              <circle cx="5.5" cy="8" r="1.5" />
+              <circle cx="10.5" cy="12" r="1.5" />
+            </svg>
+          </button>
+          <button id="openButton" class="button button-primary-quiet" type="button" aria-keyshortcuts="Control+O" title="Open a book (Ctrl+O)" data-i18n="open.button" data-i18n-title="open.title">Open</button>
+        </div>
+      </div>
+
+      <div id="tabStrip" class="tab-strip" role="tablist" aria-label="Open books" data-i18n-aria-label="tabs.label" hidden></div>
+    </header>
+
+    <div id="readerPane" class="reader" hidden>
+      <nav id="contents" class="outline" aria-label="Contents" data-i18n-aria-label="contents.label">
+        <div class="outline-head">
+          <span class="outline-label" id="contentsLabel" data-i18n="contents.title">Contents</span>
+          <button id="contentsToggle" class="panel-button" type="button" aria-expanded="true" aria-controls="contentsList" aria-label="Hide contents" title="Hide contents" data-i18n-aria-label="contents.hide" data-i18n-title="contents.hide">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4L6 8l4 4" /></svg>
+          </button>
+        </div>
+        <form id="findForm" class="find-form" role="search" aria-label="Find in book" data-i18n-aria-label="find.label">
+          <input id="findInput" class="find-input" type="search" aria-keyshortcuts="Control+F" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Find in book" aria-label="Find in book" title="Find in book (Ctrl+F)" data-i18n-placeholder="find.label" data-i18n-aria-label="find.label" data-i18n-title="find.title" />
+        </form>
+        <div id="findResults" class="find-results" hidden>
+          <p id="findSummary" class="find-summary" role="status"></p>
+          <ol id="findList" class="find-list" aria-labelledby="findSummary"></ol>
+        </div>
+        <ol id="contentsList" class="outline-list" aria-labelledby="contentsLabel"></ol>
+      </nav>
+      <main id="docScroller" class="doc-scroller" tabindex="0" aria-label="Book" data-i18n-aria-label="book.label">
+        <div id="chapterNote" class="chapter-note" role="note" hidden></div>
+        <div id="chapterSheet" class="chapter-sheet">
+          <iframe id="chapterFrame" class="chapter-frame" sandbox="allow-same-origin allow-scripts" referrerpolicy="no-referrer" scrolling="no" title="Chapter"></iframe>
+        </div>
+        <nav id="chapterNav" class="chapter-nav" aria-label="Chapters" data-i18n-aria-label="chapter.navLabel">
+          <button id="previousChapter" class="button button-secondary" type="button" aria-keyshortcuts="Alt+PageUp" data-i18n="chapter.previous">Previous chapter</button>
+          <button id="previousPage" class="button button-secondary" type="button" aria-keyshortcuts="PageUp" data-i18n="page.previous" hidden>Previous page</button>
+          <span id="chapterPosition" class="chapter-position"></span>
+          <button id="nextPage" class="button button-secondary" type="button" aria-keyshortcuts="PageDown" data-i18n="page.next" hidden>Next page</button>
+          <button id="nextChapter" class="button button-secondary" type="button" aria-keyshortcuts="Alt+PageDown" data-i18n="chapter.next">Next chapter</button>
+        </nav>
+      </main>
+    </div>
+
+    <main id="statePane" class="state-pane" hidden>
+      <div class="state-content" id="stateContent">
+        <p class="state-eyebrow" id="stateEyebrow">LeanBook</p>
+        <h1 id="stateTitle" data-i18n="empty.title">Read EPUB books without a library or an account.</h1>
+        <p id="stateMessage" class="state-message" data-i18n="empty.message">
+          Open an .epub file to read it here. LeanBook does not run scripts in
+          a book or fetch anything the book points to.
+        </p>
+        <div class="state-actions">
+          <button id="stateOpenButton" class="button button-primary" type="button" data-i18n="empty.openButton">Open a book</button>
+        </div>
+      </div>
+    </main>
+
+    <div
+      id="settingsPanel"
+      class="settings-panel"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="settingsTitle"
+      hidden
+    >
+      <div class="settings-header">
+        <h2 id="settingsTitle" data-i18n="settings.title">Settings</h2>
+        <button id="settingsClose" class="panel-button" type="button" aria-keyshortcuts="Escape" aria-label="Close settings" title="Close (Esc)" data-i18n-aria-label="settings.close" data-i18n-title="settings.closeTitle">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
+      </div>
+
+      <fieldset class="settings-group">
+        <legend data-i18n="settings.theme">Theme</legend>
+        <label class="settings-choice"><input type="radio" name="settings-theme" value="system" /><span class="theme-swatch" data-swatch="system" aria-hidden="true"></span><span data-i18n="theme.system">System</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-theme" value="light" /><span class="theme-swatch" data-swatch="light" aria-hidden="true"></span><span data-i18n="theme.light">Light</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-theme" value="dark" /><span class="theme-swatch" data-swatch="dark" aria-hidden="true"></span><span data-i18n="theme.dark">Dark</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-theme" value="dim" /><span class="theme-swatch" data-swatch="dim" aria-hidden="true"></span><span data-i18n="theme.dim">Dim</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-theme" value="dusk" /><span class="theme-swatch" data-swatch="dusk" aria-hidden="true"></span><span data-i18n="theme.dusk">Dusk</span></label>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend data-i18n="settings.language">Language</legend>
+        <label class="settings-choice"><input type="radio" name="settings-language" value="system" /><span data-i18n="language.system">System</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-language" value="en" /><span lang="en" data-i18n="language.en">English</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-language" value="zh-CN" /><span lang="zh-CN" data-i18n="language.zh-CN">简体中文</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-language" value="ja" /><span lang="ja" data-i18n="language.ja">日本語</span></label>
+      </fieldset>
+
+      <div class="settings-group" role="group" aria-labelledby="settingsTextLabel">
+        <span id="settingsTextLabel" class="settings-label" data-i18n="text.label">Text</span>
+        <div class="settings-row" role="group" aria-labelledby="textSizeLabel">
+          <span id="textSizeLabel" class="settings-row-label" data-i18n="text.size">Text size</span>
+          <button id="textSmaller" class="panel-button" type="button" aria-keyshortcuts="Control+-" aria-label="Smaller text" title="Smaller text (Ctrl+-)" data-i18n-aria-label="text.smaller" data-i18n-title="text.smallerTitle">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+          </button>
+          <output id="textSizeValue" class="settings-value" aria-live="polite">100%</output>
+          <button id="textLarger" class="panel-button" type="button" aria-keyshortcuts="Control++" aria-label="Larger text" title="Larger text (Ctrl++)" data-i18n-aria-label="text.larger" data-i18n-title="text.largerTitle">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
+          </button>
+          <button id="textReset" class="button button-ghost" type="button" aria-keyshortcuts="Control+0" title="100% (Ctrl+0)" data-i18n="text.reset" data-i18n-title="text.resetTitle">Reset</button>
+        </div>
+        <label class="settings-row">
+          <span class="settings-row-label" data-i18n="text.lineSpacing">Line spacing</span>
+          <select id="lineSpacing" class="settings-select">
+            <option value="book" data-i18n="text.bookSpacing">The book's own</option>
+            <option value="1.4">1.4</option>
+            <option value="1.6">1.6</option>
+            <option value="1.8">1.8</option>
+            <option value="2.0">2.0</option>
+          </select>
+        </label>
+        <div class="settings-row" role="group" aria-labelledby="pageWidthLabel">
+          <span id="pageWidthLabel" class="settings-row-label" data-i18n="text.pageWidth">Page width</span>
+          <div class="segmented">
+            <button class="segment" type="button" data-reading="pageWidth" data-value="narrow" aria-pressed="false" data-i18n="text.narrow">Narrow</button>
+            <button class="segment" type="button" data-reading="pageWidth" data-value="medium" aria-pressed="true" data-i18n="text.medium">Medium</button>
+            <button class="segment" type="button" data-reading="pageWidth" data-value="wide" aria-pressed="false" data-i18n="text.wide">Wide</button>
+            <button class="segment" type="button" data-reading="pageWidth" data-value="full" aria-pressed="false" data-i18n="text.full">Full</button>
+          </div>
+        </div>
+        <div class="settings-row" role="group" aria-labelledby="fontLabel">
+          <span id="fontLabel" class="settings-row-label" data-i18n="text.font">Font</span>
+          <div class="segmented">
+            <button class="segment" type="button" data-reading="font" data-value="book" aria-pressed="true" data-i18n="text.bookFont">The book's</button>
+            <button class="segment" type="button" data-reading="font" data-value="serif" aria-pressed="false" data-i18n="text.serif">Serif</button>
+            <button class="segment" type="button" data-reading="font" data-value="sans" aria-pressed="false" data-i18n="text.sans">Sans-serif</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group" role="group" aria-labelledby="settingsViewLabel">
+        <span id="settingsViewLabel" class="settings-label" data-i18n="view.label">View</span>
+        <div class="settings-row" role="group" aria-labelledby="viewLabel">
+          <span id="viewLabel" class="settings-row-label" data-i18n="view.layout">Layout</span>
+          <div class="segmented">
+            <button class="segment" type="button" data-reading="view" data-value="scroll" aria-pressed="true" data-i18n="view.scroll">Scrolling</button>
+            <button class="segment" type="button" data-reading="view" data-value="paged" aria-pressed="false" data-i18n="view.paged">Pages</button>
+          </div>
+        </div>
+        <div class="settings-row" role="group" aria-labelledby="columnsLabel">
+          <span id="columnsLabel" class="settings-row-label" data-i18n="view.columns">Columns</span>
+          <div class="segmented">
+            <button class="segment" type="button" data-reading="columns" data-value="1" aria-pressed="true" data-i18n="view.oneColumn">One</button>
+            <button class="segment" type="button" data-reading="columns" data-value="2" aria-pressed="false" data-i18n="view.twoColumns">Two</button>
+          </div>
+        </div>
+        <p class="settings-note" data-i18n="view.columnsNote">Two columns show in the paged view when the window is wide enough. Vertical text has one.</p>
+      </div>
+
+      <div class="settings-group" role="group" aria-labelledby="settingsPlacesLabel">
+        <span id="settingsPlacesLabel" class="settings-label" data-i18n="places.label">Reading positions</span>
+        <p class="settings-note" data-i18n="places.note">LeanBook remembers where you stopped in each book, on this computer only. It keeps no text from the books.</p>
+        <button id="clearPlaces" class="button button-ghost" type="button" data-i18n="places.clear">Forget all reading positions</button>
+      </div>
+
+      <h3 class="settings-label" data-i18n="settings.shortcuts">Keyboard shortcuts</h3>
+      <div id="shortcutList" class="shortcut-list"></div>
+
+      <p id="settingsVersion" class="settings-version" hidden></p>
+    </div>
+
+    <div id="statusToast" class="status-toast" role="status" hidden></div>
+    <div id="liveStatus" class="visually-hidden" aria-live="polite"></div>
+  </body>
+</html>

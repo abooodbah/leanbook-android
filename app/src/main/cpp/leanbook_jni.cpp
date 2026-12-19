@@ -18,15 +18,32 @@
 #include <string_view>
 
 #include "core/ByteSource.h"
+#include "core/HostRules.h"
+#include "core/Json.h"
 #include "core/Library.h"
+#include "core/Links.h"
 #include "core/Places.h"
+#include "core/ReaderSettings.h"
 #include "core/Serve.h"
 
 namespace {
 
 namespace core = leanbook::core;
+namespace host_rules = leanbook::host_rules;
+namespace settings = leanbook::settings;
 
 constexpr char kServedPartClass[] = "io/github/abooodbah/leanbook/ServedPart";
+constexpr char kRoutedClass[] = "io/github/abooodbah/leanbook/Routed";
+
+// The Windows host's origin: the page, its assets and the book parts live
+// there (docs/SPEC.md section 3).
+constexpr std::string_view kOrigin = host_rules::kWindowsOrigin;
+
+// What Routed.kind says about a request (BookCore.kt).
+constexpr jint kRefused = 0;    // not on the app origin: 403, never sent
+constexpr jint kNotFound = 1;   // on the origin, but nothing to answer: 404
+constexpr jint kAsset = 2;      // a reader file from the APK's assets
+constexpr jint kBookPart = 3;   // a part of the open book, with the book CSP
 
 // A book read through its own copy of a file descriptor that can seek.
 // Never written.
@@ -75,12 +92,27 @@ private:
     std::uint64_t size_;
 };
 
+// A book that is too large to copy, known only by its size. The core
+// refuses it by its size before reading a byte, with its own words.
+class SizeOnlySource final : public core::ByteSource {
+public:
+    explicit SizeOnlySource(std::uint64_t size) : size_(size) {}
+    std::uint64_t Size() const override { return size_; }
+    bool ReadAt(std::uint64_t, void*, std::size_t) override { return false; }
+
+private:
+    std::uint64_t size_;
+};
+
 // One reader's books and places. WebView threads serve parts while the main
 // thread and the Find worker call in, so every call holds the lock.
 struct Reader {
     std::mutex lock;
     core::Library library;
     core::PlaceStore places;
+    settings::Theme theme = settings::Theme::System;
+    settings::Language language = settings::Language::System;
+    settings::ReadingOptions reading;
 };
 
 Reader* ReaderOf(jlong handle) { return reinterpret_cast<Reader*>(handle); }
@@ -230,6 +262,228 @@ JNIEXPORT void JNICALL Java_io_github_abooodbah_leanbook_BookCore_clearPlaces(
     Reader* reader = ReaderOf(handle);
     std::lock_guard<std::mutex> guard(reader->lock);
     reader->places.Clear();
+}
+
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_openOversized(
+    JNIEnv* env, jclass, jlong handle, jbyteArray displayName, jlong size) {
+    Reader* reader = ReaderOf(handle);
+    const std::string name = Bytes(env, displayName);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    return ToByteArray(env, reader->library.Open(std::make_unique<SizeOnlySource>(
+                                                     static_cast<std::uint64_t>(size < 0 ? 0 : size)),
+                                                 name, &reader->places));
+}
+
+// Requests (docs/SPEC.md section 3), by the desktop's HostRules.h and the
+// Windows host's order: off the origin is refused; book/ goes to the
+// library; anything else must name a reader file of a known type.
+JNIEXPORT jobject JNICALL Java_io_github_abooodbah_leanbook_BookCore_route(
+    JNIEnv* env, jclass, jlong handle, jbyteArray urlBytes, jboolean isGet) {
+    const std::string url = Bytes(env, urlBytes);
+    jint kind = kNotFound;
+    jint status = 404;
+    std::string contentType;
+    std::string body;
+    std::string assetPath;
+    const std::optional<std::string> path = host_rules::PathOnOrigin(url, kOrigin);
+    if (!host_rules::IsAppRequest(url, kOrigin)) {
+        kind = kRefused;
+        status = 403;
+    } else if (path && host_rules::StartsWithIgnoringCase(*path, host_rules::kBookPrefix)) {
+        kind = kBookPart;
+        if (isGet) {
+            Reader* reader = ReaderOf(handle);
+            core::ServedPart part;
+            {
+                std::lock_guard<std::mutex> guard(reader->lock);
+                part = reader->library.Serve(*path);
+            }
+            if (part.status == 200) {
+                status = 200;
+                contentType = std::move(part.contentType);
+                body = std::move(part.body);
+            }
+        }
+    } else {
+        const std::string asset = host_rules::AssetPath(url, kOrigin);
+        const char* type = asset.empty() ? nullptr : host_rules::AssetContentType(asset);
+        if (isGet && type != nullptr) {
+            kind = kAsset;
+            status = 200;
+            contentType = type;
+            assetPath = asset;
+        }
+    }
+    jclass routed = env->FindClass(kRoutedClass);
+    if (routed == nullptr) {
+        return nullptr;
+    }
+    jmethodID constructor = env->GetMethodID(routed, "<init>", "(II[B[B[B)V");
+    if (constructor == nullptr) {
+        return nullptr;
+    }
+    jbyteArray typeArray = ToByteArray(env, contentType);
+    jbyteArray bodyArray = ToByteArray(env, body);
+    std::string().swap(body);
+    jbyteArray assetArray = ToByteArray(env, assetPath);
+    if (typeArray == nullptr || bodyArray == nullptr || assetArray == nullptr || env->ExceptionCheck()) {
+        return nullptr;
+    }
+    return env->NewObject(routed, constructor, kind, status, typeArray, bodyArray, assetArray);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_origin(JNIEnv* env, jclass) {
+    return ToByteArray(env, kOrigin);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_bookPartPolicy(JNIEnv* env, jclass) {
+    return ToByteArray(env, core::kBookPartPolicy);
+}
+
+JNIEXPORT jboolean JNICALL Java_io_github_abooodbah_leanbook_BookCore_allowedNavigation(
+    JNIEnv* env, jclass, jbyteArray url) {
+    return host_rules::IsAllowedNavigation(Bytes(env, url), kOrigin) ? JNI_TRUE : JNI_FALSE;
+}
+
+// The link to hand to Android, or null when LeanBook must not open it.
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_externalLink(
+    JNIEnv* env, jclass, jbyteArray href) {
+    const std::optional<std::string> link = core::NormalizeExternalLink(Bytes(env, href));
+    return link ? ToByteArray(env, *link) : nullptr;
+}
+
+// The desktop's test line for a chapter the reader shows, or null for a
+// cause the reader never sends.
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_chapterLine(
+    JNIEnv* env, jclass, jlong index, jbyteArray cause) {
+    if (index < 0) {
+        return nullptr;
+    }
+    const std::optional<std::string> line =
+        host_rules::ChapterLine(static_cast<std::uint64_t>(index), Bytes(env, cause));
+    return line ? ToByteArray(env, *line) : nullptr;
+}
+
+// Settings (docs/SPEC.md section 5), saved under the desktop's names:
+// Theme, Language and the reading options. A name or value the desktop
+// would not accept changes nothing.
+JNIEXPORT jboolean JNICALL Java_io_github_abooodbah_leanbook_BookCore_setSetting(
+    JNIEnv* env, jclass, jlong handle, jbyteArray nameBytes, jbyteArray valueBytes) {
+    Reader* reader = ReaderOf(handle);
+    const std::string name = Bytes(env, nameBytes);
+    const std::string value = Bytes(env, valueBytes);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    if (name == "Theme") {
+        if (!settings::IsThemeName(value)) {
+            return JNI_FALSE;
+        }
+        reader->theme = settings::ParseTheme(value);
+        return JNI_TRUE;
+    }
+    if (name == "Language") {
+        if (!settings::IsLanguageName(value)) {
+            return JNI_FALSE;
+        }
+        reader->language = settings::ParseLanguage(value);
+        return JNI_TRUE;
+    }
+    // Only the saved names here; the page's names come through setReading.
+    for (const settings::ReadingOptionName& option : settings::kReadingOptionNames) {
+        if (name == option.name) {
+            return settings::SetReadingOption(&reader->reading, name, value) ? JNI_TRUE : JNI_FALSE;
+        }
+    }
+    return JNI_FALSE;
+}
+
+// A reading option by the page's name (textSize) or the saved one.
+JNIEXPORT jboolean JNICALL Java_io_github_abooodbah_leanbook_BookCore_setReading(
+    JNIEnv* env, jclass, jlong handle, jbyteArray name, jbyteArray value) {
+    Reader* reader = ReaderOf(handle);
+    const std::string option = Bytes(env, name);
+    const std::string choice = Bytes(env, value);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    return settings::SetReadingOption(&reader->reading, option, choice) ? JNI_TRUE : JNI_FALSE;
+}
+
+// Every setting as "Name=value" lines, for the app's preferences.
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_settingsText(
+    JNIEnv* env, jclass, jlong handle) {
+    Reader* reader = ReaderOf(handle);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    std::string text = "Theme=";
+    text += settings::ThemeName(reader->theme);
+    text += "\nLanguage=";
+    text += settings::LanguageName(reader->language);
+    text += '\n';
+    for (const settings::ReadingOptionName& option : settings::kReadingOptionNames) {
+        text += option.name;
+        text += '=';
+        text += reader->reading.*(option.member);
+        text += '\n';
+    }
+    return ToByteArray(env, text);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_themeName(
+    JNIEnv* env, jclass, jlong handle) {
+    Reader* reader = ReaderOf(handle);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    return ToByteArray(env, settings::ThemeName(reader->theme));
+}
+
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_themeMessage(
+    JNIEnv* env, jclass, jlong handle) {
+    Reader* reader = ReaderOf(handle);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    std::string json = "{\"type\":\"theme\",\"theme\":\"";
+    json += settings::ThemeName(reader->theme);
+    json += "\"}";
+    return ToByteArray(env, json);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_readingMessage(
+    JNIEnv* env, jclass, jlong handle) {
+    Reader* reader = ReaderOf(handle);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    return ToByteArray(env, settings::ReadingOptionsJson(reader->reading));
+}
+
+// The host message, as the Windows host writes it, with platform android.
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_hostMessage(
+    JNIEnv* env, jclass, jlong handle, jbyteArray version, jbyteArray systemLanguage) {
+    Reader* reader = ReaderOf(handle);
+    const std::string versionText = Bytes(env, version);
+    const std::string systemTag = Bytes(env, systemLanguage);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    std::string json = "{\"type\":\"host\",\"platform\":\"android\",\"version\":\"";
+    core::AppendJsonString(json, versionText);
+    json += "\",\"language\":\"";
+    json += settings::LanguageName(reader->language);
+    json += "\",\"systemLanguage\":\"";
+    core::AppendJsonString(json, systemTag);
+    json += "\"}";
+    return ToByteArray(env, json);
+}
+
+// The reader page in the interface language, for the first paint.
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_readerUrl(
+    JNIEnv* env, jclass, jlong handle, jbyteArray systemLanguage) {
+    Reader* reader = ReaderOf(handle);
+    const std::string systemTag = Bytes(env, systemLanguage);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    std::string base(kOrigin);
+    base += host_rules::kReaderPage;
+    return ToByteArray(env, settings::ReaderUrl(base, reader->language, systemTag));
+}
+
+// The interface language the page shows: "en", "zh-CN" or "ja".
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_interfaceLanguage(
+    JNIEnv* env, jclass, jlong handle, jbyteArray systemLanguage) {
+    Reader* reader = ReaderOf(handle);
+    const std::string systemTag = Bytes(env, systemLanguage);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    return ToByteArray(env, settings::ResolveInterfaceLanguage(reader->language, systemTag));
 }
 
 }  // extern "C"
