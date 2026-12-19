@@ -42,6 +42,22 @@ class PagedViewTest {
         }
     }
 
+    /**
+     * A tap on the text itself, not the page's margin, in the outer fifth.
+     * The desktop turns the page for a click in the margin; on a phone the
+     * outer fifth of the screen reaches into the text.
+     */
+    @Test
+    fun aTapOnTheTextNearTheEdgeTurnsThePage() {
+        openPaged("thousand-pages.epub").use { scenario ->
+            val (left, right) = textEdges(scenario)
+            Reader.tap(scenario, right)
+            waitForPage(scenario, 1)
+            Reader.tap(scenario, left)
+            waitForPage(scenario, 0)
+        }
+    }
+
     @Test
     fun aRightToLeftBookTurnsTheOtherWay() {
         // Large text, so the short Arabic chapter has more than one page.
@@ -49,9 +65,10 @@ class PagedViewTest {
         openPaged("arabic-rtl.epub").use { scenario ->
             Reader.swipeSideways(scenario, leftward = false)
             waitForPage(scenario, 1)
-            Reader.tap(scenario, 0.92f)
+            val (left, right) = textEdges(scenario)
+            Reader.tap(scenario, right)
             waitForPage(scenario, 0)
-            Reader.tap(scenario, 0.08f)
+            Reader.tap(scenario, left)
             waitForPage(scenario, 1)
         }
     }
@@ -77,6 +94,22 @@ class PagedViewTest {
             "Number(document.getElementById('readerPane').dataset.pages) > 2")
         assertEquals(0, Reader.page(scenario).first)
         return scenario
+    }
+
+    /**
+     * Points on the chapter's text in the outer fifth on each side, as
+     * fractions of the screen's width, checked to be inside the chapter.
+     */
+    private fun textEdges(scenario: ActivityScenario<MainActivity>): Pair<Float, Float> {
+        val edges = Reader.js(
+            scenario,
+            "(function(){var b=document.getElementById('chapterFrame').getBoundingClientRect(),w=innerWidth;" +
+                "var l=Math.max(b.left+6,w*0.05),r=Math.min(b.right-6,w*0.95);" +
+                "return (l<w*0.2&&r>w*0.8)?[l/w,r/w].join(','):'frame '+b.left+' to '+b.right+' of '+w})()",
+        ) as String
+        val parts = edges.split(',')
+        assertEquals("the chapter reaches into both outer fifths: $edges", 2, parts.size)
+        return parts[0].toFloat() to parts[1].toFloat()
     }
 
     private fun waitForPage(scenario: ActivityScenario<MainActivity>, page: Int) =
