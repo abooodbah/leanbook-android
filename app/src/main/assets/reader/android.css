@@ -184,6 +184,20 @@
   }
 }
 
+/* WebView 69 (Android 8, never updated) does not know min(), which the
+   desktop page uses for the width of the page. There the page runs from
+   edge to edge and its text comes to 48 px from the right edge, under the
+   floating contents button. The text area gives way, not the button: the
+   paged page ends 56 px higher, which is above the button. */
+@supports not (width: min(1px, 2px)) {
+  @media (max-width: 760px) {
+    .reader[data-view="paged"] .chapter-sheet,
+    .reader[data-view="paged"][data-vertical] .chapter-sheet {
+      padding-bottom: 56px;
+    }
+  }
+}
+
 /* Sheets rise from the bottom edge over a dimmed page. */
 .android-scrim {
   position: fixed;
