@@ -17,6 +17,13 @@ commit. `DesktopFilesTest` fails when a copied file differs from its sum.
 | Here | Desktop |
 | --- | --- |
 | `app/src/main/assets/reader/text.js` | `assets/text.js` |
+| `app/src/main/cpp/core/` | `src/core/*.cpp`, `*.h` |
+| `app/src/main/cpp/core/HostText.inc` | written by the desktop's `scripts/host-text.mjs` |
+| `app/src/main/cpp/miniz/`, `app/src/main/cpp/pugixml/` | `third_party/miniz/`, `third_party/pugixml/`, with their licence files |
+| `native-tests/desktop/core/` | `tests/core/` (`CoreTests.cpp`, `ServeTests.cpp`, `FindTests.cpp`, `FuzzOpen.cpp`, `TestZip.*`) |
+| `native-tests/desktop/hosts/HostLogicTests.cpp`, `native-tests/desktop/windows/WebViewStart.h` | `tests/hosts/HostLogicTests.cpp` and `src/windows/WebViewStart.h`, which it includes |
+| `native-tests/desktop/fixtures/` | `tests/fixtures/make_books.py`, `check_books.py`, `find-cases.txt` |
+| `native-tests/desktop/inspect/main.cpp` | `tools/inspect/main.cpp`, used by `check_books.py` |
 | `app/src/main/res/drawable/ic_launcher_foreground.xml` | drawn from `brand/leanbook-mark.svg`, without its dark square, scaled into the adaptive icon's safe zone |
 | `app/src/main/res/values-zh-rCN/strings.xml`, `values-ja/strings.xml` | sentences of `assets/text.js`, word for word (`AppStringsTest`) |
 | `THIRD_PARTY_NOTICES.md` | `THIRD_PARTY_NOTICES.md`, without the Windows and Linux package components |
@@ -30,7 +37,7 @@ when a file outside this list of records still carries the other app's name.
 | Here | LeanDoc for Android |
 | --- | --- |
 | `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradle/wrapper/`, `gradlew`, `gradlew.bat`, `.gitignore` | the same files |
-| `app/build.gradle.kts` | the same file, without the NDK settings until the core arrives |
+| `app/build.gradle.kts` | the same file; the NDK settings follow LeanDoc's, the CMake file is LeanBook's |
 | `app/src/main/AndroidManifest.xml` | the same file, without the Word intent filters |
 | `app/src/main/kotlin/.../Themes.kt` | `Themes.kt` |
 | `app/src/main/kotlin/.../MainActivity.kt` | written for LeanBook; the file picker code follows `MainActivity.kt` |
@@ -39,6 +46,8 @@ when a file outside this list of records still carries the other app's name.
 | `app/src/androidTest/.../LaunchTest.kt` | `LaunchTest.kt`, for the empty screen |
 | `baseline/` | `baseline/` |
 | `scripts/ci-summary.py`, `mutations.py`, `check-apk-extras.sh`, `apk-contents.py` | the same scripts |
+| `scripts/check-native-exports.sh`, `native-sizes.sh` | the same scripts, for `libleanbook.so` |
+| `app/src/main/cpp/CMakeLists.txt`, `exports.map`, `leanbook_jni.cpp` | the same files' build flags and export list; the JNI functions are LeanBook's |
 | `.github/workflows/ci.yml`, `mutations.yml` | the same workflows |
 
 ## Bringing in a later desktop release

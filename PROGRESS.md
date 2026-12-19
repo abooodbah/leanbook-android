@@ -34,15 +34,15 @@ CI is green. Branch names start with `book/`.
 
 ## Done
 
-(nothing merged yet)
+- Step 1, skeleton: [#1](https://github.com/abooodbah/leanbook-android/pull/1), merged as `f59fed5`. 17 JVM tests, 3 instrumented tests on API 26 and API 34. 14 mutations (10 JVM, 4 device), all caught.
 
 ## In progress
 
-- Step 1, branch `book/skeleton`.
+- Step 2, branch `book/core`, [#2](https://github.com/abooodbah/leanbook-android/pull/2).
 
 ## Remaining
 
-Steps 2 to 6.
+Steps 3 to 6.
 
 ## Known gaps
 

@@ -1,0 +1,9 @@
+/* The only symbols the app needs from the library: the JNI entry points of
+   io.github.abooodbah.leanbook.BookCore. Everything else stays local, so the
+   linker can drop what nothing calls. */
+{
+  global:
+    Java_io_github_abooodbah_leanbook_BookCore_*;
+  local:
+    *;
+};

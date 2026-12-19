@@ -22,6 +22,9 @@ val debugSignRelease = providers.gradleProperty("debugSignRelease").isPresent
 android {
     namespace = "io.github.abooodbah.leanbook"
     compileSdk = 36
+    // r28 links native code for 16 KB pages by default, which Google Play
+    // requires for apps that target Android 15 or later.
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "io.github.abooodbah.leanbook"
@@ -30,6 +33,11 @@ android {
         versionCode = 1
         versionName = "0.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk {
+            // No phone that runs Android 8 or later uses 32-bit x86; emulators
+            // and Chromebooks are x86_64.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
     }
 
     signingConfigs {
@@ -52,6 +60,12 @@ android {
                 "proguard-rules.pro",
             )
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug").takeIf { debugSignRelease }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
         }
     }
 
