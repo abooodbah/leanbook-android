@@ -173,7 +173,27 @@ object Reader {
         instrumentation.waitForIdleSync()
     }
 
+    /**
+     * Waits until the page as it is now has been drawn on the screen. A
+     * swipe made before that reached neither the chapter nor the page
+     * around it on a slow emulator (#5): no touch event arrived at all.
+     */
+    fun waitForDrawn(scenario: ActivityScenario<MainActivity>) {
+        val drawn = CountDownLatch(1)
+        scenario.onActivity { activity ->
+            activity.webViewForTest!!.postVisualStateCallback(
+                0,
+                object : android.webkit.WebView.VisualStateCallback() {
+                    override fun onComplete(requestId: Long) = drawn.countDown()
+                },
+            )
+        }
+        if (!drawn.await(30, TimeUnit.SECONDS)) fail("the WebView did not draw the page within 30 s")
+        instrumentation.waitForIdleSync()
+    }
+
     private fun webViewBox(scenario: ActivityScenario<MainActivity>): Triple<Int, Int, Pair<Int, Int>> {
+        waitForDrawn(scenario)
         val location = IntArray(2)
         var width = 0
         var height = 0

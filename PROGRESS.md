@@ -41,13 +41,45 @@ CI is green. Branch names start with `book/`.
 
 - Step 4, phone features: [#4](https://github.com/abooodbah/leanbook-android/pull/4), merged as `42901a6`. 22 JVM tests, 44 instrumented tests on API 34 and 44 on API 26 (1 skipped there: the per-app language needs API 33). Page turns by swipe and by a tap near the edge, chapter buttons that wrap at 320 dp in every language.
 
+- Step 5, store and site: [#5](https://github.com/abooodbah/leanbook-android/pull/5), merged as `51b7d5d`. 28 JVM tests, 44 instrumented tests on API 34 and 44 on API 26 (1 skipped there). The Play listing text and answers, fastlane metadata, the site, the README, and four screenshots taken on the emulator in CI.
+
+- Step 6, version 0.1.0: [#6](https://github.com/abooodbah/leanbook-android/pull/6). Version 0.1.0 (code 1), `CHANGELOG.md`, `docs/releases/v0.1.0.md`, and the workflows for the release files and the Play bundle. Its merge commit is the commit to tag `v0.1.0` on. 33 JVM tests, 44 instrumented tests on API 34 and 44 on API 26 (1 skipped there).
+
 ## In progress
 
-- Step 5, store and site, branch `book/store`, [#5](https://github.com/abooodbah/leanbook-android/pull/5): `store/`, fastlane metadata, `store/closed-test.md`, `site/`, the README, and screenshots taken on the emulator in CI.
+Nothing. The six steps are merged.
 
 ## Remaining
 
-Step 6.
+The owner tags and releases 0.1.0 (below), if this session could not.
+Then the pull request from branch `book/download`, which offers the
+download in the README and on the site, can be merged. It stays open until
+the release exists.
+
+## Tag and release 0.1.0
+
+This session tries the tag once. If GitHub refuses it (HTTP 403), the owner
+runs these from a clone of this repository. The tag goes on the merge
+commit of #6:
+
+```sh
+git fetch origin
+git tag -a v0.1.0 -m "LeanBook for Android 0.1.0" \
+  "$(gh api repos/abooodbah/leanbook-android/pulls/6 --jq .merge_commit_sha)"
+git push origin v0.1.0
+gh release create v0.1.0 --repo abooodbah/leanbook-android --verify-tag --prerelease \
+  --title "LeanBook for Android 0.1.0" --notes-file docs/releases/v0.1.0.md
+gh workflow run release.yml --repo abooodbah/leanbook-android -f tag=v0.1.0
+```
+
+The "Release files" workflow needs the release key in the repository
+secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD` and
+`RELEASE_KEY_ALIAS`, and its certificate's SHA-256 in the repository
+variable `RELEASE_CERT_SHA256`. It fails with a message if any is missing.
+For Google Play, `gh workflow run play-bundle.yml -f tag=v0.1.0` builds the
+bundle with the upload key (`UPLOAD_KEYSTORE_BASE64`,
+`UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`). This session cannot see
+whether those secrets are set.
 
 ## Owner decisions still open
 
@@ -62,12 +94,32 @@ Step 6.
 
 - Byte identity with the desktop core is shown on x86_64 only (host and emulator). arm64 needs a real phone.
 - Start: "drawn" is slower than LeanDoc 0.4.0 on the emulator (see below).
-- The swipe test (`PagedViewTest.aSwipeToTheSideTurnsThePage`) failed in 3 of 16 emulator jobs in #5: the first swipe after the long chapter opened did not turn the page. The cause is not known. A failed run now logs the chapter's touch events.
+- The swipe test (`PagedViewTest.aSwipeToTheSideTurnsThePage`) failed in 3 of 18 emulator jobs in #5, and once more in #6: the first swipe after the long chapter opened did not turn the page. The log added in #5 showed, in #6, that no touch event reached the chapter or the page around it. Since #6 each gesture in the tests waits until the WebView has drawn the page. Whether a person can lose a swipe the same way, on a slow phone right after a book opens, is not known.
 
 ## Measured numbers
 
 All from an API 34 emulator in GitHub Actions (x86_64, software GPU), not a
 phone. LeanDoc for Android 0.4.0 is built from its tag in the same job.
+
+Version 0.1.0, run https://github.com/abooodbah/leanbook-android/actions/runs/50482215596
+(`feedd65`, the version commit of #6). Medians with the range, from 18
+cold starts per app in 6 rounds, the order flipped each round; times have
+the empty app's first frame (765 ms) taken off.
+
+| | LeanBook | LeanDoc for Android 0.4.0 |
+| --- | --- | --- |
+| Installed from the bundle, arm64-v8a (bytes) | 746,550 | 1,016,579 |
+| Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 826,945 |
+| Installed from the bundle, x86_64 (bytes) | 758,747 | 1,046,296 |
+| First frame, small file (ms) | 270 (143 to 364) | 327 (224 to 416) |
+| Drawn, small file (ms) | 2,597 (597 to 3,125) | 1,992 (855 to 2,178) |
+| Drawn, biggest file (ms, 2 starts) | 3,771 (3,591 to 3,951) | 4,925 (3,085 to 6,766) |
+| PSS with the biggest file, app and renderer (KB, 2 starts) | 172,987 (143,840 to 202,135) | 247,357 (212,506 to 282,208) |
+| Scrolling the long file: frames, janky, 90th percentile | 86, 81 (94%), 117 ms | 87, 80 (92%), 150 ms |
+
+Drawn is 605 ms later than LeanDoc at the median (+30%). The empty app's
+first frame was 765 ms here against 455 ms in step 3, so the emulator was
+slower in this run; compare the two apps within one run, not across runs.
 
 Step 3, run https://github.com/abooodbah/leanbook-android/actions/runs/50466152772
 (the measuring job ran twice: the first try stopped on a Maven 429 before
