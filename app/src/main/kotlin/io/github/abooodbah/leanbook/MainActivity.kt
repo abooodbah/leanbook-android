@@ -124,12 +124,6 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        var probeStart = 0L // PROBE
-        var probeWhat = "" // PROBE
-        android.os.Looper.getMainLooper().setMessageLogging { line -> // PROBE
-            if (line.startsWith(">>>>>")) { probeStart = SystemClock.uptimeMillis(); probeWhat = line } // PROBE
-            else if (line.startsWith("<<<<<") && !drawnReported) { val took = SystemClock.uptimeMillis() - probeStart; if (took >= 30) Log.i(TIMING, "main ${probeStart - createdAt} ms took $took ms: ${probeWhat.take(160)}") } // PROBE
-        } // PROBE
         prefs = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
         library = BookLibrary()
         // The saved settings, each checked by the desktop's rules.
@@ -405,13 +399,7 @@ class MainActivity : Activity() {
     private inner class ReaderClient : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
             val url = request.url.toString()
-            val asked = SystemClock.uptimeMillis()
             val routed = library.route(url, request.method == "GET")
-            // Until the first page is drawn, how long each request took: the
-            // measuring script reads these lines to see where a start goes.
-            if (!drawnReported) {
-                Log.i(TIMING, "request ${request.url.path} ${asked - createdAt} ms, ${SystemClock.uptimeMillis() - asked} ms")
-            }
             return when (routed?.kind) {
                 Routed.ASSET -> try {
                     respond(routed.contentType, assets.open(ASSET_ROOT + routed.assetPath), emptyMap())
@@ -470,7 +458,6 @@ class MainActivity : Activity() {
 
     private class ReaderChrome(private val log: Boolean) : WebChromeClient() {
         override fun onConsoleMessage(message: ConsoleMessage): Boolean {
-            if (message.message().startsWith("LBT ")) Log.i(TIMING, message.message()) // PROBE
             if (log) Log.d(PAGE_LOG, "${message.messageLevel()} ${message.message()} (${message.lineNumber()})")
             return true
         }

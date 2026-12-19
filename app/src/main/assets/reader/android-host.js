@@ -31,7 +31,6 @@
   var wentBack = false;
 
   function post(text) {
-    if (text.indexOf('"rendered"') >= 0 || text.indexOf('"chapter"') >= 0) { probe("post " + text.slice(0, 40)); } // PROBE
     if (watchingBack && text.indexOf('"cause":"back"') >= 0) {
       try {
         var sent = JSON.parse(text);
@@ -149,11 +148,6 @@
     }
   }
 
-  function probe(what) { console.info("LBT " + Math.round(performance.now()) + " " + document.visibilityState + " " + what); } // PROBE
-  document.addEventListener("visibilitychange", function () { probe("visibility"); }); // PROBE
-  probe("script start"); // PROBE
-  window.addEventListener("load", function () { probe("window load"); }); // PROBE
-
   function receive(event) {
     if (typeof event.data !== "string") {
       return;
@@ -172,9 +166,7 @@
     } else if (message.type === "androidBack") {
       send({ type: "backDone", handled: goBack() });
     } else {
-      if (message.type === "book") { probe("book received"); var f = document.getElementById("chapterFrame"); if (f) { f.addEventListener("load", function () { probe("frame load " + f.src.slice(-30)); try { var w = f.contentWindow; var base = w.performance.timeOrigin - performance.timeOrigin; probe("frame origin +" + Math.round(base)); w.performance.getEntries().forEach(function (e) { probe("frame entry " + e.entryType + " " + String(e.name).slice(-25) + " start " + Math.round(e.startTime) + " reqStart " + Math.round(e.requestStart || 0) + " respStart " + Math.round(e.responseStart || 0) + " respEnd " + Math.round(e.responseEnd || 0) + " domInteractive " + Math.round(e.domInteractive || 0) + " dcl " + Math.round(e.domContentLoadedEventEnd || 0) + " domComplete " + Math.round(e.domComplete || 0)); }); } catch (x) { probe("frame entries failed " + x); } }); } } // PROBE
       window.dispatchEvent(new CustomEvent("leanbook-message", { detail: message }));
-      if (message.type === "book") { probe("book handled"); } // PROBE
       if (message.type === "book") {
         closeOtherBooks();
       }

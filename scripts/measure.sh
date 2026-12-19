@@ -147,6 +147,35 @@ phases() {
   adb logcat -d -s "${TAG[$1]}:I" | tr -d '\r' | sed -n -E 's/.*phase (.+) ([0-9]+) ms$/\1|\2/p'
 }
 
+# The app's frames of this start that took 100 ms or more, from dumpsys
+# gfxinfo framestats, split into the steps Android times: input and
+# animation, layout, recording the drawing, syncing it to the render thread
+# (where WebView hands over its frame), and the GPU.
+long_frames() {
+  adb shell dumpsys gfxinfo "${PKG[$1]}" framestats | tr -d '\r' | python3 -c '
+import sys
+header = None
+for line in sys.stdin:
+    cells = line.strip().rstrip(",").split(",")
+    if cells[0] == "Flags":
+        header = cells
+        continue
+    if not header or len(cells) != len(header) or cells[0] != "0":
+        continue
+    t = dict(zip(header, (int(c) for c in cells)))
+    total = (t["FrameCompleted"] - t["IntendedVsync"]) / 1e6
+    if total < 100:
+        continue
+    steps = [("input and animation", "IntendedVsync", "PerformTraversalsStart"),
+             ("layout", "PerformTraversalsStart", "DrawStart"),
+             ("record", "DrawStart", "SyncQueued"),
+             ("sync", "SyncStart", "IssueDrawCommandsStart"),
+             ("GPU", "IssueDrawCommandsStart", "FrameCompleted")]
+    parts = ", ".join("%s %d" % (name, round((t[b] - t[a]) / 1e6)) for name, a, b in steps)
+    print("frame %d ms: %s" % (round(total), parts))
+' || true
+}
+
 # Cold starts with the small file.
 declare -A FIRST=() DRAWN=() PHASE=()
 PHASE_NAMES=("webview created" "book opened" "document sent" "page loaded" "reader ready" "rendered" "drawn")
@@ -162,8 +191,8 @@ for round in $(seq 1 "$ROUNDS"); do
       FIRST[$label]+="${total:-NA}"$'\n'
       DRAWN[$label]+="$drawn"$'\n'
       if [ "$round" = "$ROUNDS" ]; then
-        adb logcat -d -s "${TAG[$label]}:I" | tr -d '\r' | sed -n -E 's/.*: (phase|request|action|rendered|main) /\1 /p' | sed "s/^/[measure] $label: /" >&2
-        adb logcat -d | tr -d '\r' | grep -o 'LBT .*' | sed "s/^/[measure] $label page: /" >&2 || true # PROBE
+        adb logcat -d -s "${TAG[$label]}:I" | tr -d '\r' | sed -n -E 's/.*: (phase|action|rendered) /\1 /p' | sed "s/^/[measure] $label: /" >&2
+        long_frames "$label" | sed "s/^/[measure] $label: /" >&2
       fi
       while IFS='|' read -r name ms; do
         [ -n "$name" ] && PHASE["$label|$name"]+="$ms"$'\n'
@@ -237,6 +266,7 @@ echo "| --- | --- | --- |"
 echo "| File | small.epub (generated) | features/styles.docx (its test file) |"
 echo "| First frame | $(cell "$(each_minus "$EMPTY" <<<"${FIRST[leanbook]}")") | $(cell "$(each_minus "$EMPTY" <<<"${FIRST[leandoc]}")") |"
 echo "| Drawn (reportFullyDrawn) | $(cell "$(each_minus "$EMPTY" <<<"${DRAWN[leanbook]}")") | $(cell "$(each_minus "$EMPTY" <<<"${DRAWN[leandoc]}")") |"
+echo "| Every drawn time, sorted | $(each_minus "$EMPTY" <<<"${DRAWN[leanbook]}" | numbers | paste -sd ' ') | $(each_minus "$EMPTY" <<<"${DRAWN[leandoc]}" | numbers | paste -sd ' ') |"
 echo "| Drawn, epub2-ncx.epub (opens on text, no pictures; LeanBook only, $ROUNDS starts) | $(cell "$(each_minus "$EMPTY" <<<"$TEXT_DRAWN")") | |"
 echo "| Biggest file | image-heavy.epub (generated) | large-photos.docx (made by its test provider) |"
 echo "| Drawn, biggest file | $(cell "${BIG_DRAWN[leanbook]}") | $(cell "${BIG_DRAWN[leandoc]}") |"
