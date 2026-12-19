@@ -464,7 +464,9 @@
     var start = null;
     doc.addEventListener("touchstart", function (event) {
       var touch = event.touches.length === 1 ? event.touches[0] : null;
-      start = touch ? { x: touch.screenX, y: touch.screenY, time: Date.now() } : null;
+      // Times from the events themselves, not from when the handler runs:
+      // on a slow phone a busy frame can hold the handlers back.
+      start = touch ? { x: touch.screenX, y: touch.screenY, time: event.timeStamp } : null;
     }, { passive: true, capture: true });
     // A sideways move is the page turning, not the chapter scrolling.
     doc.addEventListener("touchmove", function (event) {
@@ -485,7 +487,7 @@
       }
       var dx = touch.screenX - from.x;
       var dy = touch.screenY - from.y;
-      if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 1.5 * Math.abs(dy) && Date.now() - from.time < 1000) {
+      if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 1.5 * Math.abs(dy) && event.timeStamp - from.time < 1000) {
         // A swipe to the left brings in the page on the right.
         turnPage(dx < 0);
       }
