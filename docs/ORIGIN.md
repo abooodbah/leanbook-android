@@ -56,6 +56,7 @@ when a file outside this list of records still carries the other app's name.
 | `.github/workflows/ci.yml`, `mutations.yml` | the same workflows |
 | `scripts/check-store-graphics.py`, `scripts/test_check_store_graphics.py` | the same scripts, unchanged |
 | `scripts/fetch-screenshots.sh` | the same script |
+| `.github/workflows/release.yml`, `play-bundle.yml` | the same workflows, for LeanBook's file names, without the phone test files |
 | `tools/store-graphics/make.py` | the same script, drawing with headless Chrome instead of Playwright, and making four screenshots' copies |
 | `scripts/screenshots.sh` | written for LeanBook, on the pattern of LeanDoc's screenshot capture in CI |
 | `site/styles.css` | the same file, with four screenshots in a row and a status line |

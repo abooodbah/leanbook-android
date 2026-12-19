@@ -67,19 +67,19 @@ Google Play.
 
 ## Measured numbers
 
-From run https://github.com/abooodbah/leanbook-android/actions/runs/50466152772,
+From run https://github.com/abooodbah/leanbook-android/actions/runs/50480749830,
 on an API 34 emulator in GitHub Actions (x86_64, software GPU), not on a
 phone. LeanDoc for Android 0.4.0, the app LeanBook was started from, is
 measured in the same job. Medians with the range, from 18 cold starts per
 app; the time of the empty app's first frame is taken off.
 
-| | LeanBook | LeanDoc for Android 0.4.0 |
+| | LeanBook 0.1.0 | LeanDoc for Android 0.4.0 |
 | --- | --- | --- |
-| Installed from the bundle, arm64-v8a (bytes) | 745,262 | 1,016,579 |
-| Installed from the bundle, armeabi-v7a (bytes) | 541,316 | 826,945 |
-| Installed from the bundle, x86_64 (bytes) | 757,459 | 1,046,296 |
-| First frame, small file (ms) | 155 (38 to 247) | 159 (67 to 273) |
-| Drawn, small file (ms) | 1,437 (387 to 1,647) | 1,027 (407 to 1,268) |
+| Installed from the bundle, arm64-v8a (bytes) | 746,554 | 1,016,579 |
+| Installed from the bundle, armeabi-v7a (bytes) | 542,608 | 826,945 |
+| Installed from the bundle, x86_64 (bytes) | 758,751 | 1,046,296 |
+| First frame, small file (ms) | 206 (125 to 336) | 232 (154 to 352) |
+| Drawn, small file (ms) | 1,847 (412 to 2,367) | 1,375 (484 to 1,587) |
 
 LeanBook is drawn later than LeanDoc on the emulator. `PROGRESS.md` says
 where the time goes, and has the rest of the numbers. A real phone has not

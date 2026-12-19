@@ -47,6 +47,8 @@ class NamesTest {
             "scripts/measure.sh",
             // The measured numbers, beside the other app's.
             "README.md",
+            "CHANGELOG.md",
+            "docs/releases/v0.1.0.md",
             "scripts/test-measure.sh",
             ".github/workflows/ci.yml",
         )
