@@ -41,11 +41,12 @@ class ReadingTest {
         }
     }
 
-    /** Back closes the sheet first, then goes back after a link, then leaves. */
+    /** Back closes the sheet first, then goes back after a link and a contents entry, then leaves. */
     @Test
     fun backClosesTheSheetThenGoesBackThenLeaves() {
         val scenario = Reader.open("small.epub")
         Reader.waitForBook(scenario)
+        val start = Reader.spine(scenario)
         Reader.click(scenario, "#contentsButton")
         Reader.waitFor(scenario, sheetOpen)
         Reader.back(scenario)
@@ -69,8 +70,16 @@ class ReadingTest {
         assertEquals(notes, Reader.spine(scenario))
         assertEquals(Lifecycle.State.RESUMED, scenario.state)
 
+        // The contents entry was a jump too, so back goes to where the book opened.
         Reader.back(scenario)
-        Reader.waitUntil("the app to leave") { scenario.state == Lifecycle.State.DESTROYED }
+        Reader.waitForChapterLine(scenario, "LEANBOOK_CHAPTER $start back")
+        Reader.waitForBook(scenario)
+        assertEquals(Lifecycle.State.RESUMED, scenario.state)
+
+        Reader.back(scenario)
+        Reader.waitUntil("the app to leave", state = { scenario.state.toString() }) {
+            scenario.state == Lifecycle.State.DESTROYED
+        }
         scenario.close()
     }
 
@@ -98,7 +107,11 @@ class ReadingTest {
             }
             spine = Reader.spine(scenario)
             Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1500")
-            Reader.waitUntil("the saved place") { placesHas(places, spine) }
+            // The page keeps the place a moment after the view stops moving.
+            Reader.waitFor(scenario, "/^v1;\\d+;[0-9\\/]+;\\d+$/.test(document.getElementById('readerPane').dataset.place || '')")
+            Reader.waitUntil("the saved place", state = { if (places.isFile) places.readText() else "no file" }) {
+                placesHas(places, spine)
+            }
         }
         Reader.openPipe("thousand-pages.epub").use { scenario ->
             Reader.waitForBook(scenario)

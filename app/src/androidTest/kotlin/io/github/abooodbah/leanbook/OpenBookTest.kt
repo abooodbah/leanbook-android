@@ -101,13 +101,12 @@ class OpenBookTest {
     fun anotherBookReplacesTheOneShown() {
         Reader.open("small.epub").use { scenario ->
             Reader.waitForBook(scenario)
-            scenario.onActivity { activity ->
-                Reader.instrumentation.callActivityOnNewIntent(activity, Reader.viewIntent(BookProvider.file("chinese.epub")))
-            }
+            Reader.newIntent(scenario, Reader.viewIntent(BookProvider.file("chinese.epub")))
             Reader.waitFor(scenario, "document.getElementById('fileName').textContent !== 'The Lantern Keeper'")
             Reader.waitForBook(scenario)
             Reader.waitUntil("one book in the core") { Reader.onActivity(scenario) { it.libraryForTest.count } == 1 }
-            assertEquals(0L, (Reader.js(scenario, "document.querySelectorAll('#tabStrip .tab').length") as Number).toLong())
+            // The page holds one tab, the new book's; the strip itself is hidden.
+            assertEquals(1L, (Reader.js(scenario, "document.querySelectorAll('#tabStrip .tab').length") as Number).toLong())
         }
     }
 
@@ -119,9 +118,7 @@ class OpenBookTest {
             Reader.click(scenario, "#nextChapter")
             Reader.waitForBook(scenario)
             val spine = Reader.spine(scenario)
-            scenario.onActivity { activity ->
-                Reader.instrumentation.callActivityOnNewIntent(activity, Reader.viewIntent(BookProvider.pipe("small.epub")))
-            }
+            Reader.newIntent(scenario, Reader.viewIntent(BookProvider.pipe("small.epub")))
             // Nothing on the page changes, so give the copy time to open and close.
             android.os.SystemClock.sleep(3000)
             assertEquals(1, Reader.onActivity(scenario) { it.libraryForTest.count })

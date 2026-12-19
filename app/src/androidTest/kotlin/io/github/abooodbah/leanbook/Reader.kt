@@ -42,6 +42,20 @@ object Reader {
         context.getSharedPreferences(MainActivity.PREFERENCES, Activity.MODE_PRIVATE).edit().clear().commit()
     }
 
+    /**
+     * Delivers [intent] as Open with does while the app is open. The app
+     * keeps the new intent; afterwards the activity gets its first intent
+     * back, because ActivityScenario finds its activity by that intent and
+     * could not close it otherwise.
+     */
+    fun newIntent(scenario: ActivityScenario<MainActivity>, intent: Intent) {
+        scenario.onActivity { activity ->
+            val first = activity.intent
+            instrumentation.callActivityOnNewIntent(activity, intent)
+            activity.intent = first
+        }
+    }
+
     fun <T> onActivity(scenario: ActivityScenario<MainActivity>, read: (MainActivity) -> T): T {
         var value: T? = null
         scenario.onActivity { value = read(it) }
@@ -78,13 +92,13 @@ object Reader {
         fail("timed out waiting for $condition; state: " + js(scenario, STATE))
     }
 
-    fun waitUntil(what: String, timeoutMs: Long = 15_000, condition: () -> Boolean) {
+    fun waitUntil(what: String, timeoutMs: Long = 15_000, state: () -> String = { "" }, condition: () -> Boolean) {
         val deadline = SystemClock.uptimeMillis() + timeoutMs
         while (SystemClock.uptimeMillis() < deadline) {
             if (condition()) return
             SystemClock.sleep(100)
         }
-        fail("timed out waiting for $what")
+        fail("timed out waiting for $what" + state().let { if (it.isEmpty()) "" else "; state: $it" })
     }
 
     /** The reader shows a book and its chapter frame has loaded. */
@@ -182,5 +196,8 @@ object Reader {
             " title: (document.getElementById('stateTitle')||{}).textContent," +
             " message: (document.getElementById('stateMessage')||{}).textContent," +
             " readerHidden: (document.getElementById('readerPane')||{}).hidden," +
-            " spine: (document.getElementById('readerPane')||{dataset:{}}).dataset.spine})"
+            " spine: (document.getElementById('readerPane')||{dataset:{}}).dataset.spine," +
+            " place: (document.getElementById('readerPane')||{dataset:{}}).dataset.place," +
+            " scrollTop: (document.getElementById('docScroller')||{}).scrollTop," +
+            " scrollHeight: (document.getElementById('docScroller')||{}).scrollHeight})"
 }
