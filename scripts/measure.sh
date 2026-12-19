@@ -171,6 +171,19 @@ for round in $(seq 1 "$ROUNDS"); do
   done
 done
 
+# LeanBook with a small book that opens on text, without a picture, to
+# tell the reader's own start from the time a picture takes.
+TEXT_BOOK="content://io.github.abooodbah.leanbook.books/file/epub2-ncx.epub application/epub+zip"
+TEXT_DRAWN=""
+open_file leanbook "$TEXT_BOOK" >/dev/null # Warm-up.
+fully_drawn leanbook 20 >/dev/null
+for _ in $(seq 1 "$ROUNDS"); do
+  open_file leanbook "$TEXT_BOOK" >/dev/null
+  drawn=$(fully_drawn leanbook 20)
+  log "leanbook text book: drawn $drawn ms"
+  TEXT_DRAWN+="$drawn"$'\n'
+done
+
 # Memory after opening the biggest file, app and WebView renderer together.
 declare -A MEMORY=() BIG_DRAWN=()
 for round in 1 2; do
@@ -223,6 +236,7 @@ echo "| --- | --- | --- |"
 echo "| File | small.epub (generated) | features/styles.docx (its test file) |"
 echo "| First frame | $(cell "$(each_minus "$EMPTY" <<<"${FIRST[leanbook]}")") | $(cell "$(each_minus "$EMPTY" <<<"${FIRST[leandoc]}")") |"
 echo "| Drawn (reportFullyDrawn) | $(cell "$(each_minus "$EMPTY" <<<"${DRAWN[leanbook]}")") | $(cell "$(each_minus "$EMPTY" <<<"${DRAWN[leandoc]}")") |"
+echo "| Drawn, epub2-ncx.epub (opens on text, no pictures; LeanBook only, $ROUNDS starts) | $(cell "$(each_minus "$EMPTY" <<<"$TEXT_DRAWN")") | |"
 echo "| Biggest file | image-heavy.epub (generated) | large-photos.docx (made by its test provider) |"
 echo "| Drawn, biggest file | $(cell "${BIG_DRAWN[leanbook]}") | $(cell "${BIG_DRAWN[leandoc]}") |"
 echo "| PSS with the biggest file, app and renderer (KB) | $(cell "${MEMORY[leanbook]}") | $(cell "${MEMORY[leandoc]}") |"
