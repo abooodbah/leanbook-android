@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Read a pipe as if it were a file",
+    "suite": "device",
+    "tests": "LibraryTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": "if (descriptor < 0 || fstat(descriptor, &info) != 0 || !S_ISREG(info.st_mode)) {",
+    "new": "if (descriptor < 0 || fstat(descriptor, &info) != 0) {"
+  },
+  {
+    "name": "Drop the body of every served part",
+    "suite": "device",
+    "tests": "CoreOutputTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": "    jbyteArray contentType = ToByteArray(env, part.contentType);\n    jbyteArray body = ToByteArray(env, part.body);\n",
+    "new": "    std::string().swap(part.body);\n    jbyteArray contentType = ToByteArray(env, part.contentType);\n    jbyteArray body = ToByteArray(env, part.body);\n"
+  },
+  {
+    "name": "Closing a tab keeps the book",
+    "suite": "device",
+    "tests": "LibraryTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": "        reader->library.Close(static_cast<unsigned>(tab));\n",
+    "new": ""
+  },
+  {
+    "name": "Open a book without its saved place",
+    "suite": "device",
+    "tests": "LibraryTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": ": reader->library.Open(std::move(source), name, &reader->places);",
+    "new": ": reader->library.Open(std::move(source), name, nullptr);"
+  },
+  {
+    "name": "Pass Find the query of the wrong length",
+    "suite": "device",
+    "tests": "CoreOutputTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": "    const std::string text = Bytes(env, query);\n",
+    "new": "    const std::string text = Bytes(env, query).substr(1);\n"
+  },
+  {
+    "name": "Read one byte short",
+    "suite": "device",
+    "tests": "CoreOutputTest,DamagedBooksTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": "            out += read;\n",
+    "new": "            out += read;\n            if (size == static_cast<std::size_t>(read) && size > 1) { out[-1] = 0; }\n"
+  },
+  {
+    "name": "Change a copied core file",
+    "suite": "jvm",
+    "file": "app/src/main/cpp/core/Limits.h",
+    "old": "std::uint32_t maximumEntries = 20000;",
+    "new": "std::uint32_t maximumEntries = 20001;"
+  },
+  {
+    "name": "Change the golden output",
+    "suite": "script",
+    "script": "scripts/core-output.sh",
+    "file": "native-tests/desktop-core-output.txt",
+    "old": "book small.epub",
+    "new": "book small2.epub"
+  }
+]
