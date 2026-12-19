@@ -77,16 +77,93 @@
     white-space: nowrap;
   }
 
-  /* The chapter buttons fit a narrow screen: a long label takes two
-     lines rather than being cut off. */
-  .chapter-nav .button {
+  /* The chapter and page buttons are one row: previous chapter, previous
+     page, the position, next page, next chapter. The buttons are icons in
+     targets of 44 by 44 px. Their words stay in the page for TalkBack and
+     for the reader's language changes; they are only not drawn. The row
+     takes the screen's width less 8 px on each side, whatever the page
+     width setting is, and never wraps. */
+  #chapterNav.chapter-nav {
+    width: calc(100% - 16px);
+    flex-wrap: nowrap;
+    gap: 4px;
+    right: 8px;
+    margin-right: 8px;
+    margin-left: 8px;
+  }
+
+  #chapterNav .chapter-position {
     min-width: 0;
-    height: auto;
-    min-height: 36px;
-    flex: 0 1 auto;
-    padding: 6px 10px;
-    line-height: 1.2;
-    white-space: normal;
+    flex: 1 1 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  #chapterNav .button {
+    position: relative;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+    font-size: 0;
+  }
+
+  #chapterNav .button::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    background: var(--text-primary);
+    content: "";
+    -webkit-mask: var(--icon-previous-page) center / 16px 16px no-repeat;
+    mask: var(--icon-previous-page) center / 16px 16px no-repeat;
+  }
+
+  #chapterNav .button:disabled::before {
+    opacity: 0.4;
+  }
+
+  #chapterNav #previousChapter::before,
+  #chapterNav #nextChapter::before {
+    -webkit-mask-image: var(--icon-previous-chapter);
+    mask-image: var(--icon-previous-chapter);
+  }
+
+  /* The previous icons point left and the next ones right. The row runs
+     right to left in a right-to-left book (chapterNav.dir), so there the
+     previous ones point right. */
+  #nextPage::before,
+  #nextChapter::before,
+  #chapterNav[dir="rtl"] #previousPage::before,
+  #chapterNav[dir="rtl"] #previousChapter::before {
+    transform: scaleX(-1);
+  }
+
+  #chapterNav[dir="rtl"] #nextPage::before,
+  #chapterNav[dir="rtl"] #nextChapter::before {
+    transform: none;
+  }
+}
+
+:root {
+  /* Chevrons, drawn like the reader's other icons: 1.6 stroke, round ends. */
+  --icon-previous-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3 5 8l5 5'/%3E%3C/svg%3E");
+  --icon-previous-chapter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 3 3.5 8l5 5M13.5 3l-5 5 5 5'/%3E%3C/svg%3E");
+}
+
+@media (forced-colors: active) {
+  #chapterNav .button::before {
+    background: ButtonText;
+  }
+
+  #chapterNav .button:disabled::before {
+    background: GrayText;
+    opacity: 1;
   }
 }
 
