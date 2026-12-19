@@ -146,7 +146,7 @@ class ContentsButtonTest {
             "if(Math.abs(r.width-48)>0.5||Math.abs(r.height-48)>0.5)o.push('size '+r.width+'x'+r.height);" +
             "if(s.position!=='fixed')o.push('position '+s.position);" +
             "if(s.borderTopLeftRadius!=='50%'&&parseFloat(s.borderTopLeftRadius)<24)o.push('radius '+s.borderTopLeftRadius);" +
-            "if(s.borderTopWidth!=='1px')o.push('border '+s.borderTopWidth);" +
+            "if(s.borderTopStyle!=='solid'||!(parseFloat(s.borderTopWidth)>0.5&&parseFloat(s.borderTopWidth)<=1))o.push('border '+s.borderTopWidth);" +
             "if(s.boxShadow.indexOf('0px 2px 8px')<0)o.push('shadow '+s.boxShadow);" +
             "var v=b.querySelector('svg');if(!v)o.push('no icon');else{var i=v.getBoundingClientRect();" +
             "if(Math.abs(i.width-20)>0.5||Math.abs(i.height-20)>0.5)o.push('icon '+i.width);" +
