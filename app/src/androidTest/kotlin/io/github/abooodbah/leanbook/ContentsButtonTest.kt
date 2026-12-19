@@ -99,6 +99,8 @@ class ContentsButtonTest {
                         Reader.waitForBook(scenario)
                         narrowTo(scenario, width)
                         Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.view === 'paged'")
+                        // The page is laid out again for the new width.
+                        Reader.waitFor(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth")
                         SystemClock.sleep(800)
                         assertEquals(label, "", Reader.js(scenario, NO_OVERLAP))
                     }
@@ -161,6 +163,9 @@ class ContentsButtonTest {
             "[b.left,b.top,b.right,b.bottom].map(Math.round)+' text '+[f.left,f.top,f.right,f.bottom].map(Math.round));" +
             "if(n.left<b.right&&b.left<n.right&&n.top<b.bottom&&b.top<n.bottom)o.push('covers the chapter buttons');" +
             "if(b.right>innerWidth||b.left<0)o.push('off the screen');" +
+            "if(o.length){var sh=document.getElementById('chapterSheet').getBoundingClientRect();" +
+            "o.push('viewport '+innerWidth+'x'+innerHeight+', sheet '+[sh.left,sh.top,sh.right,sh.bottom].map(Math.round)+" +
+            "', padding '+getComputedStyle(document.getElementById('chapterSheet')).padding)}" +
             "return o.join('; ')})()"
     }
 }
