@@ -153,7 +153,27 @@ object Reader {
     }
 
     /** A finger swipe up across the middle of the WebView, as a reader scrolls. */
-    fun swipeUp(scenario: ActivityScenario<MainActivity>) {
+    fun swipeUp(scenario: ActivityScenario<MainActivity>) = drag(scenario, 0.5f, 0.75f, 0.5f, 0.25f)
+
+    /**
+     * A finger swipe to the side across the middle of the WebView, as a
+     * reader turns a page: [leftward] moves the finger from right to left.
+     */
+    fun swipeSideways(scenario: ActivityScenario<MainActivity>, leftward: Boolean) =
+        if (leftward) drag(scenario, 0.8f, 0.5f, 0.2f, 0.5f) else drag(scenario, 0.2f, 0.5f, 0.8f, 0.5f)
+
+    /** A tap at a point of the WebView, given as fractions of its width and height. */
+    fun tap(scenario: ActivityScenario<MainActivity>, x: Float, y: Float = 0.5f) {
+        val (left, top, size) = webViewBox(scenario)
+        val down = SystemClock.uptimeMillis()
+        val atX = left + size.first * x
+        val atY = top + size.second * y
+        touch(MotionEvent.ACTION_DOWN, down, down, atX, atY)
+        touch(MotionEvent.ACTION_UP, down, down + 50, atX, atY)
+        instrumentation.waitForIdleSync()
+    }
+
+    private fun webViewBox(scenario: ActivityScenario<MainActivity>): Triple<Int, Int, Pair<Int, Int>> {
         val location = IntArray(2)
         var width = 0
         var height = 0
@@ -163,17 +183,52 @@ object Reader {
             width = view.width
             height = view.height
         }
-        val x = location[0] + width / 2f
-        val startY = location[1] + height * 0.75f
-        val endY = location[1] + height * 0.25f
+        return Triple(location[0], location[1], width to height)
+    }
+
+    private fun drag(scenario: ActivityScenario<MainActivity>, fromX: Float, fromY: Float, toX: Float, toY: Float) {
+        val (left, top, size) = webViewBox(scenario)
+        val startX = left + size.first * fromX
+        val startY = top + size.second * fromY
+        val endX = left + size.first * toX
+        val endY = top + size.second * toY
         val down = SystemClock.uptimeMillis()
-        touch(MotionEvent.ACTION_DOWN, down, down, x, startY)
+        touch(MotionEvent.ACTION_DOWN, down, down, startX, startY)
         val steps = 12
         for (step in 1..steps) {
-            touch(MotionEvent.ACTION_MOVE, down, down + step * 10L, x, startY + (endY - startY) * step / steps)
+            touch(
+                MotionEvent.ACTION_MOVE, down, down + step * 10L,
+                startX + (endX - startX) * step / steps, startY + (endY - startY) * step / steps,
+            )
         }
-        touch(MotionEvent.ACTION_UP, down, down + (steps + 1) * 10L, x, endY)
+        touch(MotionEvent.ACTION_UP, down, down + (steps + 1) * 10L, endX, endY)
         instrumentation.waitForIdleSync()
+    }
+
+    /** Opens the settings sheet with its button. */
+    fun openSettings(scenario: ActivityScenario<MainActivity>) {
+        click(scenario, "#settingsButton")
+        waitFor(scenario, "!document.getElementById('settingsPanel').hidden")
+    }
+
+    /** Presses a button of the settings sheet that sets a reading option, as the desktop names it. */
+    fun chooseReading(scenario: ActivityScenario<MainActivity>, name: String, value: String) =
+        click(scenario, "#settingsPanel [data-reading='$name'][data-value='$value']")
+
+    fun prefs() = context.getSharedPreferences(MainActivity.PREFERENCES, Activity.MODE_PRIVATE)
+
+    /** Waits until the app has saved [value] under the desktop's setting [name]. */
+    fun waitForSetting(name: String, value: String) =
+        waitUntil("$name saved as $value", state = { prefs().getString(name, null).toString() }) {
+            prefs().getString(name, null) == value
+        }
+
+    /** The paged view's page shown, from 0, and how many the chapter has. */
+    fun page(scenario: ActivityScenario<MainActivity>): Pair<Int, Int> {
+        val pane = "document.getElementById('readerPane').dataset"
+        val page = (js(scenario, "Number($pane.page || -1)") as Number).toInt()
+        val pages = (js(scenario, "Number($pane.pages || 0)") as Number).toInt()
+        return page to pages
     }
 
     private fun touch(action: Int, down: Long, time: Long, x: Float, y: Float) {
