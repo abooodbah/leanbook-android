@@ -1,0 +1,231 @@
+/* Android's own additions to the desktop reader page (reader.css). Loaded
+   after it, so equal selectors here win. Phones are pages up to 760 px
+   wide, where the desktop page hides its contents pane. */
+
+/* One book at a time (docs/SPEC.md section 5): no tab strip. */
+#tabStrip {
+  display: none !important;
+}
+
+/* The keyboard shortcut list stays on the desktop; a hardware keyboard's
+   shortcuts still work. */
+.settings-panel > h3.settings-label,
+#shortcutList {
+  display: none;
+}
+
+/* The Contents button shows on phones only, while a book is open. */
+.android-icon-button {
+  display: inline-flex;
+  width: 40px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+#contentsButton {
+  display: none;
+}
+
+.android-icon-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.button[aria-expanded="true"] {
+  border-color: var(--border);
+  background: var(--surface-muted);
+}
+
+@media (max-width: 760px) {
+  :root[data-has-document] #contentsButton {
+    display: inline-flex;
+  }
+
+  .toolbar {
+    width: auto;
+    flex-wrap: nowrap;
+    margin-left: auto;
+    gap: 4px;
+  }
+
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .identity {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* The book's title stays beside the buttons at every phone width. */
+  .file-copy {
+    display: flex;
+    min-width: 0;
+  }
+
+  .file-copy strong {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The chapter buttons fit a narrow screen. */
+  .chapter-nav .button {
+    min-width: 0;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+/* Sheets rise from the bottom edge over a dimmed page. */
+.android-scrim {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgb(0 0 0 / 32%);
+}
+
+.android-sheet {
+  position: fixed;
+  z-index: 41;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: min(72vh, 640px);
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 18%);
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.android-scrim[hidden],
+.android-sheet[hidden] {
+  display: none;
+}
+
+.android-sheet,
+.android-sheet * {
+  box-sizing: border-box;
+}
+
+.android-sheet-head {
+  display: flex;
+  min-height: 52px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 0 16px;
+}
+
+.android-sheet-head h2 {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.android-sheet-close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.android-sheet-close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+}
+
+/* The desktop contents pane, with Find, inside the sheet. Its own heading
+   and collapse button give way to the sheet's. */
+.android-sheet .outline {
+  display: flex;
+  width: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+}
+
+.android-sheet .outline-head {
+  display: none;
+}
+
+.android-sheet .outline-list,
+.android-sheet .find-results {
+  overscroll-behavior: contain;
+}
+
+.android-sheet .outline-list a {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 15px;
+}
+
+/* The desktop's settings panel. On a phone it is a sheet at the bottom, and
+   the book keeps its width behind it. */
+@media (max-width: 760px) {
+  .settings-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 75vh;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 20%);
+  }
+
+  .settings-panel .settings-choice {
+    min-height: 44px;
+  }
+
+  :root[data-settings-open] .reader,
+  :root[data-settings-open] .state-pane {
+    margin-right: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .android-sheet {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+@media print {
+  .android-sheet,
+  .android-scrim {
+    display: none !important;
+  }
+}

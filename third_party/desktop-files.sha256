@@ -1,4 +1,14 @@
 # Written by scripts/update-core.sh from desktop LeanBook commit be1a1de7d0e1d788f47f7a22b53768ff41faa788
+# The desktop's reader.html, before the two Android lines: b1e51e29643aecfc1725cf01eb6804a7c21a83913d1e1ecdf0de998131067d1c
+39d2ee558be97fe64d89b0bc9030831744cb432e0291764b060d560216ece3df  app/src/main/assets/reader/find.js
+08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  app/src/main/assets/reader/fonts/ibm-plex-mono-latin-400-normal.woff2
+3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-400-normal.woff2
+0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-500-normal.woff2
+8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-600-normal.woff2
+e279e4f8baa0d4634d98868092f2198ae0dcd9e142c935822c385b9843352a9b  app/src/main/assets/reader/fonts/ibm-plex-serif-latin-600-normal.woff2
+83c971c630cfcc4adc49ef3091970a66887e5c5d127801a107087afa38904068  app/src/main/assets/reader/reader.css
+c6798f31f604e86f3e8e65456a7ba5fd64ebcd0759af638f48df10ebae31722c  app/src/main/assets/reader/reader.html
+aa7359c49c0ef0d6f0531103fb9915c239d80908cda951febf7f23ccf07d8a46  app/src/main/assets/reader/reader.js
 c0ea1a7ba2eb9e59e4e520d24c41e1784fa0c2b7b15f5b739ad8100738efa513  app/src/main/assets/reader/text.js
 916479cf4c171e7c4404259da6e08cdccc254ee72fa25a5d84885ec598ad1768  app/src/main/cpp/core/ByteSource.cpp
 d91a27eed12837b20aa431e93bc452cf8b68ae31075195fe1864e7dd8b54f4ca  app/src/main/cpp/core/ByteSource.h

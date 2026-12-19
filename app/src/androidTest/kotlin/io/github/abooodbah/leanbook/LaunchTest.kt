@@ -4,71 +4,66 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.widget.Button
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LaunchTest {
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val context = instrumentation.targetContext
+    private val instrumentation = Reader.instrumentation
+    private val context = Reader.context
 
+    @Before
+    fun startClean() = Reader.forgetEverything()
+
+    /** The launcher shows the desktop's empty page, with its Open button, in the reader page. */
     @Test
-    fun launcherShowsTheEmptyScreenWithAnOpenButton() {
+    fun launcherShowsTheEmptyPageWithAnOpenButton() {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         assertNotNull("the app has a launcher entry", launch)
-        ActivityScenario.launch<Activity>(launch!!).use { scenario ->
-            scenario.onActivity { activity ->
-                assertFalse(activity.isFinishing)
-                val open = activity.findViewById<Button>(R.id.open_button)
-                assertNotNull("the screen has an Open button", open)
-                assertEquals(context.getString(R.string.open_book), open.text.toString())
-                assertTrue("the Open button is shown", open.isShown)
-            }
+        @Suppress("UNCHECKED_CAST")
+        (ActivityScenario.launch<Activity>(launch!!) as ActivityScenario<MainActivity>).use { scenario ->
+            Reader.waitForEmpty(scenario)
+            assertEquals(context.getString(R.string.empty_title), Reader.text(scenario, "#stateTitle"))
+            assertEquals(context.getString(R.string.open_book), Reader.text(scenario, "#stateOpenButton")?.trim())
+            assertEquals(true, Reader.js(scenario, "document.getElementById('stateOpenButton').getClientRects().length > 0"))
         }
     }
 
-    /** The Open button asks the system's file picker for an EPUB book. */
+    /** The page's Open button asks the system's file picker for an EPUB book, and opens what it gives. */
     @Test
     fun theOpenButtonUsesTheSystemFilePicker() {
-        val picked = Uri.parse("content://example.files/book.epub")
+        val picked = BookProvider.file("small.epub")
         var asked: Intent? = null
         val monitor = object : Instrumentation.ActivityMonitor() {
             override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
                 if (intent.action != Intent.ACTION_OPEN_DOCUMENT) return null
                 asked = intent
-                return Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(picked))
+                val result = Intent().setData(picked).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                return Instrumentation.ActivityResult(Activity.RESULT_OK, result)
             }
         }
         instrumentation.addMonitor(monitor)
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                scenario.onActivity { activity -> activity.findViewById<Button>(R.id.open_button).performClick() }
-                instrumentation.waitForIdleSync()
-                val intent = asked
-                assertNotNull("the picker was asked", intent)
-                assertTrue(intent!!.hasCategory(Intent.CATEGORY_OPENABLE))
+                Reader.waitForEmpty(scenario)
+                Reader.click(scenario, "#stateOpenButton")
+                Reader.waitUntil("the picker") { asked != null }
+                val intent = asked!!
+                assertTrue(intent.hasCategory(Intent.CATEGORY_OPENABLE))
                 assertArrayEquals(
                     arrayOf("application/epub+zip", "application/octet-stream"),
                     intent.getStringArrayExtra(Intent.EXTRA_MIME_TYPES),
                 )
-                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
-                var got: Uri? = null
-                while (got == null && System.nanoTime() < deadline) {
-                    scenario.onActivity { got = it.pickedForTest }
-                    if (got == null) Thread.sleep(50)
-                }
-                assertEquals(picked, got)
+                Reader.waitUntil("the picked book") { Reader.onActivity(scenario) { it.pickedForTest } == picked }
+                Reader.waitForBook(scenario)
+                assertEquals("The Lantern Keeper", Reader.text(scenario, "#fileName"))
             }
         } finally {
             instrumentation.removeMonitor(monitor)

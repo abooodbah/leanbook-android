@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Serves the generated test books as content:// URIs, the way file
+         managers and mail apps share files. It lives in the test APK only. -->
+    <application>
+        <provider
+            android:name="io.github.abooodbah.leanbook.BookProvider"
+            android:authorities="io.github.abooodbah.leanbook.books"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+    </application>
+
+</manifest>

@@ -1,0 +1,111 @@
+[
+  {
+    "name": "Drop the Android lines from the page",
+    "suite": "jvm",
+    "file": "app/src/main/assets/reader/reader.html",
+    "old": "    <script src=\"/android-host.js\" defer></script>\n",
+    "new": ""
+  },
+  {
+    "name": "Open generic data whatever its name",
+    "suite": "jvm",
+    "file": "app/src/main/AndroidManifest.xml",
+    "old": "<data android:pathPattern=\".*\\\\.epub\" />",
+    "new": "<data android:pathPattern=\".*\" />"
+  },
+  {
+    "name": "Take no shared books",
+    "suite": "jvm",
+    "file": "app/src/main/AndroidManifest.xml",
+    "old": "                <action android:name=\"android.intent.action.SEND\" />\n",
+    "new": "                <action android:name=\"android.intent.action.SENDTO\" />\n"
+  },
+  {
+    "name": "Answer requests off the origin",
+    "suite": "device",
+    "tests": "SafetyTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": "        kind = kRefused;\n        status = 403;\n",
+    "new": "        kind = kNotFound;\n        status = 404;\n"
+  },
+  {
+    "name": "Serve book parts without their policy",
+    "suite": "device",
+    "tests": "SafetyTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "val policy = mapOf(\"Content-Security-Policy\" to HostRules.BOOK_PART_POLICY)",
+    "new": "val policy = emptyMap<String, String>()"
+  },
+  {
+    "name": "Let the WebView sniff types",
+    "suite": "device",
+    "tests": "SafetyTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "mapOf(\"X-Content-Type-Options\" to \"nosniff\", \"Cache-Control\" to \"no-store\") + extra",
+    "new": "mapOf(\"Cache-Control\" to \"no-store\") + extra"
+  },
+  {
+    "name": "Hand any link to Android",
+    "suite": "device",
+    "tests": "SafetyTest",
+    "file": "app/src/main/cpp/leanbook_jni.cpp",
+    "old": "    const std::optional<std::string> link = core::NormalizeExternalLink(Bytes(env, href));\n",
+    "new": "    const std::optional<std::string> link = Bytes(env, href);\n"
+  },
+  {
+    "name": "Read a pipe without copying it",
+    "suite": "device",
+    "tests": "OpenBookTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "if (isRegularFile(it)) library.open(it.fd, name) else readCopy(it, name)",
+    "new": "library.open(it.fd, name)"
+  },
+  {
+    "name": "Keep the copy of a piped book",
+    "suite": "device",
+    "tests": "OpenBookTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "            copy?.delete()\n",
+    "new": ""
+  },
+  {
+    "name": "Read files of other schemes",
+    "suite": "device",
+    "tests": "OpenBookTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "if (uri.scheme != \"content\") return BookLibrary.openFailedMessage(name)",
+    "new": "if (uri.scheme == \"none\") return BookLibrary.openFailedMessage(name)"
+  },
+  {
+    "name": "Keep every book open",
+    "suite": "device",
+    "tests": "OpenBookTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "      if (message.type === \"book\") {\n        closeOtherBooks();\n      }\n",
+    "new": ""
+  },
+  {
+    "name": "Back never goes back in the book",
+    "suite": "device",
+    "tests": "ReadingTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "    return wentBack;\n",
+    "new": "    return false;\n"
+  },
+  {
+    "name": "Forget each place",
+    "suite": "device",
+    "tests": "ReadingTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "if (library.setPlace(message.optString(\"key\"), message.optString(\"place\"), now)) savePlaces()",
+    "new": "library.setPlace(message.optString(\"key\"), message.optString(\"place\"), now)"
+  },
+  {
+    "name": "Leave the contents hidden on a phone",
+    "suite": "device",
+    "tests": "ReadingTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "        sheet.element.appendChild(contents);\n",
+    "new": ""
+  }
+]

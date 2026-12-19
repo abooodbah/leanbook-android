@@ -85,8 +85,12 @@ How the file reaches the core:
   book is never held in memory.
 - Some providers give a pipe, which cannot seek. Then the app copies the
   stream into its own cache folder, up to the desktop's 2 GiB limit, and the
-  core reads that copy. The copy is deleted when the book is closed and when
-  the app starts.
+  core reads that copy. The core keeps its own handle on the open copy, so
+  the app deletes the file right after opening it; nothing stays on disk
+  while the book is read. The copy folder is also emptied when the app
+  starts, in case the app stopped in the middle of a copy. A stream over
+  2 GiB stops copying at the limit, and the core refuses it with its own
+  "too large" message.
 
 ## 5. On a phone
 
