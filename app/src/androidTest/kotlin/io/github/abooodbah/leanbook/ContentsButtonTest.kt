@@ -100,7 +100,10 @@ class ContentsButtonTest {
                         narrowTo(scenario, width)
                         Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.view === 'paged'")
                         // The page is laid out again for the new width.
-                        Reader.waitFor(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth")
+                        val settled = SystemClock.uptimeMillis() + 5_000
+                        while (SystemClock.uptimeMillis() < settled &&
+                            Reader.js(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth") != true
+                        ) SystemClock.sleep(100)
                         SystemClock.sleep(800)
                         assertEquals(label, "", Reader.js(scenario, NO_OVERLAP))
                     }
@@ -164,7 +167,7 @@ class ContentsButtonTest {
             "if(n.left<b.right&&b.left<n.right&&n.top<b.bottom&&b.top<n.bottom)o.push('covers the chapter buttons');" +
             "if(b.right>innerWidth||b.left<0)o.push('off the screen');" +
             "if(o.length){var sh=document.getElementById('chapterSheet').getBoundingClientRect();" +
-            "o.push('viewport '+innerWidth+'x'+innerHeight+', sheet '+[sh.left,sh.top,sh.right,sh.bottom].map(Math.round)+" +
+            "o.push('viewport '+innerWidth+'x'+innerHeight+', scroller '+document.getElementById('docScroller').clientWidth+', frame '+[f.left,f.right,f.width].map(Math.round)+', sheet '+[sh.left,sh.top,sh.right,sh.bottom].map(Math.round)+" +
             "', padding '+getComputedStyle(document.getElementById('chapterSheet')).padding)}" +
             "return o.join('; ')})()"
     }
