@@ -79,6 +79,15 @@ class StoreTextTest {
         assertEquals("", problems.joinToString("; "))
     }
 
+    /** The README points to the 0.1.0 release and says how to check a download. */
+    @Test
+    fun theReadmeOffersTheRelease() {
+        val readme = File(root, "README.md").readText()
+        assertTrue("no link to the release", "https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.0" in readme)
+        assertTrue("no word on the sums", ".sha256" in readme)
+        assertTrue("no word on the attestation", "gh attestation verify" in readme)
+    }
+
     /**
      * Every number in the README's measurement section appears in
      * PROGRESS.md's "Measured numbers", where each comes with its CI run.
