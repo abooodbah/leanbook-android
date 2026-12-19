@@ -77,11 +77,16 @@
     white-space: nowrap;
   }
 
-  /* The chapter buttons fit a narrow screen. */
+  /* The chapter buttons fit a narrow screen: a long label takes two
+     lines rather than being cut off. */
   .chapter-nav .button {
     min-width: 0;
-    padding-right: 10px;
-    padding-left: 10px;
+    height: auto;
+    min-height: 36px;
+    flex: 0 1 auto;
+    padding: 6px 10px;
+    line-height: 1.2;
+    white-space: normal;
   }
 }
 

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "No page turns by touch",
+    "suite": "device",
+    "tests": "PagedViewTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "    setUpPageTurns();\n",
+    "new": ""
+  },
+  {
+    "name": "Swipes turn the wrong way",
+    "suite": "device",
+    "tests": "PagedViewTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "        turnPage(dx < 0);\n",
+    "new": "        turnPage(dx > 0);\n"
+  },
+  {
+    "name": "Any tap in the text turns the page",
+    "suite": "device",
+    "tests": "PagedViewTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "if (x >= width * (1 - TAP_EDGE)) {",
+    "new": "if (x >= width * 0.4) {"
+  },
+  {
+    "name": "Taps turn the wrong way",
+    "suite": "device",
+    "tests": "PagedViewTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "      if (x >= width * (1 - TAP_EDGE)) {\n        turnPage(true);\n      } else if (x <= width * TAP_EDGE) {\n        turnPage(false);",
+    "new": "      if (x >= width * (1 - TAP_EDGE)) {\n        turnPage(false);\n      } else if (x <= width * TAP_EDGE) {\n        turnPage(true);"
+  },
+  {
+    "name": "Swipes also work in the scrolling view",
+    "suite": "device",
+    "tests": "PagedViewTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "      if (!from || !touch || !pagedView()) {",
+    "new": "      if (!from || !touch) {"
+  },
+  {
+    "name": "The bars keep one colour",
+    "suite": "device",
+    "tests": "SettingsTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "        window.statusBarColor = surface\n",
+    "new": "        window.statusBarColor = 0xFFFFFFFF.toInt()\n"
+  },
+  {
+    "name": "Reading options are not saved",
+    "suite": "device",
+    "tests": "SettingsTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "            \"setReading\" -> if (library.setReading(message.optString(\"name\"), message.optString(\"value\"))) {\n                saveSettings()\n            }",
+    "new": "            \"setReading\" -> library.setReading(message.optString(\"name\"), message.optString(\"value\"))"
+  },
+  {
+    "name": "The page is not told the version",
+    "suite": "device",
+    "tests": "SettingsTest",
+    "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+    "old": "send(library.hostMessage(versionName(), systemLanguage()))",
+    "new": "send(library.hostMessage(\"\", systemLanguage()))"
+  },
+  {
+    "name": "Long chapter button labels stay on one line",
+    "suite": "device",
+    "tests": "LanguageTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "    line-height: 1.2;\n    white-space: normal;\n",
+    "new": "    line-height: 1.2;\n    white-space: nowrap;\n"
+  }
+]

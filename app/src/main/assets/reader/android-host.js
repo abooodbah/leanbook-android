@@ -434,7 +434,111 @@
     }
   }, true);
 
+  // The paged view on a phone (docs/SPEC.md section 5): a swipe to the side
+  // or a tap in the outer fifth of the screen turns the page. The turn is
+  // the desktop's Left or Right arrow key, so pages run the way the book
+  // reads: a right-to-left book and vertical text turn the other way.
+  var SWIPE_PX = 48;
+  var TAP_EDGE = 0.2;
+  var NOT_A_TAP = "a, button, input, select, textarea, label, summary, audio, video, [role='button']";
+
+  function pagedView() {
+    var pane = document.getElementById("readerPane");
+    var settings = document.getElementById("settingsPanel");
+    return !!pane && !pane.hidden && pane.dataset.view === "paged" && !sheets.open && (!settings || settings.hidden);
+  }
+
+  function turnPage(toRight) {
+    document.body.dispatchEvent(new KeyboardEvent("keydown", {
+      key: toRight ? "ArrowRight" : "ArrowLeft",
+      bubbles: true,
+      cancelable: true
+    }));
+  }
+
+  // Touches in one document: the chapter's, or the page's around it.
+  // `offset` gives the document's left edge on the screen. Taps count in
+  // the chapter only: the desktop already turns the page for a click in
+  // the page's margin.
+  function watchTouches(doc, offset, taps) {
+    var start = null;
+    doc.addEventListener("touchstart", function (event) {
+      var touch = event.touches.length === 1 ? event.touches[0] : null;
+      start = touch ? { x: touch.screenX, y: touch.screenY, time: Date.now() } : null;
+    }, { passive: true, capture: true });
+    // A sideways move is the page turning, not the chapter scrolling.
+    doc.addEventListener("touchmove", function (event) {
+      if (!start || event.touches.length !== 1 || !pagedView()) {
+        return;
+      }
+      var touch = event.touches[0];
+      if (Math.abs(touch.screenX - start.x) > Math.abs(touch.screenY - start.y) && event.cancelable) {
+        event.preventDefault();
+      }
+    }, { passive: false, capture: true });
+    doc.addEventListener("touchend", function (event) {
+      var from = start;
+      start = null;
+      var touch = event.changedTouches.length ? event.changedTouches[0] : null;
+      if (!from || !touch || !pagedView()) {
+        return;
+      }
+      var dx = touch.screenX - from.x;
+      var dy = touch.screenY - from.y;
+      if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 1.5 * Math.abs(dy) && Date.now() - from.time < 1000) {
+        // A swipe to the left brings in the page on the right.
+        turnPage(dx < 0);
+      }
+    }, { passive: true, capture: true });
+    if (!taps) {
+      return;
+    }
+    doc.addEventListener("click", function (event) {
+      if (!pagedView() || event.defaultPrevented || event.button !== 0) {
+        return;
+      }
+      var target = event.target;
+      if (target && target.closest && target.closest(NOT_A_TAP)) {
+        return;
+      }
+      var selection = doc.getSelection ? doc.getSelection() : null;
+      if (selection && !selection.isCollapsed) {
+        return;
+      }
+      var x = offset() + event.clientX;
+      var width = window.innerWidth;
+      if (x >= width * (1 - TAP_EDGE)) {
+        turnPage(true);
+      } else if (x <= width * TAP_EDGE) {
+        turnPage(false);
+      }
+    });
+  }
+
+  function setUpPageTurns() {
+    var frame = document.getElementById("chapterFrame");
+    var scroller = document.getElementById("docScroller");
+    if (!frame || !scroller) {
+      return;
+    }
+    var watched = null;
+    frame.addEventListener("load", function () {
+      var doc = frame.contentDocument;
+      if (doc && doc !== watched && doc.URL.indexOf("/book/") > 0) {
+        watched = doc;
+        watchTouches(doc, function () {
+          return frame.getBoundingClientRect().left;
+        }, true);
+      }
+    });
+    // Around the chapter: swipes in the margins of the page.
+    watchTouches(scroller, function () {
+      return 0;
+    }, false);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    setUpPageTurns();
     var root = document.documentElement;
     var swatch = document.getElementById("themeSwatch");
     if (window.MutationObserver) {

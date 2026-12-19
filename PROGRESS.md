@@ -37,13 +37,15 @@ CI is green. Branch names start with `book/`.
 - Step 1, skeleton: [#1](https://github.com/abooodbah/leanbook-android/pull/1), merged as `f59fed5`. 17 JVM tests, 3 instrumented tests on API 26 and API 34. 14 mutations (10 JVM, 4 device), all caught.
 - Step 2, core: [#2](https://github.com/abooodbah/leanbook-android/pull/2), merged as `b7cf094`. 17 JVM tests, 10 instrumented tests on API 26 and API 34, the desktop core tests on the host, the desktop core's output matched for 17 books, 23,078 fuzz runs without a crash. 8 mutations; the device ones run on main after the merge.
 
+- Step 3, reading: [#3](https://github.com/abooodbah/leanbook-android/pull/3), merged as `833668e`. 22 JVM tests, 29 instrumented tests on API 26 and API 34. The first measurements against LeanDoc for Android 0.4.0 (below).
+
 ## In progress
 
-- Step 3, branch `book/reading`, [#3](https://github.com/abooodbah/leanbook-android/pull/3).
+- Step 4, branch `book/phone`, [#4](https://github.com/abooodbah/leanbook-android/pull/4).
 
 ## Remaining
 
-Steps 4 to 6.
+Steps 5 and 6.
 
 ## Known gaps
 
