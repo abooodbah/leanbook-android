@@ -106,7 +106,10 @@ class ReadingTest {
                 Reader.waitForBook(scenario)
             }
             spine = Reader.spine(scenario)
-            Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1500")
+            // Scrolled by hand, as a reader does: a script's scroll can land
+            // before the chapter has settled, and the page then keeps its start.
+            Reader.swipeUp(scenario)
+            Reader.waitFor(scenario, "document.getElementById('docScroller').scrollTop > 100")
             // The page keeps the place a moment after the view stops moving.
             Reader.waitFor(scenario, "/^v1;\\d+;[0-9\\/]+;\\d+$/.test(document.getElementById('readerPane').dataset.place || '')")
             Reader.waitUntil("the saved place", state = { if (places.isFile) places.readText() else "no file" }) {
@@ -117,7 +120,7 @@ class ReadingTest {
             Reader.waitForBook(scenario)
             Reader.waitForChapterLine(scenario, "LEANBOOK_CHAPTER $spine place")
             assertEquals(spine, Reader.spine(scenario))
-            Reader.waitFor(scenario, "document.getElementById('docScroller').scrollTop > 500")
+            Reader.waitFor(scenario, "document.getElementById('docScroller').scrollTop > 50")
         }
     }
 

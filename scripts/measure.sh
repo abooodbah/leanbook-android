@@ -21,6 +21,7 @@ STARTS_PER_ROUND=${STARTS_PER_ROUND:-3}
 EMPTY_PKG=io.github.abooodbah.leanbook.baseline
 LABELS=(leanbook leandoc)
 
+declare -A TAG=([leanbook]=LeanBookTiming [leandoc]=LeanDocTiming)
 declare -A PKG=(
   [leanbook]=io.github.abooodbah.leanbook
   [leandoc]=io.github.abooodbah.leandoc
@@ -140,8 +141,15 @@ done
 EMPTY=$(tail -n +2 <<<"$values" | median)
 log "empty app: first frame $EMPTY ms"
 
+# Each phase the app logged in this start, as "name ms" lines: the time
+# after the activity was created, from the app's own timing log.
+phases() {
+  adb logcat -d -s "${TAG[$1]}:I" | tr -d '\r' | sed -n -E 's/.*phase (.+) ([0-9]+) ms$/\1|\2/p'
+}
+
 # Cold starts with the small file.
-declare -A FIRST=() DRAWN=()
+declare -A FIRST=() DRAWN=() PHASE=()
+PHASE_NAMES=("webview created" "book opened" "document sent" "page loaded" "reader ready" "rendered" "drawn")
 for round in $(seq 1 "$ROUNDS"); do
   mapfile -t ordered < <(order "$round")
   for label in "${ordered[@]}"; do
@@ -153,6 +161,9 @@ for round in $(seq 1 "$ROUNDS"); do
       log "round $round $label: first frame ${total:-NA} ms, drawn $drawn ms"
       FIRST[$label]+="${total:-NA}"$'\n'
       DRAWN[$label]+="$drawn"$'\n'
+      while IFS='|' read -r name ms; do
+        [ -n "$name" ] && PHASE["$label|$name"]+="$ms"$'\n'
+      done < <(phases "$label")
     done
   done
 done
@@ -214,3 +225,12 @@ echo "| Drawn, biggest file | $(cell "${BIG_DRAWN[leanbook]}") | $(cell "${BIG_D
 echo "| PSS with the biggest file, app and renderer (KB) | $(cell "${MEMORY[leanbook]}") | $(cell "${MEMORY[leandoc]}") |"
 echo "| Long file scrolled | thousand-pages.epub | features/long-300-pages.docx |"
 echo "| Frames, janky frames, 90th percentile | ${FRAMES[leanbook]:-NA}, ${JANK[leanbook]:-NA}, ${P90[leanbook]:-NA} | ${FRAMES[leandoc]:-NA}, ${JANK[leandoc]:-NA}, ${P90[leandoc]:-NA} |"
+echo
+echo "Where the start goes: the phases each app logs, in ms after the activity was created, medians with the range."
+echo "LeanBook logs \"book opened\" when the core has the book; LeanDoc logs \"document sent\" when the page has the document. NA: the app logs no such phase."
+echo
+echo "| Phase | LeanBook | LeanDoc for Android 0.4.0 |"
+echo "| --- | --- | --- |"
+for name in "${PHASE_NAMES[@]}"; do
+  echo "| $name | $(cell "${PHASE[leanbook|$name]:-}") | $(cell "${PHASE[leandoc|$name]:-}") |"
+done
