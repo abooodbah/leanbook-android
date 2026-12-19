@@ -128,8 +128,8 @@
     opacity: 0.4;
   }
 
-  #previousChapter::before,
-  #nextChapter::before {
+  #chapterNav #previousChapter::before,
+  #chapterNav #nextChapter::before {
     -webkit-mask-image: var(--icon-previous-chapter);
     mask-image: var(--icon-previous-chapter);
   }

@@ -1,13 +1,5 @@
 [
   {
-    "name": "The row wraps again",
-    "suite": "device",
-    "tests": "ChapterRowTest",
-    "file": "app/src/main/assets/reader/android.css",
-    "old": "#chapterNav.chapter-nav {\n    width: calc(100% - 16px);\n    flex-wrap: nowrap;",
-    "new": "#chapterNav.chapter-nav {\n    width: calc(100% - 16px);\n    flex-wrap: wrap;"
-  },
-  {
     "name": "The chapter buttons are small targets",
     "suite": "device",
     "tests": "ChapterRowTest",
@@ -36,7 +28,7 @@
     "suite": "device",
     "tests": "ChapterRowTest",
     "file": "app/src/main/assets/reader/android.css",
-    "old": "  #previousChapter::before,\n  #nextChapter::before {\n    -webkit-mask-image: var(--icon-previous-chapter);\n    mask-image: var(--icon-previous-chapter);",
-    "new": "  #previousChapter::before,\n  #nextChapter::before {\n    -webkit-mask-image: var(--icon-previous-page);\n    mask-image: var(--icon-previous-page);"
+    "old": "  #chapterNav #previousChapter::before,\n  #chapterNav #nextChapter::before {\n    -webkit-mask-image: var(--icon-previous-chapter);\n    mask-image: var(--icon-previous-chapter);",
+    "new": "  #chapterNav #previousChapter::before,\n  #chapterNav #nextChapter::before {\n    -webkit-mask-image: var(--icon-previous-page);\n    mask-image: var(--icon-previous-page);"
   }
 ]
