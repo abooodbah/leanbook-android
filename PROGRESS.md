@@ -90,31 +90,31 @@ whether those secrets are set.
 
 - Byte identity with the desktop core is shown on x86_64 only (host and emulator). arm64 needs a real phone.
 - Start: "drawn" is slower than LeanDoc 0.4.0 on the emulator (see below).
-- The swipe test (`PagedViewTest.aSwipeToTheSideTurnsThePage`) failed in 3 of 18 emulator jobs in #5: the first swipe after the long chapter opened did not turn the page. The cause is not known. A failed run now logs the chapter's touch events.
+- The swipe test (`PagedViewTest.aSwipeToTheSideTurnsThePage`) failed in 3 of 18 emulator jobs in #5, and once more in #6: the first swipe after the long chapter opened did not turn the page. The log added in #5 showed, in #6, that no touch event reached the chapter or the page around it. Since #6 each gesture in the tests waits until the WebView has drawn the page. Whether a person can lose a swipe the same way, on a slow phone right after a book opens, is not known.
 
 ## Measured numbers
 
 All from an API 34 emulator in GitHub Actions (x86_64, software GPU), not a
 phone. LeanDoc for Android 0.4.0 is built from its tag in the same job.
 
-Version 0.1.0, run https://github.com/abooodbah/leanbook-android/actions/runs/50480749830
-(the head of #5, the same app as #6). Medians with the range, from 18 cold
-starts per app in 6 rounds, the order flipped each round; times have the
-empty app's first frame (510 ms) taken off.
+Version 0.1.0, run https://github.com/abooodbah/leanbook-android/actions/runs/50482215596
+(`feedd65`, the version commit of #6). Medians with the range, from 18
+cold starts per app in 6 rounds, the order flipped each round; times have
+the empty app's first frame (765 ms) taken off.
 
 | | LeanBook | LeanDoc for Android 0.4.0 |
 | --- | --- | --- |
-| Installed from the bundle, arm64-v8a (bytes) | 746,554 | 1,016,579 |
-| Installed from the bundle, armeabi-v7a (bytes) | 542,608 | 826,945 |
-| Installed from the bundle, x86_64 (bytes) | 758,751 | 1,046,296 |
-| First frame, small file (ms) | 206 (125 to 336) | 232 (154 to 352) |
-| Drawn, small file (ms) | 1,847 (412 to 2,367) | 1,375 (484 to 1,587) |
-| Drawn, biggest file (ms, 2 starts) | 2,706 (2,691 to 2,721) | 3,464 (2,339 to 4,590) |
-| PSS with the biggest file, app and renderer (KB, 2 starts) | 173,883 (144,462 to 203,305) | 245,536 (212,150 to 278,922) |
-| Scrolling the long file: frames, janky, 90th percentile | 190, 168 (88%), 97 ms | 132, 122 (92%), 117 ms |
+| Installed from the bundle, arm64-v8a (bytes) | 746,550 | 1,016,579 |
+| Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 826,945 |
+| Installed from the bundle, x86_64 (bytes) | 758,747 | 1,046,296 |
+| First frame, small file (ms) | 270 (143 to 364) | 327 (224 to 416) |
+| Drawn, small file (ms) | 2,597 (597 to 3,125) | 1,992 (855 to 2,178) |
+| Drawn, biggest file (ms, 2 starts) | 3,771 (3,591 to 3,951) | 4,925 (3,085 to 6,766) |
+| PSS with the biggest file, app and renderer (KB, 2 starts) | 172,987 (143,840 to 202,135) | 247,357 (212,506 to 282,208) |
+| Scrolling the long file: frames, janky, 90th percentile | 86, 81 (94%), 117 ms | 87, 80 (92%), 150 ms |
 
-Drawn is 472 ms later than LeanDoc at the median (+34%). The empty app's
-first frame was 510 ms here against 455 ms in step 3, so the emulator was
+Drawn is 605 ms later than LeanDoc at the median (+30%). The empty app's
+first frame was 765 ms here against 455 ms in step 3, so the emulator was
 slower in this run; compare the two apps within one run, not across runs.
 
 Step 3, run https://github.com/abooodbah/leanbook-android/actions/runs/50466152772

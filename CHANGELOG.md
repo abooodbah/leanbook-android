@@ -46,8 +46,10 @@ on Google Play.
   after a cold start. The time is in the WebView's first frames on the
   emulator's software GPU; `PROGRESS.md` has the details.
 - The core's output is shown to match the desktop core's on x86_64 only.
-- The first swipe after a long chapter opens was not turned in 3 of 18
-  emulator test runs. The cause is not known.
+- In 4 emulator test runs the first swipe after a long chapter opened did
+  not turn the page. In the one run with a log, no touch event reached the
+  page. The tests now wait until the page is drawn. Whether this can happen
+  to a person on a slow phone is not known.
 - The note beside the reading positions says "on this computer only", the
   desktop's words.
 
@@ -56,15 +58,15 @@ on Google Play.
 On an API 34 emulator in GitHub Actions (x86_64, software GPU), against
 LeanDoc for Android 0.4.0 built in the same job. Medians with the range,
 from 18 cold starts per app in 6 rounds, the order flipped each round; the
-empty app's first frame (510 ms) is taken off the times. Run
-https://github.com/abooodbah/leanbook-android/actions/runs/50480749830.
+empty app's first frame (765 ms) is taken off the times. Run
+https://github.com/abooodbah/leanbook-android/actions/runs/50482215596.
 
 | | LeanBook 0.1.0 | LeanDoc for Android 0.4.0 |
 | --- | --- | --- |
-| Installed from the bundle, arm64-v8a (bytes) | 746,554 | 1,016,579 |
-| Installed from the bundle, armeabi-v7a (bytes) | 542,608 | 826,945 |
-| Installed from the bundle, x86_64 (bytes) | 758,751 | 1,046,296 |
-| First frame, small file (ms) | 206 (125 to 336) | 232 (154 to 352) |
-| Drawn, small file (ms) | 1,847 (412 to 2,367) | 1,375 (484 to 1,587) |
-| Drawn, biggest file (ms, 2 starts) | 2,706 (2,691 to 2,721) | 3,464 (2,339 to 4,590) |
-| PSS with the biggest file, app and renderer (KB, 2 starts) | 173,883 (144,462 to 203,305) | 245,536 (212,150 to 278,922) |
+| Installed from the bundle, arm64-v8a (bytes) | 746,550 | 1,016,579 |
+| Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 826,945 |
+| Installed from the bundle, x86_64 (bytes) | 758,747 | 1,046,296 |
+| First frame, small file (ms) | 270 (143 to 364) | 327 (224 to 416) |
+| Drawn, small file (ms) | 2,597 (597 to 3,125) | 1,992 (855 to 2,178) |
+| Drawn, biggest file (ms, 2 starts) | 3,771 (3,591 to 3,951) | 4,925 (3,085 to 6,766) |
+| PSS with the biggest file, app and renderer (KB, 2 starts) | 172,987 (143,840 to 202,135) | 247,357 (212,506 to 282,208) |
