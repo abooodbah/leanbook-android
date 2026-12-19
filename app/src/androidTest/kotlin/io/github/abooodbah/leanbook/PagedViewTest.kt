@@ -21,11 +21,28 @@ class PagedViewTest {
     @Test
     fun aSwipeToTheSideTurnsThePage() {
         openPaged("thousand-pages.epub").use { scenario ->
+            recordTouches(scenario)
             Reader.swipeSideways(scenario, leftward = true)
             waitForPage(scenario, 1)
             Reader.swipeSideways(scenario, leftward = false)
             waitForPage(scenario, 0)
         }
+    }
+
+    /**
+     * Keeps a log of the chapter's touch events and the page's arrow keys,
+     * which a failed wait for a page prints. The swipe test once failed on
+     * a busy emulator with nothing else to go on.
+     */
+    private fun recordTouches(scenario: ActivityScenario<MainActivity>) {
+        Reader.js(
+            scenario,
+            "(function(){var d=document.getElementById('chapterFrame').contentDocument,log=window.touchLog=[];" +
+                "['touchstart','touchmove','touchend','touchcancel'].forEach(function(t){d.addEventListener(t,function(e){" +
+                "log.push(t.slice(5)+(e.cancelable?'':'!')+(e.defaultPrevented?'p':'')+'@'+Math.round(e.timeStamp)+" +
+                "'/'+Math.round(performance.now()))},true)});" +
+                "document.addEventListener('keydown',function(e){log.push(e.key)},true);return 1})()",
+        )
     }
 
     @Test
@@ -113,5 +130,15 @@ class PagedViewTest {
     }
 
     private fun waitForPage(scenario: ActivityScenario<MainActivity>, page: Int) =
-        Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.page === '$page'")
+        try {
+            Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.page === '$page'")
+        } catch (error: AssertionError) {
+            val log = Reader.js(
+                scenario,
+                "(window.touchLog||[]).join(' ')+'; frame x '+" +
+                    "document.getElementById('chapterFrame').contentWindow.scrollX+'; hold '+" +
+                    "document.getElementById('readerPane').dataset.hold",
+            )
+            throw AssertionError("${error.message}; touches: $log", error)
+        }
 }

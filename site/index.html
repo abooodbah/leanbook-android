@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0d0b" media="(prefers-color-scheme: dark)">
+  <title>LeanBook for Android: a read-only EPUB reader</title>
+  <meta name="description" content="LeanBook for Android is a small, read-only EPUB reader with no internet permission. Nothing in a book runs. It is not released yet.">
+  <link rel="canonical" href="https://abooodbah.github.io/leanbook-android/">
+  <link rel="icon" href="assets/leanbook-icon.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/leanbook-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LeanBook for Android: a read-only EPUB reader">
+  <meta property="og:description" content="LeanBook for Android is a small, read-only EPUB reader with no internet permission. Nothing in a book runs. It is not released yet.">
+  <meta property="og:url" content="https://abooodbah.github.io/leanbook-android/">
+  <meta property="og:image" content="https://abooodbah.github.io/leanbook-android/assets/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="LeanBook for Android, the EPUB reader, with its app icon.">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="#top" aria-label="LeanBook for Android home">
+        <img src="assets/leanbook-icon.png" width="36" height="36" alt="">
+        <span>LeanBook for Android</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="#screenshots">Screenshots</a>
+        <a href="#features">What it does</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#source">Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container">
+        <p class="eyebrow">EPUB reader for Android</p>
+        <h1>LeanBook for Android: read EPUB books on your phone.</h1>
+        <p class="hero-lead">
+          LeanBook is a small, read-only reader for EPUB books. It opens a book,
+          shows one chapter at a time, and remembers where you stopped. Nothing
+          in a book runs, and nothing a book points to is fetched.
+        </p>
+        <p class="status">LeanBook for Android is not released yet.</p>
+        <p class="hero-test">
+          Version 0.1.0 is being prepared. CI builds and tests the app on every
+          change. This page will say where to get it once it is released.
+        </p>
+        <p class="meta-line">Free and MIT licensed. Android 8 or later.</p>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="screenshots" aria-labelledby="screenshots-heading">
+      <div class="container">
+        <p class="eyebrow">Screenshots</p>
+        <h2 id="screenshots-heading">LeanBook on a phone.</h2>
+        <p class="section-lead">
+          Taken on an Android emulator in CI, with books made by a script. The
+          titles and names in them are invented.
+        </p>
+        <div class="shots">
+          <figure>
+            <img src="assets/leanbook-phone-light.png" width="540" height="960" loading="lazy"
+                 alt="LeanBook on an Android phone in the light theme, showing Chapter 1 of an invented book, The Lantern Keeper, under the bar with the contents, settings and Open buttons.">
+            <figcaption>Light theme.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/leanbook-phone-dark.png" width="540" height="960" loading="lazy"
+                 alt="LeanBook on an Android phone in the dark theme, showing the same chapter of The Lantern Keeper in light text on a dark page.">
+            <figcaption>Dark theme.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/leanbook-phone-arabic.png" width="540" height="960" loading="lazy"
+                 alt="LeanBook showing the first chapter of an invented Arabic book, set from right to left, in the light theme with the interface in English.">
+            <figcaption>An Arabic book, right to left.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/leanbook-phone-japanese.png" width="540" height="960" loading="lazy"
+                 alt="LeanBook showing the first chapter of an invented Japanese book in vertical text, read from right to left, in the Dusk theme with the interface in Japanese.">
+            <figcaption>A Japanese book in vertical text.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <p class="eyebrow">What it does</p>
+        <h2 id="features-heading">A reader for EPUB books, nothing more.</h2>
+        <p class="section-lead">
+          Open a book from your file manager, from a mail attachment or from your
+          browser's downloads with Open with, share a book to LeanBook, or use
+          the Open button inside the app.
+        </p>
+        <div class="two-lists">
+          <div>
+            <h3>Features</h3>
+            <ul class="plain-list">
+              <li>EPUB 2 and EPUB 3 books without DRM</li>
+              <li>A scrolling view, or a paged view where a swipe or a tap near the edge turns the page</li>
+              <li>Contents with the current chapter marked, and Find in the whole book</li>
+              <li>Footnotes and links inside the book; back returns to where you were</li>
+              <li>Text size, line spacing, page width, and the book's fonts or the reader's own</li>
+              <li>Five themes: System, Light, Dark, Dim and Dusk</li>
+              <li>Right-to-left books and vertical Japanese text, in the book's own direction</li>
+              <li>Your place in each book is kept, even when the file is moved or renamed</li>
+              <li>The interface in English, Simplified Chinese or Japanese</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Limits</h3>
+            <ul class="plain-list">
+              <li>One book at a time.</li>
+              <li><code>.mobi</code>, <code>.azw3</code>, <code>.fb2</code> and PDF files are not opened.</li>
+              <li>Audio and video in a book are not played, and scripts never run.</li>
+              <li>A book with DRM is not opened; LeanBook says that it is protected.</li>
+              <li>A fixed-layout book opens with a notice that its pages may not look as designed.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted" id="privacy" aria-labelledby="privacy-heading">
+      <div class="container">
+        <p class="eyebrow">Privacy</p>
+        <h2 id="privacy-heading">No internet permission. No data collected.</h2>
+        <p class="section-lead">
+          LeanBook has no internet permission, so it cannot send or receive
+          anything over the network. It asks for no permissions at all, and it
+          has no analytics, no ads and no accounts. A chapter is shown in a
+          sandboxed frame, and scripts, forms and embedded frames in a book are
+          removed. LeanBook reads the book you open and never changes it.
+        </p>
+        <p>
+          The reading places stay on the phone, with no text from the books, and
+          Settings can forget them all. A web link in a book opens in your
+          browser only when you tap it. This page sets no cookies and loads no
+          scripts.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="source" aria-labelledby="source-heading">
+      <div class="container">
+        <p class="eyebrow">Source</p>
+        <h2 id="source-heading">Open source, with the desktop reader inside.</h2>
+        <p class="section-lead">
+          LeanBook for Android uses the reader page and the C++ core of
+          <a href="https://github.com/abooodbah/leanbook">LeanBook for Windows and Linux</a>,
+          drawn by the Android System WebView that is already on the phone.
+        </p>
+        <ul class="link-list">
+          <li>
+            <h3><a href="https://github.com/abooodbah/leanbook-android">Source code</a></h3>
+            <p>The app, its tests and its CI.</p>
+          </li>
+          <li>
+            <h3><a href="https://github.com/abooodbah/leanbook-android/blob/main/docs/SPEC.md">Specification</a></h3>
+            <p>What the app does on a phone, and how it keeps a book apart from the reader.</p>
+          </li>
+          <li>
+            <h3><a href="https://github.com/abooodbah/leanbook-android/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></h3>
+            <p>The code and fonts from others, with their licences.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <a class="brand" href="#top">
+        <img src="assets/leanbook-icon.png" width="32" height="32" alt="">
+        <span>LeanBook for Android</span>
+      </a>
+      <p>MIT-licensed open source software by Abdulfatah Bahbouh.</p>
+      <nav aria-label="Footer navigation">
+        <a href="https://github.com/abooodbah/leanbook-android">GitHub</a>
+        <a href="https://github.com/abooodbah/leanbook-android/issues">Issues</a>
+        <a href="https://github.com/abooodbah/leanbook-android/blob/main/LICENSE">License</a>
+        <a href="https://abooodbah.github.io/">All Lean apps</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

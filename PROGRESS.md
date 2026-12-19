@@ -39,18 +39,30 @@ CI is green. Branch names start with `book/`.
 
 - Step 3, reading: [#3](https://github.com/abooodbah/leanbook-android/pull/3), merged as `833668e`. 22 JVM tests, 29 instrumented tests on API 26 and API 34. The first measurements against LeanDoc for Android 0.4.0 (below).
 
+- Step 4, phone features: [#4](https://github.com/abooodbah/leanbook-android/pull/4), merged as `42901a6`. 22 JVM tests, 44 instrumented tests on API 34 and 44 on API 26 (1 skipped there: the per-app language needs API 33). Page turns by swipe and by a tap near the edge, chapter buttons that wrap at 320 dp in every language.
+
 ## In progress
 
-- Step 4, branch `book/phone`, [#4](https://github.com/abooodbah/leanbook-android/pull/4).
+- Step 5, store and site, branch `book/store`, [#5](https://github.com/abooodbah/leanbook-android/pull/5): `store/`, fastlane metadata, `store/closed-test.md`, `site/`, the README, and screenshots taken on the emulator in CI.
 
 ## Remaining
 
-Steps 5 and 6.
+Step 6.
+
+## Owner decisions still open
+
+- Google Play needs a privacy policy address for the listing. The site has
+  no privacy policy page for LeanBook yet.
+- The site is not deployed: GitHub Pages has to be turned on in the
+  repository's settings.
+- The release bundle has to be signed with the owner's upload key, which
+  this repository never holds.
 
 ## Known gaps
 
 - Byte identity with the desktop core is shown on x86_64 only (host and emulator). arm64 needs a real phone.
 - Start: "drawn" is slower than LeanDoc 0.4.0 on the emulator (see below).
+- The swipe test (`PagedViewTest.aSwipeToTheSideTurnsThePage`) failed in 3 of 16 emulator jobs in #5: the first swipe after the long chapter opened did not turn the page. The cause is not known. A failed run now logs the chapter's touch events.
 
 ## Measured numbers
 
@@ -93,6 +105,20 @@ drawn times are in two groups: 387 and 466 ms in 2 of 18 starts, 1,242 to
 This was not changed: the time is in the WebView's drawing on the
 emulator, not in LeanBook's code. A real phone with a GPU should be
 measured before this counts as a regression.
+
+Step 4, run https://github.com/abooodbah/leanbook-android/actions/runs/50471309655,
+the same way (the empty app's first frame was 555 ms in this run):
+
+| | LeanBook | LeanDoc for Android 0.4.0 |
+| --- | --- | --- |
+| Installed from the bundle, arm64-v8a (bytes) | 746,430 | 1,016,579 |
+| First frame, small file (ms) | 151 | 209 |
+| Drawn, small file (ms) | 1,471 (379 to 1,712) | 1,235 (452 to 1,420) |
+| Drawn, biggest file (ms, 2 starts) | 2,395 | 3,192 |
+| PSS with the biggest file, app and renderer (KB, 2 starts) | 172,885 | 258,846 |
+
+The paged view and the settings sheet added 1,168 bytes to the arm64
+install.
 
 ## Decisions made
 

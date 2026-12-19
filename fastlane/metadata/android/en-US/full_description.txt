@@ -1,0 +1,27 @@
+LeanBook is a small, read-only reader for EPUB books. It opens a book, shows one chapter at a time, and remembers where you stopped. Nothing in a book runs, and nothing a book points to is fetched.
+
+It opens EPUB 2 and EPUB 3 books without DRM. The contents come from the book's navigation document or its table of contents. Right-to-left books, such as Arabic and Hebrew, and vertical Japanese text are shown in the page direction the book asks for.
+
+Open a book from your file manager, from a mail attachment or from your browser's downloads with "Open with", share a book to LeanBook, or use the Open button inside the app.
+
+What it does:
+- A scrolling view, or a paged view where a swipe or a tap near the edge turns the page
+- Contents, with the current chapter marked
+- Find in the whole book, with the results listed under each chapter
+- Footnotes and links inside the book; back returns to where you were
+- Text size, line spacing, page width, and the book's fonts or the reader's own
+- Five themes: System, Light, Dark, Dim and Dusk. In the dark themes a book's colours are changed so its text stays readable
+- Keeps your place in each book, even when the file is moved or renamed; Settings can forget every place
+- The interface in English, Simplified Chinese or Japanese: it follows the phone, or you pick one
+
+Privacy:
+LeanBook has no internet permission, so it cannot send or receive anything over the network. It asks for no permissions at all, and it has no analytics, no ads and no accounts. A chapter is shown in a sandboxed frame; scripts, forms and embedded frames in a book are removed. LeanBook reads the book you open and never changes it. It keeps your reading places on the phone, with no text from the books. A web link in a book opens in your browser only when you tap it.
+
+Limits:
+- One book at a time.
+- .mobi, .azw3, .fb2 and PDF files are not opened.
+- Audio and video in a book are not played.
+- A book with DRM is not opened; LeanBook says that it is protected.
+- A fixed-layout book opens with a notice that its pages may not look as designed.
+
+LeanBook uses the Android System WebView that is already on your phone to draw the pages, with the same reader page as LeanBook for Windows and Linux.
