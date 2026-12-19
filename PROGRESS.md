@@ -43,25 +43,29 @@ CI is green. Branch names start with `book/`.
 
 - Step 5, store and site: [#5](https://github.com/abooodbah/leanbook-android/pull/5), merged as `51b7d5d`. 28 JVM tests, 44 instrumented tests on API 34 and 44 on API 26 (1 skipped there). The Play listing text and answers, fastlane metadata, the site, the README, and four screenshots taken on the emulator in CI.
 
+- Step 6, version 0.1.0: [#6](https://github.com/abooodbah/leanbook-android/pull/6). Version 0.1.0 (code 1), `CHANGELOG.md`, `docs/releases/v0.1.0.md`, and the workflows for the release files and the Play bundle. Its merge commit is the commit to tag `v0.1.0` on. 33 JVM tests, 44 instrumented tests on API 34 and 44 on API 26 (1 skipped there).
+
 ## In progress
 
-- Step 6, version 0.1.0, branch `book/release`, [#6](https://github.com/abooodbah/leanbook-android/pull/6).
+Nothing. The six steps are merged.
 
 ## Remaining
 
-After #6 is merged, the owner tags and releases 0.1.0 (below). Then the
-README and the site can offer the download: that change waits in its own
-pull request until the release exists.
+The owner tags and releases 0.1.0 (below), if this session could not.
+Then the pull request from branch `book/download`, which offers the
+download in the README and on the site, can be merged. It stays open until
+the release exists.
 
 ## Tag and release 0.1.0
 
 This session tries the tag once. If GitHub refuses it (HTTP 403), the owner
-runs these from a clone of this repository, on the merge commit of #6:
+runs these from a clone of this repository. The tag goes on the merge
+commit of #6:
 
 ```sh
 git fetch origin
-git checkout <merge commit of #6>
-git tag -a v0.1.0 -m "LeanBook for Android 0.1.0"
+git tag -a v0.1.0 -m "LeanBook for Android 0.1.0" \
+  "$(gh api repos/abooodbah/leanbook-android/pulls/6 --jq .merge_commit_sha)"
 git push origin v0.1.0
 gh release create v0.1.0 --repo abooodbah/leanbook-android --verify-tag --prerelease \
   --title "LeanBook for Android 0.1.0" --notes-file docs/releases/v0.1.0.md

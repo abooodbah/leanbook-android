@@ -10,8 +10,8 @@
     "name": "A number in the README that was not measured",
     "suite": "jvm",
     "file": "README.md",
-    "old": "| First frame, small file (ms) | 155 (38 to 247) |",
-    "new": "| First frame, small file (ms) | 150 (38 to 247) |"
+    "old": "| First frame, small file (ms) | 270 (143 to 364) |",
+    "new": "| First frame, small file (ms) | 271 (143 to 364) |"
   },
   {
     "name": "A version code without a changelog",
