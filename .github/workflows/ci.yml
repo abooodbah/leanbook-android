@@ -461,7 +461,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [paged-light, paged-dark, scroll-light, scroll-dark, zh-320, ja-320, large-text, rtl]
+        shot: [paged-light, paged-dark, scroll-light, scroll-dark, zh-320, ja-320, large-text, rtl, sheet-light, sheet-dark, settings-light, settings-dark, sheet-zh-320, vertical-ja, empty-light, empty-dark]
     steps:
       - name: Check out source
         uses: actions/checkout@v7
