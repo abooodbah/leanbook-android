@@ -1,0 +1,23 @@
+# How Find folds a query (src/core/Find.h, assets/find.js). Each line is the
+# query, a tab, and the query as Find compares it. \uXXXX, \t and \\ are
+# escapes; everything else is literal UTF-8. Both the core test and the
+# reader test read this file, so the two sides fold the same way.
+Hello World	hello world
+  many   spaces\t\there  	many spaces here
+CAFÉ	café
+ÀÉÎÕÜ×Þß	àéîõü×þß
+ĀĂĄĆĈĲĴĶ	āăąćĉĳĵķ
+ĹĽŁŃŇŊŐŒ	ĺľłńňŋőœ
+ŸŹŻŽſ	ÿźżžſ
+İı	İı
+ΑΒΓ ΣΩ	αβγ σω
+ΆΈΉΊΌΎΏ	άέήίόύώ
+λόγος	λόγοσ
+МОСКВА Ёлка Ђ	москва ёлка ђ
+don’t ‘quote’ “double” ʼokina	don't 'quote' "double" 'okina
+soft­hyphen zero​width word⁠joiner ﻿mark	softhyphen zerowidth wordjoiner mark
+no break em　wide narrow	no break em wide narrow
+灯台守の手紙	灯台守の手紙
+حديقة الفانوس	حديقة الفانوس
+ＡＢＣ	ＡＢＣ
+­​	

@@ -57,7 +57,13 @@ class DesktopFilesTest {
 
     private companion object {
         /** Folders that hold only copies, apart from the Android files. */
-        val COPIED_FOLDERS = listOf("app/src/main/assets/reader")
+        val COPIED_FOLDERS = listOf(
+            "app/src/main/assets/reader",
+            "app/src/main/cpp/core",
+            "app/src/main/cpp/miniz",
+            "app/src/main/cpp/pugixml",
+            "native-tests/desktop",
+        )
         val ANDROID_FILES = setOf("android-host.js", "android.css")
     }
 }

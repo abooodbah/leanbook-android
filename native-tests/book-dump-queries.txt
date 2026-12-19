@@ -1,0 +1,10 @@
+# Queries the core-output comparison finds in every generated book, after
+# each query of desktop/fixtures/find-cases.txt. One query per line, UTF-8.
+lantern
+the
+harbour
+Chapter
+灯台
+حديقة
+果园
+Still here

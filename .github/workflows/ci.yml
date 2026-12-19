@@ -36,6 +36,9 @@ jobs:
       - name: Lint, unit tests, release APK and bundle
         run: ./gradlew --no-daemon -PdebugSignRelease lint testDebugUnitTest assembleRelease bundleRelease
 
+      - name: Desktop core tests, and the copy of the core against the desktop core's output
+        run: sh scripts/core-output.sh
+
       - name: Check the release APK requests no permissions
         run: |
           aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
@@ -45,6 +48,9 @@ jobs:
             echo "::error::The release APK requests a permission."
             exit 1
           fi
+
+      - name: Check the native library exports only its JNI entry points
+        run: bash scripts/check-native-exports.sh
 
       - name: Check the release APK carries no Kotlin metadata
         run: bash scripts/check-apk-extras.sh
@@ -101,6 +107,14 @@ jobs:
             echo '```'
           } | tee arm64.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Native library breakdown
+        run: |
+          {
+            echo "### arm64-v8a native library"
+            echo
+            bash scripts/native-sizes.sh
+          } | tee native.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload release build
         uses: actions/upload-artifact@v7
         with:
@@ -123,7 +137,24 @@ jobs:
         if: always()
         run: |
           python3 scripts/ci-summary.py app/build/test-results
-          cat permissions.txt sizes.md contents.md arm64.md 2>/dev/null || true
+          cat permissions.txt sizes.md contents.md arm64.md native.md 2>/dev/null || true
+
+  fuzz:
+    name: Fuzz the core
+    # The desktop's libFuzzer harness on this app's copy of the core, with
+    # address and undefined-behaviour sanitizers, seeded with the desktop's
+    # test books.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install the Clang sanitizer and fuzzer runtimes
+        run: sudo apt-get update && sudo apt-get install -y clang-18 libclang-rt-18-dev
+
+      - name: Fuzz for five minutes
+        run: sh scripts/fuzz-core.sh 300
 
   emulator:
     name: Emulator tests (API ${{ matrix.api }})
