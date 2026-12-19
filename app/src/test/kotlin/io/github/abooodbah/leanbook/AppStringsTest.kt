@@ -115,6 +115,8 @@ class AppStringsTest {
         /** No desktop translation: English in every language, for the maintainer to have translated. */
         val ANDROID_ONLY = setOf(
             "no_file_picker",
+            "no_app_for_link",
+            "webview_missing",
         )
     }
 }

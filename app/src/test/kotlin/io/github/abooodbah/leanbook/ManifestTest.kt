@@ -60,4 +60,33 @@ class ManifestTest {
         assertTrue(build.contains("namespace = \"io.github.abooodbah.leanbook\""))
         assertTrue(build.contains("applicationId = \"io.github.abooodbah.leanbook\""))
     }
+
+    private fun filters(): List<Element> {
+        val nodes = elements("activity").single().getElementsByTagName("intent-filter")
+        return (0 until nodes.length).map { nodes.item(it) as Element }
+    }
+
+    private fun Element.children(name: String): List<Element> {
+        val nodes = getElementsByTagName(name)
+        return (0 until nodes.length).map { nodes.item(it) as Element }
+    }
+
+    /** Open with and Share, by docs/SPEC.md section 5. */
+    @Test
+    fun opensEpubBooksFromOtherApps() {
+        val byAction = filters().groupBy { filter -> filter.children("action").single().attr("name") }
+        val views = byAction.getValue("android.intent.action.VIEW")
+        val types = views.map { filter -> filter.children("data").map { it.attr("mimeType") }.filter { it.isNotEmpty() }.toSet() }
+        assertEquals(listOf(setOf("application/epub+zip"), setOf("application/octet-stream", "application/zip")), types)
+        views.forEach { filter ->
+            assertEquals(setOf("content"), filter.children("data").map { it.attr("scheme") }.filter { it.isNotEmpty() }.toSet())
+            val categories = filter.children("category").map { it.attr("name") }.toSet()
+            assertTrue(categories.toString(), "android.intent.category.DEFAULT" in categories)
+        }
+        // Generic data only by name: every pattern ends in .epub.
+        val patterns = views[1].children("data").map { it.attr("pathPattern") }.filter { it.isNotEmpty() }
+        assertTrue(patterns.toString(), patterns.isNotEmpty() && patterns.all { it.lowercase().endsWith("\\.epub") })
+        val sends = byAction.getValue("android.intent.action.SEND")
+        assertEquals(setOf("application/epub+zip"), sends.single().children("data").map { it.attr("mimeType") }.toSet())
+    }
 }

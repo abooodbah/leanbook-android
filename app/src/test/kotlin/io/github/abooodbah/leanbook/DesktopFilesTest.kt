@@ -47,7 +47,7 @@ class DesktopFilesTest {
         assertEquals(present.sorted(), present.filter { it in listed }.sorted())
     }
 
-    private fun listed(): Map<String, String> = sums.drop(1).filter { it.isNotBlank() }.associate { line ->
+    private fun listed(): Map<String, String> = sums.filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
         val (sum, path) = line.split(Regex("\\s+"), limit = 2)
         path to sum
     }
