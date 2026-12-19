@@ -48,10 +48,49 @@ Steps 4 to 6.
 ## Known gaps
 
 - Byte identity with the desktop core is shown on x86_64 only (host and emulator). arm64 needs a real phone.
+- Start: "drawn" is slower than LeanDoc 0.4.0 on the emulator (see below).
 
 ## Measured numbers
 
-None yet. Every number will come from an emulator in CI, and says so.
+All from an API 34 emulator in GitHub Actions (x86_64, software GPU), not a
+phone. LeanDoc for Android 0.4.0 is built from its tag in the same job.
+
+Step 3, run https://github.com/abooodbah/leanbook-android/actions/runs/50466152772
+(the measuring job ran twice: the first try stopped on a Maven 429 before
+measuring). Medians with the range; times have the empty app's first frame
+(455 ms) taken off; 18 cold starts per app in 6 rounds, the order flipped
+each round.
+
+| | LeanBook | LeanDoc for Android 0.4.0 |
+| --- | --- | --- |
+| Installed from the bundle, arm64-v8a (bytes) | 745,262 | 1,016,579 |
+| Installed from the bundle, armeabi-v7a (bytes) | 541,316 | 826,945 |
+| Installed from the bundle, x86_64 (bytes) | 757,459 | 1,046,296 |
+| First frame, small file (ms) | 155 (38 to 247) | 159 (67 to 273) |
+| Drawn, small file (ms) | 1,437 (387 to 1,647) | 1,027 (407 to 1,268) |
+| Drawn, biggest file (ms, 2 starts) | 1,961 (1,893 to 2,030) | 2,546 (1,690 to 3,402) |
+| PSS with the biggest file, app and renderer (KB, 2 starts) | 185,479 (143,547 to 227,411) | 305,461 (304,871 to 306,052) |
+| Scrolling the long file: frames, janky, 90th percentile | 233, 168 (72%), 81 ms | 177, 142 (80%), 101 ms |
+
+The aim of starting no slower than LeanDoc is missed on "drawn": about
+410 ms slower at the median (+40%). The first frame is the same. LeanBook's
+drawn times are in two groups: 387 and 466 ms in 2 of 18 starts, 1,242 to
+1,647 ms in the rest. Where the time goes, from the phase log and
+`dumpsys gfxinfo framestats` in the same job:
+
+- LeanBook is ready for the book sooner (reader ready 542 against 580 ms
+  after the activity starts), and the core opens the book by 206 ms.
+- The emulator draws the WebView's first frames on its software GPU, and
+  one frame takes 500 to 950 ms of GPU time in both apps.
+- LeanDoc sends its document in a message, so it renders before that
+  frame. LeanBook's chapter is an iframe, and the iframe's navigation waits
+  for the main thread, which waits for that frame. When the chapter request
+  gets in before the frame (2 starts of 18), LeanBook is drawn in under
+  500 ms.
+
+This was not changed: the time is in the WebView's drawing on the
+emulator, not in LeanBook's code. A real phone with a GPU should be
+measured before this counts as a regression.
 
 ## Decisions made
 
