@@ -142,6 +142,11 @@ class ContentsButtonTest {
             }
         }
         Reader.waitFor(scenario, "document.documentElement.clientWidth <= $width")
+        // WebView 69 (API 26) keeps the page's boxes at the old width after the
+        // view is narrowed; a real phone has the width from the start. Lay the
+        // page out again, as a rotation would.
+        Reader.js(scenario, "(function(){var r=document.getElementById('readerPane');r.style.display='none';void r.offsetWidth;" +
+            "r.style.display='';window.dispatchEvent(new Event('resize'));return 1})()")
         SystemClock.sleep(300)
     }
 
