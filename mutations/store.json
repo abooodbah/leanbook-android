@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Fastlane's short description drifts from the store's",
+    "suite": "jvm",
+    "file": "fastlane/metadata/android/en-US/short_description.txt",
+    "old": "No network at all.",
+    "new": "No network."
+  },
+  {
+    "name": "A number in the README that was not measured",
+    "suite": "jvm",
+    "file": "README.md",
+    "old": "| First frame, small file (ms) | 155 (38 to 247) |",
+    "new": "| First frame, small file (ms) | 150 (38 to 247) |"
+  },
+  {
+    "name": "A version code without a changelog",
+    "suite": "jvm",
+    "file": "app/build.gradle.kts",
+    "old": "versionCode = 1",
+    "new": "versionCode = 2"
+  },
+  {
+    "name": "An em dash in the store text",
+    "suite": "jvm",
+    "file": "store/full-description.txt",
+    "old": "Limits:\n- One book at a time.",
+    "new": "Limits:\n- One book at a time \u2014 always."
+  },
+  {
+    "name": "The page links to a release before there is one",
+    "suite": "script",
+    "script": "scripts/test-store.sh",
+    "file": "site/index.html",
+    "old": "<a href=\"https://github.com/abooodbah/leanbook-android/issues\">Issues</a>",
+    "new": "<a href=\"https://github.com/abooodbah/leanbook-android/issues\">Issues</a>\n        <a href=\"https://github.com/abooodbah/leanbook-android/releases\">Releases</a>"
+  },
+  {
+    "name": "A script on the page",
+    "suite": "script",
+    "script": "scripts/test-store.sh",
+    "file": "site/index.html",
+    "old": "  <link rel=\"stylesheet\" href=\"styles.css\">",
+    "new": "  <link rel=\"stylesheet\" href=\"styles.css\">\n  <script src=\"site.js\"></script>"
+  },
+  {
+    "name": "A screenshot without a description",
+    "suite": "script",
+    "script": "scripts/test-store.sh",
+    "file": "site/index.html",
+    "old": "alt=\"LeanBook showing the first chapter of an invented Arabic book, set from right to left, in the light theme with the interface in English.\"",
+    "new": "alt=\"Arabic book\""
+  },
+  {
+    "name": "The page stops saying it is not released",
+    "suite": "script",
+    "script": "scripts/test-store.sh",
+    "file": "site/index.html",
+    "old": "<p class=\"status\">LeanBook for Android is not released yet.</p>",
+    "new": "<p class=\"status\">LeanBook for Android is here.</p>"
+  }
+]
