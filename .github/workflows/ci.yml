@@ -139,6 +139,30 @@ jobs:
           python3 scripts/ci-summary.py app/build/test-results
           cat permissions.txt sizes.md contents.md arm64.md native.md 2>/dev/null || true
 
+  store:
+    name: Store listing and site
+    # The icon, feature graphic and screenshots in store/ against Google
+    # Play's rules, and the site in site/ against its validator.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Test the graphics check
+        run: python3 scripts/test_check_store_graphics.py
+
+      - name: Check the graphics
+        run: python3 scripts/check-store-graphics.py
+
+      - name: Validate the site
+        run: node site/validate.mjs
+
   fuzz:
     name: Fuzz the core
     # The desktop's libFuzzer harness on this app's copy of the core, with
