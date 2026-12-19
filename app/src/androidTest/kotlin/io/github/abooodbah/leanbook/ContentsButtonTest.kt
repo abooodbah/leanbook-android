@@ -95,17 +95,14 @@ class ContentsButtonTest {
                     settings.forEach { (name, value) -> edit.putString(name, value) }
                     edit.commit()
                     val label = "$book $settings $kind $language $width dp"
-                    Reader.open(book).use { scenario ->
-                        Reader.waitForBook(scenario)
-                        narrowTo(scenario, width)
-                        Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.view === 'paged'")
-                        // The page is laid out again for the new width.
-                        val settled = SystemClock.uptimeMillis() + 5_000
-                        while (SystemClock.uptimeMillis() < settled &&
-                            Reader.js(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth") != true
-                        ) SystemClock.sleep(100)
-                        SystemClock.sleep(800)
-                        assertEquals(label, "", Reader.js(scenario, NO_OVERLAP))
+                    onScreenOf(width) {
+                        Reader.open(book).use { scenario ->
+                            Reader.waitForBook(scenario)
+                            Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.view === 'paged'")
+                            Reader.waitFor(scenario, "document.documentElement.clientWidth <= ${width + 2}")
+                            SystemClock.sleep(800)
+                            assertEquals(label, "", Reader.js(scenario, NO_OVERLAP))
+                        }
                     }
                 }
             }
@@ -116,16 +113,18 @@ class ContentsButtonTest {
     fun theEndOfTheScrollingViewClearsIt() {
         Reader.prefs().edit().putString("View", "scroll").commit()
         for (width in listOf(320, 411)) {
-            Reader.open("small.epub").use { scenario ->
-                Reader.waitForBook(scenario)
-                narrowTo(scenario, width)
-                Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
-                SystemClock.sleep(500)
-                assertEquals("$width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
-                    "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
-                    "if(n.hidden)return;var r=n.getBoundingClientRect();" +
-                    "if(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom)o.push(id+' is under the button')});" +
-                    "return o.join('; ')})()"))
+            onScreenOf(width) {
+                Reader.open("small.epub").use { scenario ->
+                    Reader.waitForBook(scenario)
+                    Reader.waitFor(scenario, "document.documentElement.clientWidth <= ${width + 2}")
+                    Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
+                    SystemClock.sleep(500)
+                    assertEquals("$width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
+                        "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
+                        "if(n.hidden)return;var r=n.getBoundingClientRect();" +
+                        "if(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom)o.push(id+' is under the button')});" +
+                        "return o.join('; ')})()"))
+                }
             }
         }
     }
@@ -134,20 +133,30 @@ class ContentsButtonTest {
         Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton');" +
             "return getComputedStyle(b).display!=='none'&&b.getClientRects().length>0})()")
 
-    private fun narrowTo(scenario: ActivityScenario<MainActivity>, width: Int) {
-        scenario.onActivity { activity ->
-            val view = activity.webViewForTest!!
-            view.layoutParams = view.layoutParams.apply {
-                this.width = (width * activity.resources.displayMetrics.density).toInt()
+    /**
+     * Runs [block] on a screen that is [width] dp wide, by changing the display
+     * density as a person can in the system settings. Narrowing the WebView
+     * instead left WebView 69 (API 26) with page boxes at the old width.
+     */
+    private fun onScreenOf(width: Int, block: () -> Unit) {
+        val pixels = Reader.context.resources.displayMetrics.widthPixels
+        val automation = Reader.instrumentation.uiAutomation
+        fun shell(command: String) {
+            automation.executeShellCommand(command).use { descriptor ->
+                java.io.FileInputStream(descriptor.fileDescriptor).use { it.readBytes() }
             }
         }
-        Reader.waitFor(scenario, "document.documentElement.clientWidth <= $width")
-        // WebView 69 (API 26) keeps the page's boxes at the old width after the
-        // view is narrowed; a real phone has the width from the start. Lay the
-        // page out again, as a rotation would.
-        Reader.js(scenario, "(function(){var r=document.getElementById('readerPane');r.style.display='none';void r.offsetWidth;" +
-            "r.style.display='';window.dispatchEvent(new Event('resize'));return 1})()")
-        SystemClock.sleep(300)
+        try {
+            shell("wm density " + Math.round(pixels * 160f / width))
+            Reader.waitUntil("a screen of $width dp") {
+                Math.abs(Reader.context.resources.displayMetrics.widthPixels /
+                    Reader.context.resources.displayMetrics.density - width) < 1.5f
+            }
+            block()
+        } finally {
+            shell("wm density reset")
+            SystemClock.sleep(500)
+        }
     }
 
     private companion object {
