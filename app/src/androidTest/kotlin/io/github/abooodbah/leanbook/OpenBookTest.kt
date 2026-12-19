@@ -3,6 +3,7 @@ package io.github.abooodbah.leanbook
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.StrictMode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
@@ -86,6 +87,28 @@ class OpenBookTest {
     @Test
     fun aBookWithDrmIsRefusedWithTheDesktopsWords() {
         Reader.open("drm.epub").use { scenario -> assertError(scenario, "drm") }
+    }
+
+    /**
+     * A file path is read with the app's own access, not the sender's, so
+     * the app refuses it, even for a book in its own folder.
+     */
+    @Test
+    fun aFilePathIsNotOpened() {
+        val book = File(Reader.context.filesDir, "small.epub")
+        book.writeBytes(TestBooks.bytes("small.epub"))
+        // Android stops an app from sending a file path, as another app
+        // might still do; the test lifts that check while it sends one.
+        val policy = StrictMode.getVmPolicy()
+        StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().build())
+        try {
+            ActivityScenario.launch<MainActivity>(Reader.viewIntent(Uri.fromFile(book))).use { scenario ->
+                assertError(scenario, "read-failed")
+            }
+        } finally {
+            StrictMode.setVmPolicy(policy)
+            book.delete()
+        }
     }
 
     @Test
