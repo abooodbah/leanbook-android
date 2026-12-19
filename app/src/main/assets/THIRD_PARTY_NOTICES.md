@@ -19,7 +19,8 @@ miniz and pugixml are kept unchanged in `app/src/main/cpp/`, each with its
 licence file. The font files are copied unmodified from the npm packages the
 desktop app pins. The Gradle wrapper (`gradle/wrapper/gradle-wrapper.jar`,
 Apache-2.0) builds the app and is not shipped. The Android System WebView
-belongs to the phone and is not shipped either.
+belongs to the phone and is not shipped either. `tools/store-graphics/make.py`
+uses Pillow and Google Chrome to draw the store images; neither is shipped.
 
 ## miniz 3.1.2
 

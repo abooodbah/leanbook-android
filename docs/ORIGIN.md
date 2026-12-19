@@ -54,6 +54,12 @@ when a file outside this list of records still carries the other app's name.
 | `scripts/check-native-exports.sh`, `native-sizes.sh` | the same scripts, for `libleanbook.so` |
 | `app/src/main/cpp/CMakeLists.txt`, `exports.map`, `leanbook_jni.cpp` | the same files' build flags and export list; the JNI functions are LeanBook's |
 | `.github/workflows/ci.yml`, `mutations.yml` | the same workflows |
+| `scripts/check-store-graphics.py`, `scripts/test_check_store_graphics.py` | the same scripts, unchanged |
+| `scripts/fetch-screenshots.sh` | the same script |
+| `tools/store-graphics/make.py` | the same script, drawing with headless Chrome instead of Playwright, and making four screenshots' copies |
+| `scripts/screenshots.sh` | written for LeanBook, on the pattern of LeanDoc's screenshot capture in CI |
+| `site/styles.css` | the same file, with four screenshots in a row and a status line |
+| `site/index.html`, `site/validate.mjs`, `site/README.md`, `store/*.md`, `store/*.txt` | written for LeanBook, on the pattern of LeanDoc's site and store files |
 
 ## Bringing in a later desktop release
 

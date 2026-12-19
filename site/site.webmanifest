@@ -1,0 +1,16 @@
+{
+  "name": "LeanBook for Android",
+  "short_name": "LeanBook",
+  "description": "A read-only EPUB reader for Android. Not released yet.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#1a1917",
+  "icons": [
+    {
+      "src": "assets/leanbook-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

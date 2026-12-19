@@ -12,3 +12,4 @@ build/
 keystore.properties
 *.apk
 *.aab
+__pycache__/

@@ -45,6 +45,8 @@ class NamesTest {
             // Its one entry puts the name back, to check that this test notices.
             "mutations/names.json",
             "scripts/measure.sh",
+            // The measured numbers, beside the other app's.
+            "README.md",
             "scripts/test-measure.sh",
             ".github/workflows/ci.yml",
         )

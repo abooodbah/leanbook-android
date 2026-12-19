@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks the LeanBook for Android site with Node.js built-ins only, in the
-// style of LeanDoc for Android's site/validate.mjs:
+// style of the site checks of the other Lean apps (docs/ORIGIN.md):
 //
 //   node site/validate.mjs
 //
@@ -165,7 +165,12 @@ for (const match of html.matchAll(/<img\b([^>]*)>/gi)) {
   if (src.endsWith(".png")) {
     try {
       const [width, height] = await pngSize(src);
-      if (declared[0] !== width || declared[1] !== height) {
+      // The icon is drawn smaller than its file in the header and footer;
+      // it only has to keep its shape.
+      const mismatch = decorative
+        ? declared[0] * height !== declared[1] * width
+        : declared[0] !== width || declared[1] !== height;
+      if (mismatch) {
         fail(`${src} is ${width}x${height} but the page declares ${declared[0]}x${declared[1]}`);
       }
     } catch (error) {
