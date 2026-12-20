@@ -32,6 +32,7 @@ are not opened, and audio and video are not played.
 
 - One book at a time. Opening another book closes the one shown, after its
   place is saved.
+- Tap the dot before Settings in the phone's top bar to change the theme.
 - A round Contents button at the bottom right opens the contents, with Find
   in the whole book above the list.
 - The chapter and page buttons are one row of icons under the page.
