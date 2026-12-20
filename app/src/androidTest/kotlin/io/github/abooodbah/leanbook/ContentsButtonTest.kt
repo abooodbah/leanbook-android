@@ -116,6 +116,9 @@ class ContentsButtonTest {
                 Reader.open("thousand-pages.epub").use { scenario ->
                     Reader.waitForBook(scenario)
                     narrowTo(scenario, width)
+                    // A swipe ends the reader's hold on the place, which a script's scroll does not.
+                    Reader.swipeUp(scenario)
+                    SystemClock.sleep(500)
                     // The chapter grows as it is laid out; go on to the end until it stops.
                     repeat(8) {
                         Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
