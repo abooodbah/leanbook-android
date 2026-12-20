@@ -1,13 +1,5 @@
 [
   {
-    "name": "The button ignores the chapter buttons in the paged view",
-    "suite": "device",
-    "tests": "ContentsButtonTest",
-    "file": "app/src/main/assets/reader/android-host.js",
-    "old": "        gap += Math.max(0, window.innerHeight - nav.getBoundingClientRect().top);\n",
-    "new": "        gap += 0;\n"
-  },
-  {
     "name": "The button is 40 px",
     "suite": "device",
     "tests": "ContentsButtonTest",
@@ -20,8 +12,8 @@
     "suite": "device",
     "tests": "ContentsButtonTest",
     "file": "app/src/main/assets/reader/android.css",
-    "old": "    right: 16px;\n    bottom: var(--contents-bottom, 16px);",
-    "new": "    right: 8px;\n    bottom: var(--contents-bottom, 16px);"
+    "old": "    right: 16px;\n    bottom: 16px;",
+    "new": "    right: 8px;\n    bottom: 16px;"
   },
   {
     "name": "The button stays while a sheet is open",
@@ -72,11 +64,19 @@
     "new": "    min-width: 0;"
   },
   {
-    "name": "The button ignores the row in vertical scrolling",
+    "name": "The button stays a child of the page in the paged view",
     "suite": "device",
     "tests": "ContentsButtonTest",
     "file": "app/src/main/assets/reader/android-host.js",
-    "old": "(pane.dataset.view === \"paged\" || pane.hasAttribute(\"data-vertical\")) &&\n          nav.getClientRects().length",
-    "new": "pane.dataset.view === \"paged\" && nav.getClientRects().length"
+    "old": "      var parent = onRow ? nav : document.body;",
+    "new": "      var parent = document.body;"
+  },
+  {
+    "name": "The button is not anchored 16 px above the row",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "    bottom: calc(100% + 16px);",
+    "new": "    bottom: calc(100% + 4px);"
   }
 ]

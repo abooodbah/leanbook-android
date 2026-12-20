@@ -17,8 +17,7 @@
 /* The Contents button floats at the bottom right on phones only, while a
    book is open. It is as in LeanMark for Android: a circle of 48 px, 16 px
    from the right edge, and 16 px above the bottom of the page (above the
-   chapter buttons in the paged view, by --contents-bottom from
-   android-host.js). It is hidden while a sheet or the settings are open. */
+   chapter buttons where the row stays on the screen, see below). It is hidden while a sheet or the settings are open. */
 .android-fab {
   display: none;
 }
@@ -42,7 +41,7 @@
     position: fixed;
     z-index: 30;
     right: 16px;
-    bottom: var(--contents-bottom, 16px);
+    bottom: 16px;
     display: flex;
     width: 48px;
     height: 48px;
@@ -56,6 +55,23 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     color: var(--text-primary);
     cursor: pointer;
+  }
+
+  /* Beside the row, where the row stays on the screen: 16 px above it, and
+     16 px from the right edge (the row is 8 px from it, and in vertical
+     text 16 px). */
+  .reader[data-view="paged"] #chapterNav.chapter-nav {
+    position: relative;
+  }
+
+  :root[data-has-document]:not([data-sheet]):not([data-settings-open]) #chapterNav > .android-fab:not([hidden]) {
+    position: absolute;
+    right: 8px;
+    bottom: calc(100% + 16px);
+  }
+
+  :root[data-has-document]:not([data-sheet]):not([data-settings-open]) .reader[data-vertical] #chapterNav > .android-fab:not([hidden]) {
+    right: 0;
   }
 
   /* The end of the scrolling view scrolls clear of the button: the chapter

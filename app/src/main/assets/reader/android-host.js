@@ -405,61 +405,35 @@
     return place;
   }
 
-  // The floating button sits 16 px above the bottom of the page, and in the
-  // paged view, and in vertical text (whose scrolling view scrolls sideways and
-  // keeps the row on the screen), 16 px above the chapter buttons' row. It shows only when the
-  // contents have entries, and (by android.css) not while a sheet or the
-  // settings are open.
+  // The floating button sits 16 px above the bottom of the page. Where the
+  // chapter buttons' row stays on the screen (the paged view, and vertical
+  // text, whose scrolling view scrolls sideways) the button is a child of
+  // the row and sits 16 px above it, by android.css, so it needs no
+  // measuring. Elsewhere it is a child of the page and the scrolling view
+  // ends clear of it. It shows only when the contents have entries, and (by
+  // android.css) not while a sheet or the settings are open.
   function keepButtonClear(button, list) {
     var pane = document.getElementById("readerPane");
     var nav = document.getElementById("chapterNav");
-    var root = document.documentElement;
-    function bottom() {
-      var gap = 16;
-      if (pane && nav && !pane.hidden && (pane.dataset.view === "paged" || pane.hasAttribute("data-vertical")) &&
-          nav.getClientRects().length) {
-        gap += Math.max(0, window.innerHeight - nav.getBoundingClientRect().top);
+    function place() {
+      var onRow = pane && nav && !pane.hidden &&
+        (pane.dataset.view === "paged" || pane.hasAttribute("data-vertical"));
+      var parent = onRow ? nav : document.body;
+      if (button.parentNode !== parent) {
+        parent.appendChild(button);
       }
-      if (window.console && root.style.getPropertyValue("--contents-bottom") !== gap + "px") {
-        console.log("DEBUG contents-bottom " + gap + " nav " + (nav ? Math.round(nav.getBoundingClientRect().top) : "-") + " inner " + window.innerHeight);
-      }
-      root.style.setProperty("--contents-bottom", gap + "px");
     }
     function entries() {
       button.hidden = !list.querySelector("a");
     }
-    bottom();
+    place();
     entries();
-    window.addEventListener("resize", bottom);
     if (window.MutationObserver) {
       new MutationObserver(entries).observe(list, { childList: true });
       if (pane) {
-        new MutationObserver(bottom).observe(pane, { attributes: true, attributeFilter: ["data-view", "data-vertical", "hidden"] });
+        new MutationObserver(place).observe(pane, { attributes: true, attributeFilter: ["data-view", "data-vertical", "hidden"] });
       }
     }
-    if (window.ResizeObserver) {
-      // The row's place changes when the chapter is fitted, not only its size.
-      var watched = new ResizeObserver(bottom);
-      [nav, document.getElementById("docScroller"), document.getElementById("chapterFrame")].forEach(function (node) {
-        if (node) {
-          watched.observe(node);
-        }
-      });
-    }
-    var frame = document.getElementById("chapterFrame");
-    if (frame) {
-      frame.addEventListener("load", function () {
-        window.setTimeout(bottom, 300);
-      });
-    }
-    // The row can move without any box changing size (the reader fits the
-    // chapter's frame in steps), and nothing reports a move. So the place is
-    // read again twice a second while the page is shown.
-    window.setInterval(function () {
-      if (!document.hidden && pane && !pane.hidden) {
-        bottom();
-      }
-    }, 500);
   }
 
   // Escape closes an open sheet, and Tab goes round the sheet's controls

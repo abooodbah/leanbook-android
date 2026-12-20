@@ -80,4 +80,3 @@ done
 sleep 2
 adb exec-out screencap -p > "screenshots/$shot.png"
 echo "captured screenshots/$shot.png"
-adb logcat -d | grep -E "DEBUG contents-bottom" | tail -n 20 || true
