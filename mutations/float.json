@@ -48,14 +48,6 @@
     "new": "icon([\"M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5\"])"
   },
   {
-    "name": "The button goes back into the top bar",
-    "suite": "device",
-    "tests": "ContentsButtonTest",
-    "file": "app/src/main/assets/reader/android-host.js",
-    "old": "    document.body.appendChild(button);\n    var sheet = makeSheet",
-    "new": "    toolbar.insertBefore(button, toolbar.firstChild);\n    var sheet = makeSheet"
-  },
-  {
     "name": "The position takes the book's direction",
     "suite": "device",
     "tests": "ChapterRowTest",
@@ -78,5 +70,13 @@
     "file": "app/src/main/assets/reader/android.css",
     "old": "    bottom: calc(100% + 16px);",
     "new": "    bottom: calc(100% + 4px);"
+  },
+  {
+    "name": "The button is always a child of the row",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "      var parent = onRow ? nav : document.body;",
+    "new": "      var parent = nav;"
   }
 ]
