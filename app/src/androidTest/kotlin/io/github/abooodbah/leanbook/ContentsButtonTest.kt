@@ -116,8 +116,13 @@ class ContentsButtonTest {
                 Reader.open("thousand-pages.epub").use { scenario ->
                     Reader.waitForBook(scenario)
                     narrowTo(scenario, width)
-                    Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
-                    SystemClock.sleep(500)
+                    // The chapter grows as it is laid out; go on to the end until it stops.
+                    repeat(8) {
+                        Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
+                        SystemClock.sleep(300)
+                    }
+                    assertEquals(true, Reader.js(scenario, "(function(){var s=document.getElementById('docScroller');" +
+                        "return s.scrollHeight>s.clientHeight+200&&s.scrollTop+s.clientHeight>=s.scrollHeight-2})()"))
                     assertEquals("$width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
                         "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
                         "if(n.hidden)return;var r=n.getBoundingClientRect();" +
