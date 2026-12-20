@@ -112,7 +112,8 @@ class ContentsButtonTest {
         Reader.prefs().edit().putString("View", "scroll").commit()
         for (width in listOf(320, 411)) {
             run {
-                Reader.open("small.epub").use { scenario ->
+                // A long chapter, so that the view scrolls to an end.
+                Reader.open("thousand-pages.epub").use { scenario ->
                     Reader.waitForBook(scenario)
                     narrowTo(scenario, width)
                     Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
