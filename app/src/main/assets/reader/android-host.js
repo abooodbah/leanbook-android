@@ -420,6 +420,9 @@
           nav.getClientRects().length) {
         gap += Math.max(0, window.innerHeight - nav.getBoundingClientRect().top);
       }
+      if (window.console && root.style.getPropertyValue("--contents-bottom") !== gap + "px") {
+        console.log("DEBUG contents-bottom " + gap + " nav " + (nav ? Math.round(nav.getBoundingClientRect().top) : "-") + " inner " + window.innerHeight);
+      }
       root.style.setProperty("--contents-bottom", gap + "px");
     }
     function entries() {
