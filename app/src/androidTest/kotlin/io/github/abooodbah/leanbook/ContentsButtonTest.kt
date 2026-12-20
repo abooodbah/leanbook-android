@@ -24,6 +24,9 @@ class ContentsButtonTest {
         // A long chapter, whose row is far below the screen: the button is 16 px from the bottom.
         Reader.open("thousand-pages.epub").use { scenario ->
             Reader.waitForBook(scenario)
+            // While the chapter is still being laid out it is short, and the row is briefly
+            // in view; wait until the row has gone below the screen.
+            Reader.waitFor(scenario, "document.getElementById('contentsButton').parentNode === document.body")
             assertEquals("", Reader.js(scenario, STYLE))
             assertEquals(false, Reader.js(scenario, "document.querySelector('.toolbar').contains(document.getElementById('contentsButton'))"))
             assertEquals("", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton'),r=b.getBoundingClientRect(),o=[];" +
