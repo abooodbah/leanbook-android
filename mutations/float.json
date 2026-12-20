@@ -78,5 +78,29 @@
     "file": "app/src/main/assets/reader/android-host.js",
     "old": "      var parent = onRow ? nav : document.body;",
     "new": "      var parent = nav;"
+  },
+  {
+    "name": "The row in view is ignored in the scrolling view",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": " || rowInView);",
+    "new": ");"
+  },
+  {
+    "name": "The button is anchored to the row when the row is out of view",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "rowInView = changes[changes.length - 1].isIntersecting;",
+    "new": "rowInView = true;"
+  },
+  {
+    "name": "The row is not a positioning parent in the scrolling view",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "  .reader:not([data-view=\"paged\"]):not([data-vertical]) #chapterNav.chapter-nav {\n    position: relative;\n    right: 0;",
+    "new": "  .reader:not([data-view=\"paged\"]):not([data-vertical]) #chapterNav.chapter-nav {\n    right: 0;"
   }
 ]
