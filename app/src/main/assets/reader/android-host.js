@@ -168,6 +168,8 @@
     } else {
       window.dispatchEvent(new CustomEvent("leanbook-message", { detail: message }));
       if (message.type === "book") {
+        // The phone bar follows the direction the reader just set on the chapter row.
+        document.documentElement.dataset.bookDirection = document.getElementById("chapterNav").dir;
         closeOtherBooks();
       }
     }

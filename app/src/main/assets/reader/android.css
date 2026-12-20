@@ -85,9 +85,33 @@
     gap: 4px;
   }
 
+  /* Keep room for the Settings icon even at the largest text size. */
+  .toolbar .button {
+    padding: 0 10px;
+  }
+
+  /* Show just the dot on phones. The button keeps its spoken name. */
+  #themeButton {
+    display: inline-flex;
+    width: 40px;
+  }
+
+  #themeLabel {
+    display: none;
+  }
+
+  #themeSwatch {
+    width: 14px;
+    height: 14px;
+  }
+
   .topbar {
     flex-wrap: nowrap;
     gap: 6px;
+  }
+
+  :root[data-has-document][data-book-direction="rtl"] .topbar {
+    direction: rtl;
   }
 
   .identity {
