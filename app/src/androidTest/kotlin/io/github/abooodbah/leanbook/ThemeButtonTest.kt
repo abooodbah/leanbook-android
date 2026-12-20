@@ -91,19 +91,6 @@ class ThemeButtonTest {
     }
 
     @Test
-    fun theBarMirrorsForARightToLeftBookOnlyOnPhones() = open("arabic-rtl.epub") { scenario ->
-        assertEquals("", Reader.js(scenario, barProblems(rtl = true)))
-        resize(scenario, 800)
-        assertEquals("ltr", Reader.js(scenario, "getComputedStyle(document.querySelector('.topbar')).direction"))
-        assertEquals(true, Reader.js(scenario, "document.getElementById('themeLabel').offsetWidth > 0"))
-        assertEquals(true, Reader.js(scenario, "document.getElementById('themeSwatch').offsetWidth === 10"))
-        resize(scenario, 320)
-        assertEquals("", Reader.js(scenario, barProblems(rtl = true)))
-        Reader.click(scenario, "#tabStrip .tab-close")
-        assertEquals("after closing the book", "", Reader.js(scenario, barProblems()))
-    }
-
-    @Test
     fun theBarFollowsARightToLeftInterface() = open { scenario ->
         Reader.js(scenario, "document.documentElement.dir = 'rtl'")
         assertEquals("", Reader.js(scenario, barProblems(rtl = true)))

@@ -110,10 +110,6 @@
     gap: 6px;
   }
 
-  :root[data-has-document][data-book-direction="rtl"] .topbar {
-    direction: rtl;
-  }
-
   .identity {
     flex: 1 1 0;
     min-width: 0;
