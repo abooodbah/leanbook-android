@@ -70,5 +70,13 @@
     "file": "app/src/main/assets/reader/android.css",
     "old": "    direction: ltr;\n    unicode-bidi: isolate;\n    min-width: 0;",
     "new": "    min-width: 0;"
+  },
+  {
+    "name": "The button ignores the row in vertical scrolling",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "(pane.dataset.view === \"paged\" || pane.hasAttribute(\"data-vertical\")) &&\n          nav.getClientRects().length",
+    "new": "pane.dataset.view === \"paged\" && nav.getClientRects().length"
   }
 ]

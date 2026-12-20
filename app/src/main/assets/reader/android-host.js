@@ -406,7 +406,8 @@
   }
 
   // The floating button sits 16 px above the bottom of the page, and in the
-  // paged view 16 px above the chapter buttons' row. It shows only when the
+  // paged view, and in vertical text (whose scrolling view scrolls sideways and
+  // keeps the row on the screen), 16 px above the chapter buttons' row. It shows only when the
   // contents have entries, and (by android.css) not while a sheet or the
   // settings are open.
   function keepButtonClear(button, list) {
@@ -415,7 +416,8 @@
     var root = document.documentElement;
     function bottom() {
       var gap = 16;
-      if (pane && nav && !pane.hidden && pane.dataset.view === "paged" && nav.getClientRects().length) {
+      if (pane && nav && !pane.hidden && (pane.dataset.view === "paged" || pane.hasAttribute("data-vertical")) &&
+          nav.getClientRects().length) {
         gap += Math.max(0, window.innerHeight - nav.getBoundingClientRect().top);
       }
       root.style.setProperty("--contents-bottom", gap + "px");
@@ -429,7 +431,7 @@
     if (window.MutationObserver) {
       new MutationObserver(entries).observe(list, { childList: true });
       if (pane) {
-        new MutationObserver(bottom).observe(pane, { attributes: true, attributeFilter: ["data-view", "hidden"] });
+        new MutationObserver(bottom).observe(pane, { attributes: true, attributeFilter: ["data-view", "data-vertical", "hidden"] });
       }
     }
     if (window.ResizeObserver && nav) {
