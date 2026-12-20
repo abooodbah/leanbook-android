@@ -21,7 +21,8 @@ class ContentsButtonTest {
     @Test
     fun itIsARoundButtonAtTheBottomRightAndNotInTheTopBar() {
         Reader.prefs().edit().putString("View", "scroll").commit()
-        Reader.open("small.epub").use { scenario ->
+        // A long chapter, whose row is far below the screen: the button is 16 px from the bottom.
+        Reader.open("thousand-pages.epub").use { scenario ->
             Reader.waitForBook(scenario)
             assertEquals("", Reader.js(scenario, STYLE))
             assertEquals(false, Reader.js(scenario, "document.querySelector('.toolbar').contains(document.getElementById('contentsButton'))"))
@@ -131,7 +132,49 @@ class ContentsButtonTest {
                         "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
                         "if(n.hidden)return;var r=n.getBoundingClientRect();" +
                         "if(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom)o.push(id+' is under the button')});" +
+                        "var nr=document.getElementById('chapterNav').getBoundingClientRect();" +
+                        "if(Math.abs(nr.top-b.bottom-16)>1)o.push('gap above the row '+(nr.top-b.bottom));" +
+                        "if(Math.abs(nr.right-b.right-8)>1)o.push('right gap to the row '+(nr.right-b.right));" +
                         "return o.join('; ')})()"))
+                }
+            }
+        }
+    }
+
+    /**
+     * A section shorter than the screen, in the scrolling view, has its row
+     * on the first screen. The button then sits 16 px above the row and
+     * covers none of its buttons, and a tap on Next chapter turns the chapter.
+     */
+    @Test
+    fun itClearsTheRowOfAShortSectionInTheScrollingView() {
+        for (language in listOf("en", "ja")) {
+            for (width in listOf(320, 411)) {
+                Reader.forgetEverything()
+                Reader.prefs().edit().putString("View", "scroll").putString("Language", language).commit()
+                Reader.open("small.epub").use { scenario ->
+                    Reader.waitForBook(scenario)
+                    narrowTo(scenario, width)
+                    SystemClock.sleep(800)
+                    val label = "$language $width dp"
+                    assertEquals(label, "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect()," +
+                        "nr=document.getElementById('chapterNav').getBoundingClientRect(),o=[];" +
+                        "if(!(nr.top<innerHeight&&nr.bottom>0))o.push('the row is not on the screen: '+nr.top+' of '+innerHeight);" +
+                        "['previousChapter','previousPage','nextPage','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
+                        "if(!n||n.hidden)return;var r=n.getBoundingClientRect();" +
+                        "if(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom)o.push(id+' is under the button')});" +
+                        "if(Math.abs(nr.top-b.bottom-16)>1)o.push('gap above the row '+(nr.top-b.bottom));" +
+                        "if(Math.abs(nr.right-b.right-8)>1)o.push('right gap to the row '+(nr.right-b.right));" +
+                        "var nc=document.getElementById('nextChapter').getBoundingClientRect(),at=document.elementFromPoint((nc.left+nc.right)/2,(nc.top+nc.bottom)/2);" +
+                        "if(!at||!document.getElementById('nextChapter').contains(at))o.push('Next chapter is not what a tap at its centre reaches');" +
+                        "return o.join('; ')})()"))
+                    val start = Reader.spine(scenario)
+                    val centre = Reader.js(scenario, "(function(){var r=document.getElementById('nextChapter').getBoundingClientRect();" +
+                        "return [(r.left+r.right)/2/innerWidth,(r.top+r.bottom)/2/innerHeight].join(',')})()") as String
+                    val (x, y) = centre.split(",").map { it.toFloat() }
+                    Reader.tap(scenario, x, y)
+                    Reader.waitFor(scenario, "Number(document.getElementById('readerPane').dataset.spine) !== $start")
+                    assertTrue(label, Reader.spine(scenario) > start)
                 }
             }
         }
