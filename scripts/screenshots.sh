@@ -56,7 +56,7 @@ if [ "$next" = yes ]; then
   # on the floating button at the bottom right, then on the first entry.
   # The pixel_2 profile is 1080 x 1920, so both are always there. (A key
   # does not reach the page: the WebView has no focus until it is touched.)
-  adb shell input tap 977 1540
+  adb shell input tap 977 1690
   sleep 4
   adb shell input tap 140 845
   sleep 8
