@@ -17,8 +17,9 @@ reader, the books it opens and the permissions (none) are the same as in
   target, and each has its name for TalkBack.
 - The Contents button is a round button at the bottom right, just above
   that row, where a thumb reaches it. It was in the top bar. It is hidden
-  while a sheet or the settings are open. The scrolling view ends clear of
-  it, and in the paged view and in vertical text it sits above the row.
+  while a sheet or the settings are open. It sits just above the row
+  wherever the row is on the screen, so it never covers a row button, and
+  the scrolling view ends clear of it.
 - The README and the spec describe the new buttons, and the store and site
   screenshots show them.
 
@@ -26,10 +27,6 @@ reader, the books it opens and the permissions (none) are the same as in
 
 - Every number below comes from an emulator. A real phone has not been
   measured.
-- In the scrolling view, when a section is short enough that its end and
-  the row are on the first screen, the Contents button can sit over the end
-  of the row until you scroll. The row is not covered once you scroll to
-  the end.
 - LeanBook is still drawn later than LeanDoc for Android 0.4.0 after a
   cold start on the emulator, as in 0.1.0.
 - The gaps listed for 0.1.0 about the desktop core on x86_64 only, a lost
