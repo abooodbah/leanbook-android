@@ -56,6 +56,26 @@ Then the pull request from branch `book/download`, which offers the
 download in the README and on the site, can be merged. It stays open until
 the release exists.
 
+## Tag and release 0.1.1
+
+Version 0.1.1 changes the phone layout only (see `CHANGELOG.md`). The owner
+tags and releases it. The tag goes on the merge commit of the version pull
+request, #13:
+
+```sh
+git fetch origin
+git tag -a v0.1.1 -m "LeanBook for Android 0.1.1" \
+  "$(gh api repos/abooodbah/leanbook-android/pulls/13 --jq .merge_commit_sha)"
+git push origin v0.1.1
+gh release create v0.1.1 --repo abooodbah/leanbook-android --verify-tag --prerelease \
+  --title "LeanBook for Android 0.1.1" --notes-file docs/releases/v0.1.1.md
+gh workflow run release.yml --repo abooodbah/leanbook-android -f tag=v0.1.1
+```
+
+The README, the site and `site/validate.mjs` still point at the 0.1.0
+release and `LeanBook-0.1.0.apk`, so their links work until 0.1.1 exists.
+After the release, point them at v0.1.1 and `LeanBook-0.1.1.apk`.
+
 ## Tag and release 0.1.0
 
 This session tries the tag once. If GitHub refuses it (HTTP 403), the owner
@@ -100,6 +120,27 @@ whether those secrets are set.
 
 All from an API 34 emulator in GitHub Actions (x86_64, software GPU), not a
 phone. LeanDoc for Android 0.4.0 is built from its tag in the same job.
+
+Version 0.1.1 (one-row buttons, floating Contents button). Same job, API 34
+emulator. The 0.1.0 code was measured twice, in runs
+https://github.com/abooodbah/leanbook-android/actions/runs/50572805658 and
+https://github.com/abooodbah/leanbook-android/actions/runs/50603640659; the
+0.1.1 code in https://github.com/abooodbah/leanbook-android/actions/runs/50609707035.
+Medians with the range from 18 cold starts per app.
+
+| | 0.1.0, run 1 | 0.1.0, run 2 | 0.1.1 |
+| --- | --- | --- | --- |
+| Installed from the bundle, arm64-v8a (bytes) | 746,550 | 746,550 | 748,418 |
+| Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 542,604 | 544,472 |
+| Installed from the bundle, x86_64 (bytes) | 758,747 | 758,747 | 760,615 |
+| First frame, small file (ms) | 186 (74 to 343) | 171 (76 to 346) | 134 (35 to 282) |
+| Drawn, small file (ms) | 2,091 (1,821 to 2,476) | 2,163 (626 to 2,429) | 2,121 (657 to 2,634) |
+| Drawn, biggest file (ms) | 2,625 (2,612 to 2,638) | 2,376 (2,191 to 2,562) | 2,645 (2,508 to 2,783) |
+
+Each ABI is 1,868 bytes larger. The small file was drawn in 2,121 ms in
+0.1.1, between the 2,091 and 2,163 ms of the two runs of 0.1.0, so no change
+in start time is measured. The biggest file took 2,645 ms, against 2,625
+and 2,376 ms.
 
 Version 0.1.0, run https://github.com/abooodbah/leanbook-android/actions/runs/50482215596
 (`feedd65`, the version commit of #6). Medians with the range, from 18

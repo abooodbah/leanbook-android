@@ -83,6 +83,10 @@ app; the time of the empty app's first frame is taken off.
 | First frame, small file (ms) | 270 (143 to 364) | 327 (224 to 416) |
 | Drawn, small file (ms) | 2,597 (597 to 3,125) | 1,992 (855 to 2,178) |
 
+Version 0.1.1 is 1,868 bytes larger in each ABI (arm64-v8a 748,418,
+armeabi-v7a 544,472, x86_64 760,615). Its start time is within the
+the spread of two runs of 0.1.0; `CHANGELOG.md` has the runs.
+
 LeanBook is drawn later than LeanDoc on the emulator. `PROGRESS.md` says
 where the time goes, and has the rest of the numbers. A real phone has not
 been measured yet.

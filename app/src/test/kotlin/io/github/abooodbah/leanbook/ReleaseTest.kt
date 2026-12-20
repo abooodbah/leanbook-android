@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Version 0.1.0: the version in the build, the changelog entry that is also
+ * Version 0.1.1: the version in the build, the changelog entry that is also
  * the release notes, the commands for the tag and the release, and the
  * workflows that build the release files.
  */
@@ -15,28 +15,31 @@ class ReleaseTest {
     private val gradle = File(root, "app/build.gradle.kts").readText()
 
     @Test
-    fun theBuildIsVersion010() {
-        assertEquals("0.1.0", Regex("""versionName = "([^"]+)"""").find(gradle)!!.groupValues[1])
-        // The first version on any store: fastlane's changelogs/1.txt is its text.
-        assertEquals("1", Regex("""versionCode = (\d+)""").find(gradle)!!.groupValues[1])
+    fun theBuildIsVersion011() {
+        assertEquals("0.1.1", Regex("""versionName = "([^"]+)"""").find(gradle)!!.groupValues[1])
+        // fastlane's changelogs/2.txt is the text of this version code.
+        assertEquals("2", Regex("""versionCode = (\d+)""").find(gradle)!!.groupValues[1])
+        assertTrue("no store changelog for version code 2",
+            File(root, "fastlane/metadata/android/en-US/changelogs/2.txt").readText().isNotBlank())
     }
 
     /** The changelog entry and the release notes say the same thing. */
     @Test
     fun theChangelogEntryIsTheReleaseNotes() {
         val changelog = File(root, "CHANGELOG.md").readText()
-        val heading = Regex("""(?m)^## \[0\.1\.0] - \d{4}-\d{2}-\d{2}$""").find(changelog)
-        assertTrue("CHANGELOG.md has no dated 0.1.0 entry", heading != null)
+        val heading = Regex("""(?m)^## \[0\.1\.1] - \d{4}-\d{2}-\d{2}$""").find(changelog)
+        assertTrue("CHANGELOG.md has no dated 0.1.1 entry", heading != null)
         val entry = changelog.substring(heading!!.range.last + 1).substringBefore("\n## [").trim()
-        val notes = File(root, "docs/releases/v0.1.0.md").readText()
-        assertTrue("the release notes need their title", notes.startsWith("# LeanBook for Android 0.1.0\n"))
+        val notes = File(root, "docs/releases/v0.1.1.md").readText()
+        assertTrue("the release notes need their title", notes.startsWith("# LeanBook for Android 0.1.1"))
+        assertTrue("the title is one line", notes.substringBefore("\n").length < 120)
         assertEquals(entry, notes.substringAfter("\n").trim())
     }
 
     @Test
     fun theReleaseTextFollowsTheWritingRules() {
         val problems = mutableListOf<String>()
-        for (name in listOf("CHANGELOG.md", "docs/releases/v0.1.0.md")) {
+        for (name in listOf("CHANGELOG.md", "docs/releases/v0.1.1.md")) {
             val text = File(root, name).readText()
             val lower = text.lowercase()
             if ('\u2014' in text) problems += "$name has an em dash"
@@ -53,8 +56,8 @@ class ReleaseTest {
     @Test
     fun progressGivesTheTagAndReleaseCommands() {
         val progress = File(root, "PROGRESS.md").readText()
-        for (command in listOf("git tag -a v0.1.0", "git push origin v0.1.0", "gh release create v0.1.0",
-            "--notes-file docs/releases/v0.1.0.md", "gh workflow run release.yml")) {
+        for (command in listOf("git tag -a v0.1.1", "git push origin v0.1.1", "gh release create v0.1.1",
+            "--notes-file docs/releases/v0.1.1.md", "gh workflow run release.yml")) {
             assertTrue("PROGRESS.md lacks: $command", command in progress)
         }
     }
