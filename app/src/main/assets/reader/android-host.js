@@ -449,6 +449,14 @@
         window.setTimeout(bottom, 300);
       });
     }
+    // The row can move without any box changing size (the reader fits the
+    // chapter's frame in steps), and nothing reports a move. So the place is
+    // read again twice a second while the page is shown.
+    window.setInterval(function () {
+      if (!document.hidden && pane && !pane.hidden) {
+        bottom();
+      }
+    }, 500);
   }
 
   // Escape closes an open sheet, and Tab goes round the sheet's controls
