@@ -100,9 +100,23 @@ How the file reaches the core:
   one shown, after its place is saved. If the same book (by its key) is
   opened again from another app, it stays where it is.
 - **Contents.** Below 760 px the desktop page hides its contents pane. On a
-  phone a Contents button opens the same pane, with Find above the list, in
-  a sheet from the bottom edge. The current chapter is marked as on the
-  desktop. A tapped entry closes the sheet.
+  phone a round Contents button floats at the bottom right, 48 px across and
+  16 px from the right edge, as in LeanMark for Android. It sits 16 px above
+  the bottom of the page, and in the paged view 16 px above the row of
+  chapter and page buttons. It opens the same pane, with Find above the
+  list, in a sheet from the bottom edge. The current chapter is marked as on
+  the desktop. A tapped entry closes the sheet. The button is hidden while a
+  sheet or the settings are open. It never covers the page's text: where the
+  WebView lacks `min()` (WebView 69), the paged page ends 56 px higher. The
+  scrolling view ends 72 px below the chapter buttons so the last one
+  scrolls clear of the button.
+- **Chapter and page buttons.** On a phone they are one row of four icons
+  and the position between them: previous chapter (double chevron),
+  previous page, "Page 1 of 18", next page, next chapter. Each target is at
+  least 44 by 44 px. The buttons keep their words for screen readers. In a
+  right-to-left book and in vertical text the row is reversed, the chevrons
+  point the way the book reads, and the position keeps the language of the
+  interface. In the scrolling view only the chapter buttons show.
 - **Back.** Android's back closes an open sheet first. Otherwise, after a
   link, a footnote, a contents entry or a Find result, back returns to where
   the reader was, through the reader's own history. With nothing to return
