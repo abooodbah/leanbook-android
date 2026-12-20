@@ -75,7 +75,7 @@ phone. LeanDoc for Android 0.4.0, the app LeanBook was started from, is
 measured in the same job. Medians with the range, from 18 cold starts per
 app; the time of the empty app's first frame is taken off.
 
-| | LeanBook 0.1.1 | LeanDoc for Android 0.4.0 |
+| | LeanBook 0.1.0 | LeanDoc for Android 0.4.0 |
 | --- | --- | --- |
 | Installed from the bundle, arm64-v8a (bytes) | 746,550 | 1,016,579 |
 | Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 826,945 |
@@ -85,7 +85,7 @@ app; the time of the empty app's first frame is taken off.
 
 Version 0.1.1 is 1,868 bytes larger in each ABI (arm64-v8a 748,418,
 armeabi-v7a 544,472, x86_64 760,615). Its start time is within the
-the spread of two runs of 0.1.1; `CHANGELOG.md` has the runs.
+the spread of two runs of 0.1.0; `CHANGELOG.md` has the runs.
 
 LeanBook is drawn later than LeanDoc on the emulator. `PROGRESS.md` says
 where the time goes, and has the rest of the numbers. A real phone has not

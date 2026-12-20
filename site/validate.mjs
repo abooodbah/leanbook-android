@@ -4,7 +4,7 @@
 //
 //   node site/validate.mjs
 //
-// It checks the page structure, the link to the 0.1.0 release, the links
+// It checks the page structure, the link to the 0.1.1 release, the links
 // the page must keep, local assets, image sizes and alt text, that nothing
 // loads from another host, and the writing rules.
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -72,15 +72,15 @@ requireMatch(html, /<a class="skip-link" href="#main">/, "a skip link to the mai
 
 // --- The download -------------------------------------------------------------
 //
-// Version 0.1.0 is on GitHub's releases page, with its sums. The page links
+// Version 0.1.1 is on GitHub's releases page, with its sums. The page links
 // to that release, not to a file, so the sums and the notes are next to the
 // download. LeanBook is not on Google Play.
 
 const RELEASE = `${REPO}/releases/tag/v0.1.1`;
-if (!html.includes(`href="${RELEASE}"`)) fail(`the page must link to the 0.1.0 release: ${RELEASE}`);
+if (!html.includes(`href="${RELEASE}"`)) fail(`the page must link to the 0.1.1 release: ${RELEASE}`);
 if (/href="[^"]*\.(?:apk|aab)"/i.test(html)) fail("the page must link to the release, not straight to a file");
 if (/play\.google\.com/i.test(html)) fail("the page must not link to Google Play: LeanBook is not there");
-requireMatch(html, /<p class="status">[^<]*0\.1\.0[^<]*<\/p>/, "the page must name the version it offers");
+requireMatch(html, /<p class="status">[^<]*0\.1\.1[^<]*<\/p>/, "the page must name the version it offers");
 requireMatch(html, /\.sha256/, "the page must say how to check the download");
 
 // --- Links the page must keep -----------------------------------------------
