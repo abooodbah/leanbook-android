@@ -56,7 +56,7 @@ if [ "$next" = yes ]; then
   # page on the right. The pixel_2 profile is 1080 x 1920, so the button is
   # always there. (A key does not reach the page: the WebView has no focus
   # until it is touched.)
-  adb shell input tap 1003 1633
+  adb shell input tap 1003 1705
   sleep 8
 fi
 adb exec-out screencap -p > "screenshots/$shot.png"
