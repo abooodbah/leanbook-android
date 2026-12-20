@@ -434,8 +434,20 @@
         new MutationObserver(bottom).observe(pane, { attributes: true, attributeFilter: ["data-view", "data-vertical", "hidden"] });
       }
     }
-    if (window.ResizeObserver && nav) {
-      new ResizeObserver(bottom).observe(nav);
+    if (window.ResizeObserver) {
+      // The row's place changes when the chapter is fitted, not only its size.
+      var watched = new ResizeObserver(bottom);
+      [nav, document.getElementById("docScroller"), document.getElementById("chapterFrame")].forEach(function (node) {
+        if (node) {
+          watched.observe(node);
+        }
+      });
+    }
+    var frame = document.getElementById("chapterFrame");
+    if (frame) {
+      frame.addEventListener("load", function () {
+        window.setTimeout(bottom, 300);
+      });
     }
   }
 

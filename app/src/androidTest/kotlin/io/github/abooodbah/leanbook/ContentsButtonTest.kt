@@ -150,7 +150,7 @@ class ContentsButtonTest {
                 Reader.prefs().edit().putString("View", "scroll").putString("Language", language).commit()
                 Reader.open("japanese-vertical.epub").use { scenario ->
                     Reader.waitForBook(scenario)
-                    narrowTo(scenario, width)
+                    narrowTo(scenario, width, frameFits = false)
                     SystemClock.sleep(800)
                     assertEquals("$language $width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
                         "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
@@ -173,7 +173,7 @@ class ContentsButtonTest {
      * narrowed, and the page's sheet, which fits itself to the frame there,
      * stays wide with it. So the frame is reset, and the reader fits it again.
      */
-    private fun narrowTo(scenario: ActivityScenario<MainActivity>, width: Int) {
+    private fun narrowTo(scenario: ActivityScenario<MainActivity>, width: Int, frameFits: Boolean = true) {
         scenario.onActivity { activity ->
             val view = activity.webViewForTest!!
             view.layoutParams = view.layoutParams.apply {
@@ -183,7 +183,8 @@ class ContentsButtonTest {
         Reader.waitFor(scenario, "document.documentElement.clientWidth <= ${width + 2}")
         Reader.js(scenario, "(function(){document.getElementById('chapterFrame').style.width='1px';" +
             "window.dispatchEvent(new Event('resize'));return 1})()")
-        Reader.waitFor(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth")
+        // Vertical text in the scrolling view is wider than the screen by design.
+        if (frameFits) Reader.waitFor(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth")
         SystemClock.sleep(300)
     }
 
