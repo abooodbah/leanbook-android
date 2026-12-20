@@ -8,8 +8,8 @@ This is the Android version of [LeanBook](https://github.com/abooodbah/leanbook)
 for Windows and Linux. It uses the desktop's reader page and C++ core, drawn
 by the Android System WebView that is already on the phone.
 
-LeanBook for Android 0.1.0 is a pre-release on GitHub:
-https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.0. It is
+LeanBook for Android 0.1.1 is a pre-release on GitHub:
+https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.1. It is
 not on Google Play. CI builds and tests it on every change.
 
 ## What it opens
@@ -95,16 +95,16 @@ been measured yet.
 
 The release has these files, each with a `.sha256` file beside it:
 
-- `LeanBook-0.1.0.apk`, the app for phones, signed with the release key.
-- `LeanBook-0.1.0.aab`, the same app as a bundle.
-- `LeanBook-0.1.0-debug.apk`, a debug build, for reports.
+- `LeanBook-0.1.1.apk`, the app for phones, signed with the release key.
+- `LeanBook-0.1.1.aab`, the same app as a bundle.
+- `LeanBook-0.1.1-debug.apk`, a debug build, for reports.
 
 Check a download, then install it:
 
 ```sh
-sha256sum -c LeanBook-0.1.0.apk.sha256
-gh attestation verify LeanBook-0.1.0.apk --repo abooodbah/leanbook-android
-adb install LeanBook-0.1.0.apk
+sha256sum -c LeanBook-0.1.1.apk.sha256
+gh attestation verify LeanBook-0.1.1.apk --repo abooodbah/leanbook-android
+adb install LeanBook-0.1.1.apk
 ```
 
 On the phone itself, open the APK from Files. Android asks you to allow

@@ -2,7 +2,7 @@
 
 A static page for GitHub Pages: `index.html`, `styles.css`, and the files
 in `assets/`. There is no build step, no script, no cookie, and no font or
-style from another host. It links to the 0.1.0 release on GitHub, not to a
+style from another host. It links to the 0.1.1 release on GitHub, not to a
 file, so the sums and the notes are next to the download.
 
 The page is not deployed yet. Deploying it needs GitHub Pages turned on in
@@ -22,7 +22,7 @@ Then open `http://localhost:8080/`.
 node site/validate.mjs
 ```
 
-It checks the page structure, the link to the 0.1.0 release, the links
+It checks the page structure, the link to the 0.1.1 release, the links
 the page must keep, same-page and local links, image
 sizes and alt text, that nothing is loaded from another host, and the
 writing rules. CI runs it on every pull request. It does not replace a look
