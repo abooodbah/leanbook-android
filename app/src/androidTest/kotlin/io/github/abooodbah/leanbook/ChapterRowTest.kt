@@ -67,6 +67,29 @@ class ChapterRowTest {
         }
     }
 
+    /**
+     * The position reads in the language of the interface, whatever the book's
+     * direction: the first number is left of the second in these languages. A
+     * right-to-left book and vertical Japanese text reverse the row, and the
+     * position once came out as "5 / 1".
+     */
+    @Test
+    fun thePositionKeepsItsOwnOrderInARightToLeftRow() {
+        for (language in listOf("en", "ja", "zh-CN")) {
+            for (book in listOf("arabic-rtl.epub", "japanese-vertical.epub")) {
+                for (view in listOf("paged", "scroll")) {
+                    Reader.forgetEverything()
+                    Reader.prefs().edit().putString("Language", language).putString("View", view).commit()
+                    Reader.open(book).use { scenario ->
+                        Reader.waitForBook(scenario)
+                        Reader.waitFor(scenario, "document.getElementById('chapterNav').dir === 'rtl'")
+                        assertEquals("$language $book $view", "", Reader.js(scenario, ORDER))
+                    }
+                }
+            }
+        }
+    }
+
     private fun flip(scenario: ActivityScenario<MainActivity>, id: String) =
         Reader.js(scenario, "getComputedStyle(document.getElementById('$id'),'::before').transform") as String
 
@@ -90,6 +113,13 @@ class ChapterRowTest {
     }
 
     private companion object {
+        /** An empty string when the first number of the position is left of the second. */
+        const val ORDER = "(function(){var p=document.getElementById('chapterPosition'),t=p.firstChild,x=t.textContent," +
+            "m=[],re=/\\d+/g,r;while((r=re.exec(x))){m.push(r)}" +
+            "if(m.length<2)return 'numbers: '+x;" +
+            "var at=function(m){var g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);return g.getBoundingClientRect().left};" +
+            "return at(m[0])<at(m[1])?'':'order is wrong in \"'+x+'\"'})()"
+
         /** An empty string when the row is right, else what is wrong. */
         const val PROBE = "(function(){var out=[],nav=document.getElementById('chapterNav');" +
             "var shown=['previousChapter','previousPage','chapterPosition','nextPage','nextChapter']" +
