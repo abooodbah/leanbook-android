@@ -125,22 +125,22 @@ Version 0.1.1 (one-row buttons, floating Contents button). Same job, API 34
 emulator. The 0.1.0 code was measured twice, in runs
 https://github.com/abooodbah/leanbook-android/actions/runs/50572805658 and
 https://github.com/abooodbah/leanbook-android/actions/runs/50603640659; the
-0.1.1 code in https://github.com/abooodbah/leanbook-android/actions/runs/50602247869.
+0.1.1 code in https://github.com/abooodbah/leanbook-android/actions/runs/50609707035.
 Medians with the range from 18 cold starts per app.
 
 | | 0.1.0, run 1 | 0.1.0, run 2 | 0.1.1 |
 | --- | --- | --- | --- |
-| Installed from the bundle, arm64-v8a (bytes) | 746,550 | 746,550 | 748,266 |
-| Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 542,604 | 544,320 |
-| Installed from the bundle, x86_64 (bytes) | 758,747 | 758,747 | 760,463 |
-| First frame, small file (ms) | 186 (74 to 343) | 171 (76 to 346) | 224 (63 to 334) |
-| Drawn, small file (ms) | 2,091 (1,821 to 2,476) | 2,163 (626 to 2,429) | 2,287 (744 to 2,620) |
-| Drawn, biggest file (ms) | 2,625 (2,612 to 2,638) | 2,376 (2,191 to 2,562) | 2,624 (2,590 to 2,659) |
+| Installed from the bundle, arm64-v8a (bytes) | 746,550 | 746,550 | 748,418 |
+| Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 542,604 | 544,472 |
+| Installed from the bundle, x86_64 (bytes) | 758,747 | 758,747 | 760,615 |
+| First frame, small file (ms) | 186 (74 to 343) | 171 (76 to 346) | 134 (35 to 282) |
+| Drawn, small file (ms) | 2,091 (1,821 to 2,476) | 2,163 (626 to 2,429) | 2,121 (657 to 2,634) |
+| Drawn, biggest file (ms) | 2,625 (2,612 to 2,638) | 2,376 (2,191 to 2,562) | 2,645 (2,508 to 2,783) |
 
-Each ABI is 1,716 bytes larger. LeanDoc for Android 0.4.0, unchanged, drew
-the small file in 1,539 ms in run 1 of 0.1.0 and 1,730 ms in the run of
-0.1.1 (12% slower), so the start time of 0.1.1 cannot be told from the
-emulator's noise.
+Each ABI is 1,868 bytes larger. The small file was drawn in 2,121 ms in
+0.1.1, between the 2,091 and 2,163 ms of the two runs of 0.1.0, so no change
+in start time is measured. The biggest file took 2,645 ms, against 2,625
+and 2,376 ms.
 
 Version 0.1.0, run https://github.com/abooodbah/leanbook-android/actions/runs/50482215596
 (`feedd65`, the version commit of #6). Medians with the range, from 18
