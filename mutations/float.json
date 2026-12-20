@@ -1,13 +1,5 @@
 [
   {
-    "name": "The button ignores the chapter buttons in the paged view",
-    "suite": "device",
-    "tests": "ContentsButtonTest",
-    "file": "app/src/main/assets/reader/android-host.js",
-    "old": "        gap += Math.max(0, window.innerHeight - nav.getBoundingClientRect().top);\n",
-    "new": "        gap += 0;\n"
-  },
-  {
     "name": "The button is 40 px",
     "suite": "device",
     "tests": "ContentsButtonTest",
@@ -20,8 +12,8 @@
     "suite": "device",
     "tests": "ContentsButtonTest",
     "file": "app/src/main/assets/reader/android.css",
-    "old": "    right: 16px;\n    bottom: var(--contents-bottom, 16px);",
-    "new": "    right: 8px;\n    bottom: var(--contents-bottom, 16px);"
+    "old": "    right: 16px;\n    bottom: 16px;",
+    "new": "    right: 8px;\n    bottom: 16px;"
   },
   {
     "name": "The button stays while a sheet is open",
@@ -56,19 +48,35 @@
     "new": "icon([\"M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5\"])"
   },
   {
-    "name": "The button goes back into the top bar",
-    "suite": "device",
-    "tests": "ContentsButtonTest",
-    "file": "app/src/main/assets/reader/android-host.js",
-    "old": "    document.body.appendChild(button);\n    var sheet = makeSheet",
-    "new": "    toolbar.insertBefore(button, toolbar.firstChild);\n    var sheet = makeSheet"
-  },
-  {
     "name": "The position takes the book's direction",
     "suite": "device",
     "tests": "ChapterRowTest",
     "file": "app/src/main/assets/reader/android.css",
     "old": "    direction: ltr;\n    unicode-bidi: isolate;\n    min-width: 0;",
     "new": "    min-width: 0;"
+  },
+  {
+    "name": "The button stays a child of the page in the paged view",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "      var parent = onRow ? nav : document.body;",
+    "new": "      var parent = document.body;"
+  },
+  {
+    "name": "The button is not anchored 16 px above the row",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "    bottom: calc(100% + 16px);",
+    "new": "    bottom: calc(100% + 4px);"
+  },
+  {
+    "name": "The button is always a child of the row",
+    "suite": "device",
+    "tests": "ContentsButtonTest",
+    "file": "app/src/main/assets/reader/android-host.js",
+    "old": "      var parent = onRow ? nav : document.body;",
+    "new": "      var parent = nav;"
   }
 ]

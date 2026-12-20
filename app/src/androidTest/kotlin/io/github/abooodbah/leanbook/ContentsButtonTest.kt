@@ -137,6 +137,37 @@ class ContentsButtonTest {
         }
     }
 
+    /**
+     * In vertical text the scrolling view scrolls sideways and its chapter
+     * buttons stay at the bottom of the screen, so the button sits above them
+     * as in the paged view.
+     */
+    @Test
+    fun itClearsTheChapterButtonsInTheVerticalScrollingView() {
+        for (language in listOf("en", "ja")) {
+            for (width in listOf(320, 411)) {
+                Reader.forgetEverything()
+                Reader.prefs().edit().putString("View", "scroll").putString("Language", language).commit()
+                Reader.open("japanese-vertical.epub").use { scenario ->
+                    Reader.waitForBook(scenario)
+                    narrowTo(scenario, width, frameFits = false)
+                    SystemClock.sleep(800)
+                    assertEquals("$language $width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
+                        "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
+                        "if(n.hidden)return;var r=n.getBoundingClientRect();" +
+                        "if(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom)o.push(id+' is under the button')});" +
+                        "var nr=document.getElementById('chapterNav').getBoundingClientRect();" +
+                        "if(Math.abs(nr.right-b.right-8)>1)o.push('right gap to the row '+(nr.right-b.right));" +
+                        "if(Math.abs(nr.top-b.bottom-16)>1)o.push('gap above the row '+(nr.top-b.bottom));" +
+                        "if(o.length){var n=document.getElementById('chapterNav').getBoundingClientRect(),p=document.getElementById('readerPane');" +
+                        "o.push('button '+[b.left,b.top,b.right,b.bottom].map(Math.round)+', row '+[n.left,n.top,n.right,n.bottom].map(Math.round)+" +
+                        "', bottom '+document.documentElement.style.getPropertyValue('--contents-bottom')+', vertical '+p.hasAttribute('data-vertical')+', view '+p.dataset.view+', inner '+innerWidth+'x'+innerHeight)}" +
+                        "return o.join('; ')})()"))
+                }
+            }
+        }
+    }
+
     private fun shown(scenario: ActivityScenario<MainActivity>) =
         Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton');" +
             "return getComputedStyle(b).display!=='none'&&b.getClientRects().length>0})()")
@@ -148,7 +179,7 @@ class ContentsButtonTest {
      * narrowed, and the page's sheet, which fits itself to the frame there,
      * stays wide with it. So the frame is reset, and the reader fits it again.
      */
-    private fun narrowTo(scenario: ActivityScenario<MainActivity>, width: Int) {
+    private fun narrowTo(scenario: ActivityScenario<MainActivity>, width: Int, frameFits: Boolean = true) {
         scenario.onActivity { activity ->
             val view = activity.webViewForTest!!
             view.layoutParams = view.layoutParams.apply {
@@ -158,7 +189,8 @@ class ContentsButtonTest {
         Reader.waitFor(scenario, "document.documentElement.clientWidth <= ${width + 2}")
         Reader.js(scenario, "(function(){document.getElementById('chapterFrame').style.width='1px';" +
             "window.dispatchEvent(new Event('resize'));return 1})()")
-        Reader.waitFor(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth")
+        // Vertical text in the scrolling view is wider than the screen by design.
+        if (frameFits) Reader.waitFor(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth")
         SystemClock.sleep(300)
     }
 
@@ -183,6 +215,8 @@ class ContentsButtonTest {
             "[b.left,b.top,b.right,b.bottom].map(Math.round)+' text '+[f.left,f.top,f.right,f.bottom].map(Math.round));" +
             "if(n.left<b.right&&b.left<n.right&&n.top<b.bottom&&b.top<n.bottom)o.push('covers the chapter buttons');" +
             "if(b.right>innerWidth||b.left<0)o.push('off the screen');" +
+            "if(Math.abs(innerWidth-b.right-16)>1)o.push('right gap '+(innerWidth-b.right));" +
+            "if(Math.abs(n.top-b.bottom-16)>1)o.push('gap above the row '+(n.top-b.bottom));" +
             "if(o.length){var sh=document.getElementById('chapterSheet').getBoundingClientRect();" +
             "o.push('viewport '+innerWidth+'x'+innerHeight+', scroller '+document.getElementById('docScroller').clientWidth+', frame '+[f.left,f.right,f.width].map(Math.round)+', sheet '+[sh.left,sh.top,sh.right,sh.bottom].map(Math.round)+" +
             "', padding '+getComputedStyle(document.getElementById('chapterSheet')).padding)}" +

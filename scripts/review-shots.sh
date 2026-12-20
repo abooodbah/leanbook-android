@@ -2,7 +2,7 @@
 # Captures one review screenshot of the phone layout on a running emulator:
 #
 #   scripts/review-shots.sh paged-light|paged-dark|scroll-light|scroll-dark|zh-320|ja-320|large-text|rtl|
-#   sheet-light|sheet-dark|settings-light|settings-dark|sheet-zh-320|vertical-ja|empty-light|empty-dark
+#   sheet-light|sheet-dark|settings-light|settings-dark|sheet-zh-320|vertical-ja|vertical-scroll|empty-light|empty-dark
 #
 # Set up like scripts/screenshots.sh: the debug app and the test APK's book
 # provider, generated books, settings written before the app starts, and the
@@ -30,6 +30,7 @@ case "$shot" in
   settings-dark) tap='830 135' theme=dark ;;
   sheet-zh-320) tap='945 1435' language=zh-CN density=540 ;;
   vertical-ja) book=japanese-vertical.epub language=ja theme=dusk ;;
+  vertical-scroll) book=japanese-vertical.epub language=ja theme=dusk view=scroll ;;
   empty-light) book= ;;
   empty-dark) book= theme=dark ;;
   *) echo "unknown screenshot $shot" >&2; exit 2 ;;
