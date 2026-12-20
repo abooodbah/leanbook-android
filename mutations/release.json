@@ -3,21 +3,21 @@
     "name": "The version name stays 0.0.0",
     "suite": "jvm",
     "file": "app/build.gradle.kts",
-    "old": "versionName = \"0.1.0\"",
+    "old": "versionName = \"0.1.1\"",
     "new": "versionName = \"0.0.0\""
   },
   {
     "name": "The release notes differ from the changelog entry",
     "suite": "jvm",
-    "file": "docs/releases/v0.1.0.md",
-    "old": "LeanBook for Android 0.1.0 is the first version: a small, read-only EPUB",
-    "new": "LeanBook for Android 0.1.0 is the first release: a small, read-only EPUB"
+    "file": "docs/releases/v0.1.1.md",
+    "old": "LeanBook for Android 0.1.1 changes where the buttons are on a phone. The",
+    "new": "LeanBook for Android 0.1.1 changes where the buttons are on a phone. A"
   },
   {
     "name": "PROGRESS.md loses the push of the tag",
     "suite": "jvm",
     "file": "PROGRESS.md",
-    "old": "git push origin v0.1.0",
+    "old": "git push origin v0.1.1",
     "new": "git push origin"
   },
   {
