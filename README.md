@@ -32,8 +32,9 @@ are not opened, and audio and video are not played.
 
 - One book at a time. Opening another book closes the one shown, after its
   place is saved.
-- A Contents button opens the contents, with Find in the whole book above
-  the list.
+- A round Contents button at the bottom right opens the contents, with Find
+  in the whole book above the list.
+- The chapter and page buttons are one row of icons under the page.
 - A scrolling view, or a paged view where a swipe or a tap in the outer
   fifth of the screen turns the page.
 - Footnotes and links inside the book work. Android's back closes an open

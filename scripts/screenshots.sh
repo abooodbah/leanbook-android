@@ -52,10 +52,11 @@ adb shell am start-activity -W -n "$PKG/.MainActivity" -a android.intent.action.
 # Rendering under the emulator's software GPU is slow; wait for it to settle.
 sleep 12
 if [ "$next" = yes ]; then
-  # A tap on the Next chapter button, below the page on the right. The
-  # pixel_2 profile is 1080 x 1920, so the button is always there. (A key
-  # does not reach the page: the WebView has no focus until it is touched.)
-  adb shell input tap 886 1660
+  # A tap on the Next chapter button, the last icon of the row below the
+  # page on the right. The pixel_2 profile is 1080 x 1920, so the button is
+  # always there. (A key does not reach the page: the WebView has no focus
+  # until it is touched.)
+  adb shell input tap 1003 1633
   sleep 8
 fi
 adb exec-out screencap -p > "screenshots/$shot.png"
