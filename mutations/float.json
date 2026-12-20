@@ -62,5 +62,13 @@
     "file": "app/src/main/assets/reader/android-host.js",
     "old": "    document.body.appendChild(button);\n    var sheet = makeSheet",
     "new": "    toolbar.insertBefore(button, toolbar.firstChild);\n    var sheet = makeSheet"
+  },
+  {
+    "name": "The position takes the book's direction",
+    "suite": "device",
+    "tests": "ChapterRowTest",
+    "file": "app/src/main/assets/reader/android.css",
+    "old": "    direction: ltr;\n    unicode-bidi: isolate;\n    min-width: 0;",
+    "new": "    min-width: 0;"
   }
 ]
