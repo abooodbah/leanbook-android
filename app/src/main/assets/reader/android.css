@@ -61,6 +61,7 @@
      16 px from the right edge (the row is 8 px from it). */
   .reader[data-view="paged"] #chapterNav.chapter-nav {
     position: relative;
+    right: 0;
   }
 
   :root[data-has-document]:not([data-sheet]):not([data-settings-open]) #chapterNav > .android-fab:not([hidden]) {
