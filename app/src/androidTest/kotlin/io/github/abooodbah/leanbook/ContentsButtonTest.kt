@@ -156,6 +156,9 @@ class ContentsButtonTest {
                         "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
                         "if(n.hidden)return;var r=n.getBoundingClientRect();" +
                         "if(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom)o.push(id+' is under the button')});" +
+                        "var nr=document.getElementById('chapterNav').getBoundingClientRect();" +
+                        "if(Math.abs(innerWidth-b.right-16)>1)o.push('right gap '+(innerWidth-b.right));" +
+                        "if(Math.abs(nr.top-b.bottom-16)>1)o.push('gap above the row '+(nr.top-b.bottom));" +
                         "if(o.length){var n=document.getElementById('chapterNav').getBoundingClientRect(),p=document.getElementById('readerPane');" +
                         "o.push('button '+[b.left,b.top,b.right,b.bottom].map(Math.round)+', row '+[n.left,n.top,n.right,n.bottom].map(Math.round)+" +
                         "', bottom '+document.documentElement.style.getPropertyValue('--contents-bottom')+', vertical '+p.hasAttribute('data-vertical')+', view '+p.dataset.view+', inner '+innerWidth+'x'+innerHeight)}" +

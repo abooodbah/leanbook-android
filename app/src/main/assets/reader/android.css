@@ -58,8 +58,7 @@
   }
 
   /* Beside the row, where the row stays on the screen: 16 px above it, and
-     16 px from the right edge (the row is 8 px from it, and in vertical
-     text 16 px). */
+     16 px from the right edge (the row is 8 px from it). */
   .reader[data-view="paged"] #chapterNav.chapter-nav {
     position: relative;
   }
@@ -68,10 +67,6 @@
     position: absolute;
     right: 8px;
     bottom: calc(100% + 16px);
-  }
-
-  :root[data-has-document]:not([data-sheet]):not([data-settings-open]) .reader[data-vertical] #chapterNav > .android-fab:not([hidden]) {
-    right: 0;
   }
 
   /* The end of the scrolling view scrolls clear of the button: the chapter
