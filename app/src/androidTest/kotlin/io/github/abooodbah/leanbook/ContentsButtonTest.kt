@@ -137,6 +137,31 @@ class ContentsButtonTest {
         }
     }
 
+    /**
+     * In vertical text the scrolling view scrolls sideways and its chapter
+     * buttons stay at the bottom of the screen, so the button sits above them
+     * as in the paged view.
+     */
+    @Test
+    fun itClearsTheChapterButtonsInTheVerticalScrollingView() {
+        for (language in listOf("en", "ja")) {
+            for (width in listOf(320, 411)) {
+                Reader.forgetEverything()
+                Reader.prefs().edit().putString("View", "scroll").putString("Language", language).commit()
+                Reader.open("japanese-vertical.epub").use { scenario ->
+                    Reader.waitForBook(scenario)
+                    narrowTo(scenario, width)
+                    SystemClock.sleep(800)
+                    assertEquals("$language $width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
+                        "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
+                        "if(n.hidden)return;var r=n.getBoundingClientRect();" +
+                        "if(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom)o.push(id+' is under the button')});" +
+                        "return o.join('; ')})()"))
+                }
+            }
+        }
+    }
+
     private fun shown(scenario: ActivityScenario<MainActivity>) =
         Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton');" +
             "return getComputedStyle(b).display!=='none'&&b.getClientRects().length>0})()")
