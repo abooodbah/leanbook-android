@@ -24,11 +24,11 @@ case "$shot" in
   ja-320) language=ja density=540 ;;
   large-text) density=540 font=2.0 ;;
   rtl) book=arabic-rtl.epub size=200 ;;
-  sheet-light) tap=Contents ;;
-  sheet-dark) tap=Contents theme=dark ;;
-  settings-light) tap=Settings ;;
-  settings-dark) tap=Settings theme=dark ;;
-  sheet-zh-320) tap=目录 language=zh-CN density=540 ;;
+  sheet-light) tap='977 1545' ;;
+  sheet-dark) tap='977 1545' theme=dark ;;
+  settings-light) tap='830 135' ;;
+  settings-dark) tap='830 135' theme=dark ;;
+  sheet-zh-320) tap='945 1435' language=zh-CN density=540 ;;
   vertical-ja) book=japanese-vertical.epub language=ja theme=dusk ;;
   empty-light) book= ;;
   empty-dark) book= theme=dark ;;
@@ -68,21 +68,8 @@ else
 fi
 sleep 12
 if [ -n "$tap" ]; then
-  # The centre of the control whose accessibility name contains $tap.
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
-  point=$(adb shell cat /sdcard/ui.xml | python3 -c '
-import re, sys
-xml, name = sys.stdin.read(), sys.argv[1]
-for node in re.findall(r"<node [^>]*>", xml):
-    descs = re.findall(r"(?:content-desc|text)=\"([^\"]*)\"", node)
-    box = re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", node)
-    if box and any(name.lower() in d.lower() for d in descs):
-        x1, y1, x2, y2 = map(int, box.groups())
-        print((x1 + x2) // 2, (y1 + y2) // 2)
-        break
-' "$tap")
-  echo "tap $tap at: $point"
-  [ -n "$point" ] && adb shell input tap $point
+  # The floating button, or the settings button, by its place on this screen.
+  adb shell input tap $tap
   sleep 3
 fi
 for _ in $(seq 1 "$swipes"); do
