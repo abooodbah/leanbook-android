@@ -215,6 +215,8 @@ class ContentsButtonTest {
             "[b.left,b.top,b.right,b.bottom].map(Math.round)+' text '+[f.left,f.top,f.right,f.bottom].map(Math.round));" +
             "if(n.left<b.right&&b.left<n.right&&n.top<b.bottom&&b.top<n.bottom)o.push('covers the chapter buttons');" +
             "if(b.right>innerWidth||b.left<0)o.push('off the screen');" +
+            "if(Math.abs(innerWidth-b.right-16)>1)o.push('right gap '+(innerWidth-b.right));" +
+            "if(Math.abs(n.top-b.bottom-16)>1)o.push('gap above the row '+(n.top-b.bottom));" +
             "if(o.length){var sh=document.getElementById('chapterSheet').getBoundingClientRect();" +
             "o.push('viewport '+innerWidth+'x'+innerHeight+', scroller '+document.getElementById('docScroller').clientWidth+', frame '+[f.left,f.right,f.width].map(Math.round)+', sheet '+[sh.left,sh.top,sh.right,sh.bottom].map(Math.round)+" +
             "', padding '+getComputedStyle(document.getElementById('chapterSheet')).padding)}" +
