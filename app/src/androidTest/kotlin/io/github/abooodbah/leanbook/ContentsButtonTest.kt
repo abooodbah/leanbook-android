@@ -95,14 +95,12 @@ class ContentsButtonTest {
                     settings.forEach { (name, value) -> edit.putString(name, value) }
                     edit.commit()
                     val label = "$book $settings $kind $language $width dp"
-                    onScreenOf(width) {
-                        Reader.open(book).use { scenario ->
-                            Reader.waitForBook(scenario)
-                            Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.view === 'paged'")
-                            Reader.waitFor(scenario, "document.documentElement.clientWidth <= ${width + 2}")
-                            SystemClock.sleep(800)
-                            assertEquals(label, "", Reader.js(scenario, NO_OVERLAP))
-                        }
+                    Reader.open(book).use { scenario ->
+                        Reader.waitForBook(scenario)
+                        Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.view === 'paged'")
+                        narrowTo(scenario, width)
+                        SystemClock.sleep(800)
+                        assertEquals(label, "", Reader.js(scenario, NO_OVERLAP))
                     }
                 }
             }
@@ -113,10 +111,10 @@ class ContentsButtonTest {
     fun theEndOfTheScrollingViewClearsIt() {
         Reader.prefs().edit().putString("View", "scroll").commit()
         for (width in listOf(320, 411)) {
-            onScreenOf(width) {
+            run {
                 Reader.open("small.epub").use { scenario ->
                     Reader.waitForBook(scenario)
-                    Reader.waitFor(scenario, "document.documentElement.clientWidth <= ${width + 2}")
+                    narrowTo(scenario, width)
                     Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
                     SystemClock.sleep(500)
                     assertEquals("$width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
@@ -134,29 +132,24 @@ class ContentsButtonTest {
             "return getComputedStyle(b).display!=='none'&&b.getClientRects().length>0})()")
 
     /**
-     * Runs [block] on a screen that is [width] dp wide, by changing the display
-     * density as a person can in the system settings. Narrowing the WebView
-     * instead left WebView 69 (API 26) with page boxes at the old width.
+     * Narrows the view to [width] dp and has the page laid out again for it,
+     * as a phone of that width would have had it from the start. WebView 69
+     * (API 26) keeps the chapter frame at its old width after the view is
+     * narrowed, and the page's sheet, which fits itself to the frame there,
+     * stays wide with it. So the frame is reset, and the reader fits it again.
      */
-    private fun onScreenOf(width: Int, block: () -> Unit) {
-        val pixels = Reader.context.resources.displayMetrics.widthPixels
-        val automation = Reader.instrumentation.uiAutomation
-        fun shell(command: String) {
-            automation.executeShellCommand(command).use { descriptor ->
-                java.io.FileInputStream(descriptor.fileDescriptor).use { it.readBytes() }
+    private fun narrowTo(scenario: ActivityScenario<MainActivity>, width: Int) {
+        scenario.onActivity { activity ->
+            val view = activity.webViewForTest!!
+            view.layoutParams = view.layoutParams.apply {
+                this.width = (width * activity.resources.displayMetrics.density).toInt()
             }
         }
-        try {
-            shell("wm density " + Math.round(pixels * 160f / width))
-            Reader.waitUntil("a screen of $width dp") {
-                Math.abs(Reader.context.resources.displayMetrics.widthPixels /
-                    Reader.context.resources.displayMetrics.density - width) < 1.5f
-            }
-            block()
-        } finally {
-            shell("wm density reset")
-            SystemClock.sleep(500)
-        }
+        Reader.waitFor(scenario, "document.documentElement.clientWidth <= ${width + 2}")
+        Reader.js(scenario, "(function(){document.getElementById('chapterFrame').style.width='1px';" +
+            "window.dispatchEvent(new Event('resize'));return 1})()")
+        Reader.waitFor(scenario, "document.getElementById('chapterFrame').getBoundingClientRect().right <= innerWidth")
+        SystemClock.sleep(300)
     }
 
     private companion object {
