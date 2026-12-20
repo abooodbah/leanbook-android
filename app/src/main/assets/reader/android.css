@@ -57,9 +57,11 @@
     cursor: pointer;
   }
 
-  /* Beside the row, where the row stays on the screen: 16 px above it, and
-     16 px from the right edge (the row is 8 px from it). */
-  .reader[data-view="paged"] #chapterNav.chapter-nav {
+  /* Beside the row, where the row is on the screen (always in the paged view
+     and in vertical text, and in the scrolling view while it is in view): 16 px
+     above it, and 16 px from the right edge (the row is 8 px from it). */
+  .reader[data-view="paged"] #chapterNav.chapter-nav,
+  .reader:not([data-view="paged"]):not([data-vertical]) #chapterNav.chapter-nav {
     position: relative;
     right: 0;
   }

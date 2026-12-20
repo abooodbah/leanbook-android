@@ -405,19 +405,22 @@
     return place;
   }
 
-  // The floating button sits 16 px above the bottom of the page. Where the
-  // chapter buttons' row stays on the screen (the paged view, and vertical
-  // text, whose scrolling view scrolls sideways) the button is a child of
-  // the row and sits 16 px above it, by android.css, so it needs no
-  // measuring. Elsewhere it is a child of the page and the scrolling view
-  // ends clear of it. It shows only when the contents have entries, and (by
-  // android.css) not while a sheet or the settings are open.
+  // The floating button sits 16 px above the bottom of the page. While the
+  // chapter buttons' row is on the screen (always in the paged view and in
+  // vertical text, whose scrolling view scrolls sideways; in the scrolling
+  // view when the end of a section is in view) the button is a child of the
+  // row and sits 16 px above it, by android.css, so that it never covers a
+  // row button. Otherwise it is a child of the page, fixed 16 px from the
+  // bottom, and the scrolling view ends clear of it. It shows only when the
+  // contents have entries, and (by android.css) not while a sheet or the
+  // settings are open.
   function keepButtonClear(button, list) {
     var pane = document.getElementById("readerPane");
     var nav = document.getElementById("chapterNav");
+    var rowInView = false;
     function place() {
       var onRow = pane && nav && !pane.hidden &&
-        (pane.dataset.view === "paged" || pane.hasAttribute("data-vertical"));
+        (pane.dataset.view === "paged" || pane.hasAttribute("data-vertical") || rowInView);
       var parent = onRow ? nav : document.body;
       if (button.parentNode !== parent) {
         parent.appendChild(button);
@@ -428,6 +431,12 @@
     }
     place();
     entries();
+    if (window.IntersectionObserver && nav) {
+      new IntersectionObserver(function (changes) {
+        rowInView = changes[changes.length - 1].isIntersecting;
+        place();
+      }).observe(nav);
+    }
     if (window.MutationObserver) {
       new MutationObserver(entries).observe(list, { childList: true });
       if (pane) {
