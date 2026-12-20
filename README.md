@@ -8,8 +8,8 @@ This is the Android version of [LeanBook](https://github.com/abooodbah/leanbook)
 for Windows and Linux. It uses the desktop's reader page and C++ core, drawn
 by the Android System WebView that is already on the phone.
 
-LeanBook for Android 0.1.0 is a pre-release on GitHub:
-https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.0. It is
+LeanBook for Android 0.1.1 is a pre-release on GitHub:
+https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.1. It is
 not on Google Play. CI builds and tests it on every change.
 
 ## What it opens
@@ -75,7 +75,7 @@ phone. LeanDoc for Android 0.4.0, the app LeanBook was started from, is
 measured in the same job. Medians with the range, from 18 cold starts per
 app; the time of the empty app's first frame is taken off.
 
-| | LeanBook 0.1.0 | LeanDoc for Android 0.4.0 |
+| | LeanBook 0.1.1 | LeanDoc for Android 0.4.0 |
 | --- | --- | --- |
 | Installed from the bundle, arm64-v8a (bytes) | 746,550 | 1,016,579 |
 | Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 826,945 |
@@ -85,7 +85,7 @@ app; the time of the empty app's first frame is taken off.
 
 Version 0.1.1 is 1,868 bytes larger in each ABI (arm64-v8a 748,418,
 armeabi-v7a 544,472, x86_64 760,615). Its start time is within the
-the spread of two runs of 0.1.0; `CHANGELOG.md` has the runs.
+the spread of two runs of 0.1.1; `CHANGELOG.md` has the runs.
 
 LeanBook is drawn later than LeanDoc on the emulator. `PROGRESS.md` says
 where the time goes, and has the rest of the numbers. A real phone has not
@@ -95,16 +95,16 @@ been measured yet.
 
 The release has these files, each with a `.sha256` file beside it:
 
-- `LeanBook-0.1.0.apk`, the app for phones, signed with the release key.
-- `LeanBook-0.1.0.aab`, the same app as a bundle.
-- `LeanBook-0.1.0-debug.apk`, a debug build, for reports.
+- `LeanBook-0.1.1.apk`, the app for phones, signed with the release key.
+- `LeanBook-0.1.1.aab`, the same app as a bundle.
+- `LeanBook-0.1.1-debug.apk`, a debug build, for reports.
 
 Check a download, then install it:
 
 ```sh
-sha256sum -c LeanBook-0.1.0.apk.sha256
-gh attestation verify LeanBook-0.1.0.apk --repo abooodbah/leanbook-android
-adb install LeanBook-0.1.0.apk
+sha256sum -c LeanBook-0.1.1.apk.sha256
+gh attestation verify LeanBook-0.1.1.apk --repo abooodbah/leanbook-android
+adb install LeanBook-0.1.1.apk
 ```
 
 On the phone itself, open the APK from Files. Android asks you to allow

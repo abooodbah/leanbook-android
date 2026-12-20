@@ -76,7 +76,7 @@ requireMatch(html, /<a class="skip-link" href="#main">/, "a skip link to the mai
 // to that release, not to a file, so the sums and the notes are next to the
 // download. LeanBook is not on Google Play.
 
-const RELEASE = `${REPO}/releases/tag/v0.1.0`;
+const RELEASE = `${REPO}/releases/tag/v0.1.1`;
 if (!html.includes(`href="${RELEASE}"`)) fail(`the page must link to the 0.1.0 release: ${RELEASE}`);
 if (/href="[^"]*\.(?:apk|aab)"/i.test(html)) fail("the page must link to the release, not straight to a file");
 if (/play\.google\.com/i.test(html)) fail("the page must not link to Google Play: LeanBook is not there");
