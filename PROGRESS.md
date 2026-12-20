@@ -56,6 +56,26 @@ Then the pull request from branch `book/download`, which offers the
 download in the README and on the site, can be merged. It stays open until
 the release exists.
 
+## Tag and release 0.1.1
+
+Version 0.1.1 changes the phone layout only (see `CHANGELOG.md`). The owner
+tags and releases it. The tag goes on the merge commit of the version pull
+request, #13:
+
+```sh
+git fetch origin
+git tag -a v0.1.1 -m "LeanBook for Android 0.1.1" \
+  "$(gh api repos/abooodbah/leanbook-android/pulls/13 --jq .merge_commit_sha)"
+git push origin v0.1.1
+gh release create v0.1.1 --repo abooodbah/leanbook-android --verify-tag --prerelease \
+  --title "LeanBook for Android 0.1.1" --notes-file docs/releases/v0.1.1.md
+gh workflow run release.yml --repo abooodbah/leanbook-android -f tag=v0.1.1
+```
+
+The README, the site and `site/validate.mjs` still point at the 0.1.0
+release and `LeanBook-0.1.0.apk`, so their links work until 0.1.1 exists.
+After the release, point them at v0.1.1 and `LeanBook-0.1.1.apk`.
+
 ## Tag and release 0.1.0
 
 This session tries the tag once. If GitHub refuses it (HTTP 403), the owner

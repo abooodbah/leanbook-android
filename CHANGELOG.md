@@ -3,6 +3,65 @@
 All notable changes to LeanBook for Android. The project follows semantic
 versioning. Each entry is also the text of that version's GitHub release.
 
+## [0.1.1] - 2026-12-20
+
+LeanBook for Android 0.1.1 changes where the buttons are on a phone. The
+reader, the books it opens and the permissions (none) are the same as in
+0.1.0. Wide screens look the same as before.
+
+### Changed
+
+- The chapter and page buttons are one row of icons below the page:
+  previous chapter, previous page, the position, next page, next chapter.
+  They were two rows of words. Each button is still a full-size touch
+  target, and each has its name for TalkBack.
+- The Contents button is a round button at the bottom right, just above
+  that row, where a thumb reaches it. It was in the top bar. It is hidden
+  while a sheet or the settings are open. The scrolling view ends clear of
+  it, and in the paged view and in vertical text it sits above the row.
+- The README and the spec describe the new buttons, and the store and site
+  screenshots show them.
+
+### Known gaps
+
+- Every number below comes from an emulator. A real phone has not been
+  measured.
+- In the scrolling view, when a section is short enough that its end and
+  the row are on the first screen, the Contents button can sit over the end
+  of the row until you scroll. The row is not covered once you scroll to
+  the end.
+- LeanBook is still drawn later than LeanDoc for Android 0.4.0 after a
+  cold start on the emulator, as in 0.1.0.
+- The gaps listed for 0.1.0 about the desktop core on x86_64 only, a lost
+  first swipe on a slow phone, and the reading-position note's wording
+  still apply.
+
+### Measured
+
+On an API 34 emulator in GitHub Actions (x86_64, software GPU), with
+LeanDoc for Android 0.4.0 built in the same job. Medians with the range
+from 18 cold starts per app. "Drawn" is the time to the first fully drawn
+page of a small book. The 0.1.0 code was measured twice, in runs
+https://github.com/abooodbah/leanbook-android/actions/runs/50572805658 and
+https://github.com/abooodbah/leanbook-android/actions/runs/50603640659. The
+0.1.1 code was measured in run
+https://github.com/abooodbah/leanbook-android/actions/runs/50602247869.
+
+| | LeanBook 0.1.0, run 1 | LeanBook 0.1.0, run 2 | LeanBook 0.1.1 |
+| --- | --- | --- | --- |
+| Installed from the bundle, arm64-v8a (bytes) | 746,550 | 746,550 | 748,266 |
+| Installed from the bundle, armeabi-v7a (bytes) | 542,604 | 542,604 | 544,320 |
+| Installed from the bundle, x86_64 (bytes) | 758,747 | 758,747 | 760,463 |
+| First frame, small file (ms) | 186 (74 to 343) | 171 (76 to 346) | 224 (63 to 334) |
+| Drawn, small file (ms) | 2,091 (1,821 to 2,476) | 2,163 (626 to 2,429) | 2,287 (744 to 2,620) |
+| Drawn, biggest file (ms) | 2,625 (2,612 to 2,638) | 2,376 (2,191 to 2,562) | 2,624 (2,590 to 2,659) |
+
+The installed size grew by 1,716 bytes in each ABI. The 0.1.0 code alone
+varied by 72 ms in "drawn" between its two runs, and LeanDoc, which did
+not change, was 12% slower in the run of 0.1.1 than in the first run of
+0.1.0 (1,730 ms against 1,539 ms). I cannot tell the change in start time
+from the emulator's noise.
+
 ## [0.1.0] - 2026-12-19
 
 LeanBook for Android 0.1.0 is the first version: a small, read-only EPUB

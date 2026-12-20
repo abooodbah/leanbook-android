@@ -1,0 +1,1 @@
+On a phone, the chapter and page buttons are now one row of icons below the page, and the Contents button is a round button at the bottom right, where a thumb reaches it. Nothing else changes.
