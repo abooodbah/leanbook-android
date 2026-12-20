@@ -3,6 +3,11 @@
 All notable changes to LeanBook for Android. The project follows semantic
 versioning. Each entry is also the text of that version's GitHub release.
 
+## Unreleased
+
+- Tap the dot before Settings in the phone's top bar to cycle through the
+  five themes. The choice is saved in Settings.
+
 ## [0.1.1] - 2026-12-20
 
 LeanBook for Android 0.1.1 changes where the buttons are on a phone. The

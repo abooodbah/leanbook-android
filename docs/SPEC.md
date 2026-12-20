@@ -99,6 +99,7 @@ How the file reaches the core:
   has no tabs. Opening another book closes the
   one shown, after its place is saved. If the same book (by its key) is
   opened again from another app, it stays where it is.
+- **Top bar.** Up to 760 px wide, the title, theme dot, Settings and Open share one row.
 - **Contents.** Below 760 px the desktop page hides its contents pane. On a
   phone a round Contents button floats at the bottom right, 48 px across and
   16 px from the right edge, as in LeanMark for Android. It sits 16 px above
