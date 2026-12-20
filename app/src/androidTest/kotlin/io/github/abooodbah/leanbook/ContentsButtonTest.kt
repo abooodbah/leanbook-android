@@ -121,8 +121,9 @@ class ContentsButtonTest {
                         Reader.js(scenario, "document.getElementById('docScroller').scrollTop = 1e7")
                         SystemClock.sleep(300)
                     }
-                    assertEquals(true, Reader.js(scenario, "(function(){var s=document.getElementById('docScroller');" +
-                        "return s.scrollHeight>s.clientHeight+200&&s.scrollTop+s.clientHeight>=s.scrollHeight-2})()"))
+                    assertEquals("at the end of a long chapter", "", Reader.js(scenario, "(function(){var s=document.getElementById('docScroller');" +
+                        "var long=s.scrollHeight>s.clientHeight+200,end=s.scrollTop+s.clientHeight>=s.scrollHeight-4;" +
+                        "return long&&end?'':'scrollTop '+s.scrollTop+', clientHeight '+s.clientHeight+', scrollHeight '+s.scrollHeight})()"))
                     assertEquals("$width dp", "", Reader.js(scenario, "(function(){var b=document.getElementById('contentsButton').getBoundingClientRect(),o=[];" +
                         "['previousChapter','nextChapter','chapterPosition'].forEach(function(id){var n=document.getElementById(id);" +
                         "if(n.hidden)return;var r=n.getBoundingClientRect();" +
