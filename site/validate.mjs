@@ -80,7 +80,7 @@ const RELEASE = `${REPO}/releases/tag/v0.2.0`;
 if (!html.includes(`href="${RELEASE}"`)) fail(`the page must link to the 0.2.0 release: ${RELEASE}`);
 if (/href="[^"]*\.(?:apk|aab)"/i.test(html)) fail("the page must link to the release, not straight to a file");
 if (/play\.google\.com/i.test(html)) fail("the page must not link to Google Play: LeanBook is not there");
-requireMatch(html, /<p class="status">[^<]*0\.1\.1[^<]*<\/p>/, "the page must name the version it offers");
+requireMatch(html, /<p class="status">[^<]*0\.2\.0[^<]*<\/p>/, "the page must name the version it offers");
 requireMatch(html, /\.sha256/, "the page must say how to check the download");
 
 // --- Links the page must keep -----------------------------------------------
