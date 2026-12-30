@@ -50,6 +50,7 @@ class NamesTest {
             "CHANGELOG.md",
             "docs/releases/v0.1.0.md",
             "docs/releases/v0.1.1.md",
+            "docs/releases/v0.2.0.md",
             "scripts/test-measure.sh",
             ".github/workflows/ci.yml",
         )
