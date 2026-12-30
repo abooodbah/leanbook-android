@@ -11,6 +11,13 @@ versioning. Each entry is also the text of that version's GitHub release.
   removes it. They are kept on the phone in a file of their own, with no
   text from the books. Forgetting the reading positions leaves them, and
   Settings has a separate button that removes them all.
+- Find reads a book's text without building each chapter's page first. In
+  the core, a search through the whole 1,000-page test book for a word that
+  is not in it takes 64% less time, measured on an API 34 emulator.
+- The page of a vertical chapter no longer stays far wider than its text
+  after larger text is made smaller again.
+- Going to the start of the chapter that is open, by its entry in the
+  contents, no longer returns to an earlier place when the size changes.
 - A Russian interface, with the desktop LeanBook's words. It follows a
   Russian phone, and Settings has a Language choice for Русский.
 - Tap the dot before Settings in the phone's top bar to cycle through the
