@@ -52,6 +52,7 @@ var result = {
   activeTab: root.dataset.activeTab === undefined ? -1 : Number(root.dataset.activeTab),
   place: "",
   markedPlace: root.dataset.markedPlace || "",
+  markInView: Number(root.dataset.markInView || 0),
   markedParagraphPx: Number(root.dataset.markedParagraphPx || 0),
   textSize: root.dataset.readingTextSize || "",
   lineSpacing: root.dataset.readingLineSpacing || "",
@@ -173,6 +174,11 @@ result.focusPath = root.dataset.focusPath || "";
 result.announced = (document.getElementById("liveStatus") || {}).textContent || "";
 result.frameName = frame ? frame.title : "";
 result.contentsLang = (document.getElementById("contentsList") || { getAttribute: function () { return ""; } }).getAttribute("lang") || "";
+result.bookmarkNames = Array.prototype.map.call(document.querySelectorAll("#bookmarksList .bookmark-go"), function (button) {
+  return Array.prototype.map.call(button.children, function (part) { return part.textContent; }).join(": ");
+});
+result.bookmarks = result.bookmarkNames.length;
+result.bookmarksShown = document.getElementById("bookmarks") && !document.getElementById("bookmarks").hidden ? 1 : 0;
 result.findSummary = (document.getElementById("findSummary") || {}).textContent || "";
 result.position = (document.getElementById("chapterPosition") || {}).textContent || "";
 // Windows high contrast: the page sees forced colours, and the current

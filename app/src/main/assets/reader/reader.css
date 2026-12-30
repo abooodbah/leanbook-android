@@ -252,6 +252,11 @@
   display: none !important;
 }
 
+/* Russian needs no rule of its own: the staged IBM Plex Sans files hold Latin
+   letters only, so Cyrillic is drawn by the next font in --font-sans, which is
+   Segoe UI on Windows, the system font on macOS, and the fontconfig default on
+   Linux. All of them have Cyrillic. */
+
 /* The chrome in Chinese or Japanese (reader.js sets <html lang>). IBM Plex
    has no CJK glyphs, so each language names its system fonts after it, with
    the Japanese or Chinese forms of shared characters. */
@@ -936,18 +941,34 @@ body {
   height: 44px;
   flex: 0 0 auto;
   align-items: center;
-  justify-content: space-between;
-  /* The label lines up with the entries' text: the list's 8 px and each
-     entry's 12 px, as LeanMark lines its label up with its entries. */
-  padding: 0 var(--space-2) 0 calc(var(--space-2) + var(--space-3));
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
 }
 
-.outline-label {
-  color: var(--text-secondary);
+/* The switch between the contents and the bookmarks, with the button that
+   adds one. */
+.outline-switch {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.outline-switch .segmented {
+  height: 32px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.outline-switch .segment {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0 var(--space-1);
+  overflow: hidden;
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .outline-list {
@@ -1008,7 +1029,8 @@ body {
   width: 44px;
 }
 
-.outline[data-collapsed] .outline-label,
+.outline[data-collapsed] .outline-switch,
+.outline[data-collapsed] .bookmarks,
 .outline[data-collapsed] .outline-list {
   display: none;
 }
@@ -1201,8 +1223,8 @@ body {
 
 /* Find, above the contents. */
 .find-form {
-  flex: 0 0 auto;
-  padding: 0 var(--space-2) var(--space-2);
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .find-input {
@@ -1293,6 +1315,76 @@ body {
 .outline[data-collapsed] .find-form,
 .outline[data-collapsed] .find-results {
   display: none;
+}
+
+/* Bookmarks, in place of the contents. */
+.bookmarks {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-6);
+}
+
+.bookmark-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookmark-list li {
+  display: flex;
+  align-items: stretch;
+}
+
+.bookmark-go,
+.bookmark-remove {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bookmark-go {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 5px var(--space-2) 5px var(--space-3);
+  text-align: start;
+}
+
+.bookmark-go span {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+.bookmark-go .bookmark-name {
+  color: var(--text-primary);
+}
+
+.bookmark-go .bookmark-position {
+  font-size: 12px;
+}
+
+.bookmark-remove {
+  width: 28px;
+  flex: 0 0 auto;
+  font-size: 16px;
+}
+
+.bookmark-go:hover,
+.bookmark-remove:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.bookmark-go:focus-visible,
+.bookmark-remove:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }
 
 .outline-list span.outline-text {
@@ -1478,6 +1570,16 @@ body {
 
   .outline:not([data-collapsed]) {
     width: 184px;
+  }
+
+  /* Two labels do not fit side by side in every language. */
+  .outline-switch .segmented {
+    height: auto;
+    flex-direction: column;
+  }
+
+  .outline-switch .segment {
+    min-height: 26px;
   }
 
   .file-copy span {

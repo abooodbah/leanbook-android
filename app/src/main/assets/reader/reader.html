@@ -59,19 +59,31 @@
     <div id="readerPane" class="reader" hidden>
       <nav id="contents" class="outline" aria-label="Contents" data-i18n-aria-label="contents.label">
         <div class="outline-head">
-          <span class="outline-label" id="contentsLabel" data-i18n="contents.title">Contents</span>
+          <form id="findForm" class="find-form" role="search" aria-label="Find in book" data-i18n-aria-label="find.label">
+            <input id="findInput" class="find-input" type="search" aria-keyshortcuts="Control+F" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Find in book" aria-label="Find in book" title="Find in book (Ctrl+F)" data-i18n-placeholder="find.label" data-i18n-aria-label="find.label" data-i18n-title="find.title" />
+          </form>
           <button id="contentsToggle" class="panel-button" type="button" aria-expanded="true" aria-controls="contentsList" aria-label="Hide contents" title="Hide contents" data-i18n-aria-label="contents.hide" data-i18n-title="contents.hide">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4L6 8l4 4" /></svg>
           </button>
         </div>
-        <form id="findForm" class="find-form" role="search" aria-label="Find in book" data-i18n-aria-label="find.label">
-          <input id="findInput" class="find-input" type="search" aria-keyshortcuts="Control+F" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Find in book" aria-label="Find in book" title="Find in book (Ctrl+F)" data-i18n-placeholder="find.label" data-i18n-aria-label="find.label" data-i18n-title="find.title" />
-        </form>
+        <div class="outline-switch">
+          <div class="segmented" role="group" aria-label="Contents" data-i18n-aria-label="contents.label">
+            <button id="showContents" class="segment" type="button" aria-pressed="true" data-i18n="contents.title">Contents</button>
+            <button id="showBookmarks" class="segment" type="button" aria-pressed="false" data-i18n="bookmarks.label">Bookmarks</button>
+          </div>
+          <button id="addBookmark" class="panel-button" type="button" aria-keyshortcuts="Control+D" aria-label="Bookmark this place" title="Bookmark this place (Ctrl+D)" data-i18n-aria-label="bookmarks.add" data-i18n-title="bookmarks.addTitle">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11L8 10.5l-4 3zM8 4.5v4M6 6.5h4" /></svg>
+          </button>
+        </div>
         <div id="findResults" class="find-results" hidden>
           <p id="findSummary" class="find-summary" role="status"></p>
           <ol id="findList" class="find-list" aria-labelledby="findSummary"></ol>
         </div>
-        <ol id="contentsList" class="outline-list" aria-labelledby="contentsLabel"></ol>
+        <ol id="contentsList" class="outline-list" aria-labelledby="showContents"></ol>
+        <div id="bookmarks" class="bookmarks" hidden>
+          <p id="bookmarksEmpty" class="find-summary" data-i18n="bookmarks.empty">No bookmarks in this book.</p>
+          <ul id="bookmarksList" class="bookmark-list" aria-labelledby="showBookmarks"></ul>
+        </div>
       </nav>
       <main id="docScroller" class="doc-scroller" tabindex="0" aria-label="Book" data-i18n-aria-label="book.label">
         <div id="chapterNote" class="chapter-note" role="note" hidden></div>
@@ -132,6 +144,7 @@
         <label class="settings-choice"><input type="radio" name="settings-language" value="en" /><span lang="en" data-i18n="language.en">English</span></label>
         <label class="settings-choice"><input type="radio" name="settings-language" value="zh-CN" /><span lang="zh-CN" data-i18n="language.zh-CN">简体中文</span></label>
         <label class="settings-choice"><input type="radio" name="settings-language" value="ja" /><span lang="ja" data-i18n="language.ja">日本語</span></label>
+        <label class="settings-choice"><input type="radio" name="settings-language" value="ru" /><span lang="ru" data-i18n="language.ru">Русский</span></label>
       </fieldset>
 
       <div class="settings-group" role="group" aria-labelledby="settingsTextLabel">
@@ -199,6 +212,12 @@
         <span id="settingsPlacesLabel" class="settings-label" data-i18n="places.label">Reading positions</span>
         <p class="settings-note" data-i18n="places.note">LeanBook remembers where you stopped in each book, on this computer only. It keeps no text from the books.</p>
         <button id="clearPlaces" class="button button-ghost" type="button" data-i18n="places.clear">Forget all reading positions</button>
+      </div>
+
+      <div class="settings-group" role="group" aria-labelledby="settingsBookmarksLabel">
+        <span id="settingsBookmarksLabel" class="settings-label" data-i18n="bookmarks.label">Bookmarks</span>
+        <p class="settings-note" data-i18n="bookmarks.note">Bookmarks are kept on this computer only, with no text from the books. Forgetting reading positions does not remove them.</p>
+        <button id="clearBookmarks" class="button button-ghost" type="button" data-i18n="bookmarks.clear">Remove all bookmarks</button>
       </div>
 
       <h3 class="settings-label" data-i18n="settings.shortcuts">Keyboard shortcuts</h3>

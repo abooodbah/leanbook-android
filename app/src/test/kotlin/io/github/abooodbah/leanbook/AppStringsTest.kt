@@ -9,8 +9,8 @@ import org.junit.Test
 import org.w3c.dom.Element
 
 /**
- * The app's own text in values/strings.xml, and its Simplified Chinese and
- * Japanese in values-zh-rCN and values-ja. Those take the desktop's words
+ * The app's own text in values/strings.xml, and its Simplified Chinese,
+ * Japanese and Russian in values-zh-rCN, values-ja and values-ru. Those take the desktop's words
  * (the tables in assets/reader/text.js) and nothing else; every other string
  * stays English and is listed here.
  */
@@ -53,9 +53,10 @@ class AppStringsTest {
         assertEquals("en", language("values"))
         assertEquals("zh-CN", language("values-zh-rCN"))
         assertEquals("ja", language("values-ja"))
+        assertEquals("ru", language("values-ru"))
     }
 
-    // The Language choice can show Chinese or Japanese on a phone set to
+    // The Language choice can show Chinese, Japanese or Russian on a phone set to
     // English. From a bundle, Google Play installs only the phone's own
     // languages unless the split is off.
     @Test
@@ -97,13 +98,13 @@ class AppStringsTest {
                 }
             }
         }
-        assertEquals(setOf("en", "zh-CN", "ja"), tables.keys)
+        assertEquals(setOf("en", "zh-CN", "ja", "ru"), tables.keys)
         assertTrue(tables.getValue("en").size > 100)
         return tables
     }
 
     private companion object {
-        val TRANSLATED = listOf("values-zh-rCN" to "zh-CN", "values-ja" to "ja")
+        val TRANSLATED = listOf("values-zh-rCN" to "zh-CN", "values-ja" to "ja", "values-ru" to "ru")
 
         /** Android strings that are the desktop's sentence, by its key. */
         val FROM_DESKTOP = mapOf(

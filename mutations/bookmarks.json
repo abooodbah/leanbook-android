@@ -1,0 +1,66 @@
+[
+ {
+  "name": "Removing a bookmark closes the sheet",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/assets/reader/android-host.js",
+  "old": "event.target.closest(\".bookmark-go\")",
+  "new": "event.target.closest(\"button\")"
+ },
+ {
+  "name": "A tapped bookmark leaves the sheet open",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/assets/reader/android-host.js",
+  "old": "event.target.closest(\".bookmark-go\")",
+  "new": "event.target.closest(\".no-such\")"
+ },
+ {
+  "name": "Forgetting the places removes the bookmarks",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/MainActivity.kt",
+  "old": "                library.clearPlaces()\n",
+  "new": "                library.clearPlaces()\n                library.clearBookmarks(bookmarkFile)\n"
+ },
+ {
+  "name": "A damaged file is not kept",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/BookmarkFile.kt",
+  "old": "if (damaged) file.copyTo(damagedCopy, overwrite = true)",
+  "new": "if (damaged) file.length()"
+ },
+ {
+  "name": "A failed save counts as saved",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/kotlin/io/github/abooodbah/leanbook/BookmarkFile.kt",
+  "old": "            if (damaged) file.copyTo(damagedCopy, overwrite = true)\n            replace(text)\n        } catch (error: IOException) {\n            false",
+  "new": "            if (damaged) file.copyTo(damagedCopy, overwrite = true)\n            replace(text)\n        } catch (error: IOException) {\n            true"
+ },
+ {
+  "name": "A message shows over the sheet",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/assets/reader/android.css",
+  "old": "  top: 64px;\n  bottom: auto;\n",
+  "new": "  bottom: 20px;\n"
+ },
+ {
+  "name": "The Remove button is 28 px",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/assets/reader/android.css",
+  "old": ".android-sheet .outline-switch .panel-button,\n.android-sheet .bookmark-remove {",
+  "new": ".android-sheet .outline-switch .panel-button {"
+ },
+ {
+  "name": "The book does not know its bookmarks when it opens",
+  "suite": "device",
+  "tests": "BookmarksTest",
+  "file": "app/src/main/cpp/leanbook_jni.cpp",
+  "old": "name, &reader->places,\n                                                           &reader->bookmarks)",
+  "new": "name, &reader->places,\n                                                           nullptr)"
+ }
+]

@@ -1,7 +1,7 @@
 #pragma once
 
 // Find across a whole book (docs/SPEC.md section 10). The core reads each
-// chapter as the reader would receive it (Serve.h), one at a time, and keeps
+// chapter's text as the reader shows it (Serve.h), one at a time, and keeps
 // only the matches. The reader finds the same match again in the chapter it
 // shows by counting with the same rules (assets/find.js), so both sides
 // must fold and join text the same way:

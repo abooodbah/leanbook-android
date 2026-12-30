@@ -6,7 +6,7 @@ project(leanbook C CXX)
 # commit. These are the desktop's core sources (its src/core/CMakeLists.txt).
 add_library(leanbook SHARED
     leanbook_jni.cpp
-    core/ByteSource.cpp core/Css.cpp core/Entities.cpp core/Epub.cpp core/Find.cpp
+    core/Bookmarks.cpp core/ByteSource.cpp core/Css.cpp core/Entities.cpp core/Epub.cpp core/Find.cpp
     core/Library.cpp core/Links.cpp core/Paths.cpp core/Places.cpp core/Serve.cpp
     core/Sha1.cpp core/Xml.cpp core/Zip.cpp
     miniz/miniz.c

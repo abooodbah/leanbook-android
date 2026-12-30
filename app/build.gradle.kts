@@ -89,7 +89,7 @@ android {
         includeInBundle = true
     }
 
-    // The Language choice can show Chinese or Japanese on a phone set to
+    // The Language choice can show Chinese, Japanese or Russian on a phone set to
     // another language. From a bundle, Google Play installs only the phone's
     // own languages, so the strings stay in the base APK instead of language
     // splits.

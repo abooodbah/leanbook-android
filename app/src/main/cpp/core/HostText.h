@@ -19,7 +19,7 @@ inline constexpr Row kRows[] = {
 #include "HostText.inc"
 };
 
-// The text of a key in a language ("en", "zh-CN" or "ja"), the English text
+// The text of a key in a language ("en", "zh-CN", "ja" or "ru"), the English text
 // when the language lacks it, or the key itself when no language has it.
 inline std::string_view Text(std::string_view language, std::string_view key) {
     const char* english = nullptr;

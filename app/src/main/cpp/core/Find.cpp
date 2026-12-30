@@ -1,14 +1,12 @@
 #include "core/Find.h"
 
 #include <algorithm>
-#include <cctype>
-#include <cstring>
+#include <array>
 #include <utility>
 
 #include "core/Json.h"
 #include "core/Serve.h"
 #include "core/Xml.h"
-#include "pugixml.hpp"
 
 namespace leanbook::core {
 namespace {
@@ -74,68 +72,35 @@ struct ChapterText {
     std::u32string folded;
 
     void Add(std::string_view text) {
-        ForEachCodePoint(text, [this](char32_t character) {
-            const char32_t value = FoldForFind(character);
-            if (value == 0) {
-                return;
+        static const std::array<char32_t, 128> kAscii = [] {
+            std::array<char32_t, 128> table{};
+            for (char32_t character = 0; character < table.size(); ++character) {
+                table[character] = FoldForFind(character);
             }
-            if (value == U' ') {
-                if (!folded.empty() && folded.back() == U' ') {
-                    return;
-                }
-                display.push_back(U' ');
-            } else {
-                display.push_back(character);
-            }
-            folded.push_back(value);
+            return table;
+        }();
+        // Room for a character per byte, written in place and cut to length.
+        const std::size_t before = folded.size();
+        display.resize(before + text.size());
+        folded.resize(before + text.size());
+        char32_t* const shown = display.data();
+        char32_t* const compared = folded.data();
+        std::size_t length = before;
+        bool afterSpace = before > 0 && compared[before - 1] == U' ';
+        ForEachCodePoint(text, [&](char32_t character) {
+            const char32_t value = character < kAscii.size() ? kAscii[character] : FoldForFind(character);
+            const bool space = value == U' ';
+            shown[length] = space ? U' ' : character;
+            compared[length] = value;
+            // Left out: characters that fold to nothing, and a space after
+            // another. The next character then takes this one's place.
+            length += value != 0 && !(space && afterSpace) ? 1 : 0;
+            afterSpace = value == 0 ? afterSpace : space;
         });
+        display.resize(length);
+        folded.resize(length);
     }
 };
-
-// The local name of an element, without a prefix, in ASCII lower case.
-std::string LocalName(pugi::xml_node element) {
-    const char* name = element.name();
-    const char* colon = std::strrchr(name, ':');
-    std::string local = colon ? colon + 1 : name;
-    for (char& character : local) {
-        character = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
-    }
-    return local;
-}
-
-// The served chapter's body text, walked without recursion.
-bool ReadChapterText(const std::string& served, ChapterText& text) {
-    pugi::xml_document document;
-    if (!document.load_buffer(served.data(), served.size(), pugi::parse_default | pugi::parse_ws_pcdata,
-                              pugi::encoding_utf8)) {
-        return false;
-    }
-    const pugi::xml_node body = document.document_element().child("body");
-    if (!body) {
-        return false;
-    }
-    pugi::xml_node node = body.first_child();
-    while (node) {
-        if (node.type() == pugi::node_pcdata || node.type() == pugi::node_cdata) {
-            const std::string parent = LocalName(node.parent());
-            if (parent != "style" && parent != "script" && parent != "title") {
-                text.Add(node.value());
-            }
-        }
-        if (node.first_child()) {
-            node = node.first_child();
-            continue;
-        }
-        while (node && node != body && !node.next_sibling()) {
-            node = node.parent();
-        }
-        if (!node || node == body) {
-            break;
-        }
-        node = node.next_sibling();
-    }
-    return true;
-}
 
 std::string Context(const std::u32string& display, std::size_t start, std::size_t end, bool cutStart,
                     bool cutEnd) {
@@ -231,18 +196,16 @@ FindResult FindInBook(Book& book, std::string_view query, std::size_t maximumRes
         return result;
     }
     result.ok = true;
+    ChapterText text;
     const std::vector<SpineItem>& spine = book.Info().spine;
     for (std::size_t index = 0; index < spine.size() && !result.truncated; ++index) {
         if (spine[index].missing) {
             continue;
         }
-        // One chapter at a time: its text is dropped before the next is read.
-        const ServedPart served = ServePart(book, spine[index].path, "/find/");
-        if (served.status != 200 || served.contentType.rfind("application/xhtml+xml", 0) != 0) {
-            continue;
-        }
-        ChapterText text;
-        if (!ReadChapterText(served.body, text)) {
+        // One chapter at a time: the next one's text takes its place.
+        text.display.clear();
+        text.folded.clear();
+        if (!ReadChapterText(book, spine[index].path, [&text](std::string_view piece) { text.Add(piece); })) {
             continue;
         }
         std::size_t ordinal = 0;

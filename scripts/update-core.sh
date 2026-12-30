@@ -56,7 +56,7 @@ cp "$desktop/third_party/pugixml/pugixml.cpp" "$desktop/third_party/pugixml/pugi
 # generator and Find cases, and its inspect tool, run on the copy above.
 rm -rf "$tests"
 mkdir -p "$tests/core" "$tests/hosts" "$tests/windows" "$tests/fixtures" "$tests/inspect"
-for file in CoreTests.cpp ServeTests.cpp FindTests.cpp FuzzOpen.cpp TestZip.cpp TestZip.h; do
+for file in CoreTests.cpp BookmarkTests.cpp ServeTests.cpp FindTests.cpp FuzzOpen.cpp TestZip.cpp TestZip.h; do
   cp "$desktop/tests/core/$file" "$tests/core/"
 done
 cp "$desktop/tests/hosts/HostLogicTests.cpp" "$tests/hosts/"

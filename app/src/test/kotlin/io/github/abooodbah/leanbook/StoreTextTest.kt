@@ -83,7 +83,7 @@ class StoreTextTest {
     @Test
     fun theReadmeOffersTheRelease() {
         val readme = File(root, "README.md").readText()
-        assertTrue("no link to the release", "https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.0" in readme)
+        assertTrue("no link to the release", "https://github.com/abooodbah/leanbook-android/releases/tag/v0.1.1" in readme)
         assertTrue("no word on the sums", ".sha256" in readme)
         assertTrue("no word on the attestation", "gh attestation verify" in readme)
     }

@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      compare_with:
+        description: "Only compare the speed of this branch with this commit (full SHA)"
+        default: ""
 
 permissions:
   contents: read
@@ -12,12 +16,13 @@ permissions:
 # Each commit gets its own run, so a commit that only adds failing tests keeps
 # its red result next to the fix that follows it.
 concurrency:
-  group: ci-${{ github.sha }}
+  group: ci-${{ github.sha }}-${{ inputs.compare_with }}
   cancel-in-progress: false
 
 jobs:
   build:
     name: Lint, unit tests, release build
+    if: ${{ !inputs.compare_with }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -141,6 +146,7 @@ jobs:
 
   store:
     name: Store listing and site
+    if: ${{ !inputs.compare_with }}
     # The icon, feature graphic and screenshots in store/ against Google
     # Play's rules, and the site in site/ against its validator.
     runs-on: ubuntu-24.04
@@ -165,6 +171,7 @@ jobs:
 
   fuzz:
     name: Fuzz the core
+    if: ${{ !inputs.compare_with }}
     # The desktop's libFuzzer harness on this app's copy of the core, with
     # address and undefined-behaviour sanitizers, seeded with the desktop's
     # test books.
@@ -182,6 +189,7 @@ jobs:
 
   emulator:
     name: Emulator tests (API ${{ matrix.api }})
+    if: ${{ !inputs.compare_with }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -265,7 +273,7 @@ jobs:
     name: Measured against LeanDoc for Android 0.4.0 (API 34)
     # docs/SPEC.md section 7: LeanBook next to LeanDoc for Android 0.4.0,
     # built here from its public tag, on one emulator, in turns.
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.compare_with)
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -357,6 +365,90 @@ jobs:
             echo
             cat measure/results.md || true
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  compare:
+    name: Speed before and after (API 34)
+    # Started by hand with compare_with: that commit and this one, built the
+    # same way and measured in turns on one emulator (scripts/compare.py).
+    if: inputs.compare_with != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out this commit
+        uses: actions/checkout@v7
+
+      - name: Check out the commit to compare with
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.compare_with }}
+          path: before
+
+      - name: Install JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Free disk space for the emulator
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules
+          for ndk in "$ANDROID_HOME"/ndk/*; do
+            [ "$(basename "$ndk")" = "28.2.13676358" ] || sudo rm -rf "$ndk"
+          done
+          df -h /
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build each release under its own application id
+        # Only the application id differs from the release build.
+        run: |
+          mkdir -p measure
+          id='applicationId = "io.github.abooodbah.leanbook"'
+          build() { # NAME FOLDER
+            grep -qF "$id" "$2/app/build.gradle.kts"
+            cp "$2/app/build.gradle.kts" saved.kts
+            sed -i "s/$id/applicationId = \"io.github.abooodbah.leanbook.$1\"/" "$2/app/build.gradle.kts"
+            (cd "$2" && ./gradlew --no-daemon -q -PdebugSignRelease :app:assembleRelease)
+            cp "$2/app/build/outputs/apk/release/app-release.apk" "measure/$1.apk"
+            cp saved.kts "$2/app/build.gradle.kts"
+            cmake -S "$2/native-tests" -B "inspect-$1" -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/28.2.13676358/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI=x86_64 -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_static
+            cmake --build "inspect-$1" --target leanbook-inspect --parallel
+            cp "inspect-$1/leanbook-inspect" "measure/$1-inspect"
+          }
+          build before before
+          build again before
+          build after .
+          ./gradlew --no-daemon -q :app:assembleDebugAndroidTest
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk measure/tests.apk
+          python3 native-tests/desktop/fixtures/make_books.py books --only thousand-pages
+          cp books/thousand-pages.epub measure/
+          ls -l measure
+
+      - name: Compare
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash -c 'set -o pipefail; python3 scripts/compare.py --folder measure --build before --build again --build after | tee measure/compare.md'
+
+      - name: Summary
+        if: always()
+        run: cat measure/compare.md | tee -a "$GITHUB_STEP_SUMMARY"
 
   screenshots:
     name: Store screenshot (${{ matrix.shot }})
@@ -452,7 +544,7 @@ jobs:
     # check runs on the pull request's head commit as base64 parts, because
     # artifacts cannot be fetched from where the maintainer reviews this.
     # scripts/fetch-screenshots.sh puts them back together.
-    if: (github.event_name == 'pull_request' && startsWith(github.head_ref, 'book/') && !startsWith(github.head_ref, 'book/store') && !startsWith(github.head_ref, 'book/version')) || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'pull_request' && startsWith(github.head_ref, 'book/') && !startsWith(github.head_ref, 'book/store') && !startsWith(github.head_ref, 'book/version')) || (github.event_name == 'workflow_dispatch' && !inputs.compare_with)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -461,7 +553,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: [paged-light, paged-dark, scroll-light, scroll-dark, zh-320, ja-320, large-text, rtl, sheet-light, sheet-dark, settings-light, settings-dark, sheet-zh-320, vertical-ja, vertical-scroll, short-scroll-light, short-scroll-dark, empty-light, empty-dark]
+        shot: [paged-light, paged-dark, scroll-light, scroll-dark, zh-320, ja-320, ru-320, settings-ru-320, bookmarks-light, bookmarks-dark, bookmarks-ru-320, large-text, rtl, sheet-light, sheet-dark, settings-light, settings-dark, sheet-zh-320, vertical-ja, vertical-scroll, short-scroll-light, short-scroll-dark, empty-light, empty-dark]
     steps:
       - name: Check out source
         uses: actions/checkout@v7

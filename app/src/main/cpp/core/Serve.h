@@ -17,6 +17,7 @@
 //   restored.
 // - Anything else (scripts, audio, video, unknown types) is not served.
 
+#include <functional>
 #include <string>
 #include <string_view>
 
@@ -39,5 +40,13 @@ struct ServedPart {
 // urlPrefix is the URL path the host serves this book under, starting and
 // ending with '/', such as "/book/1/1/".
 ServedPart ServePart(Book& book, std::string_view archivePath, std::string_view urlPrefix);
+
+// Gives a chapter's text as the reader shows it, in pieces in document
+// order: the text of the body ServePart serves, leaving out text directly
+// inside style, script and title elements. It goes through the same allow
+// list, without writing the chapter. False when the part is not a chapter or
+// cannot be read.
+bool ReadChapterText(Book& book, std::string_view archivePath,
+                     const std::function<void(std::string_view)>& add);
 
 }  // namespace leanbook::core

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The desktop app's Russian (assets/reader/text.js), word for word.
+     Android-only strings stay English (AppStringsTest). -->
+<resources>
+    <string name="empty_title">Читайте книги EPUB без библиотеки и учётной записи.</string>
+    <string name="empty_message">Откройте файл .epub, чтобы читать его здесь. LeanBook не запускает скрипты из книги и не загружает ничего, на что ссылается книга.</string>
+    <string name="open_book">Открыть книгу</string>
+</resources>

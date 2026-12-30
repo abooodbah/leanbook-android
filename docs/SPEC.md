@@ -45,7 +45,7 @@ The same contract as the desktop's Windows host (desktop 3).
 | | Android |
 | --- | --- |
 | App origin | `https://app.leanbook.invalid/` |
-| Reader page | `/reader.html?lang=<en, zh-CN or ja>` |
+| Reader page | `/reader.html?lang=<en, zh-CN, ja or ru>` |
 | Reader assets | `/<name>` from the APK's `assets/reader/` folder |
 | Book parts | `/book/<tab>/<generation>/<archive path>` |
 
@@ -133,11 +133,22 @@ How the file reaches the core:
   no-backup files folder, at most 1,000 books, and Settings can clear it.
   Turning the phone keeps the place: the activity and the page are not
   recreated.
+- **Bookmarks** follow the desktop's rules (desktop 7, `Bookmarks.cpp`): what
+  one is, how it is named, the limits, and what happens to a damaged file, a
+  failed save and a cleared place. They are in the Contents sheet, under
+  Find: a switch between Contents and Bookmarks, and the button that marks
+  the place shown. The top bar and the row of page buttons get no new
+  control. A tapped bookmark closes the sheet and goes there, and back
+  returns; its Remove button leaves the sheet open. Every control is at
+  least 44 by 44 px. While the sheet is open, messages show above it.
+  `bookmarks.txt` is beside `places.txt` and is written, and synced to the
+  disk, before the page is told that a change is saved (`BookmarkFile.kt`).
+  Forgetting the places keeps it.
 - **Settings sheet.** The desktop's settings panel, as a sheet from the
   bottom: theme (System, Light, Dark, Dim, Dusk), language (System, English,
-  简体中文, 日本語), text size, line spacing, page width, book or reader
-  fonts, scrolling or paged view, columns, reading positions, and the app's
-  version. Values are saved in the app's preferences under the desktop's
+  简体中文, 日本語, Русский), text size, line spacing, page width, book or reader
+  fonts, scrolling or paged view, columns, reading positions, bookmarks, and
+  the app's version. Values are saved in the app's preferences under the desktop's
   names and checked with the desktop's `ReaderSettings.h`.
 - **Find** across the whole book, by the desktop's rules (desktop 10),
   in the Contents sheet. The core searches on a worker thread.
@@ -163,8 +174,9 @@ How the file reaches the core:
 - The reader page uses the desktop's `text.js`. The app's own strings use
   the desktop's words where the desktop has the same sentence, in English,
   Simplified Chinese (`values-zh-rCN`, which Android also uses for `zh-SG`
-  and `zh-Hans`) and Japanese (`values-ja`). Strings only Android needs stay
-  English in every language and are listed in `AppStringsTest`.
+  and `zh-Hans`), Japanese (`values-ja`) and Russian (`values-ru`). Strings
+  only Android needs stay English in every language and are listed in
+  `AppStringsTest`.
 - The five themes are the desktop's. The window and the system bars take
   the toolbar's colour of the theme shown.
 

@@ -5,10 +5,10 @@ Nothing in this repository was copied from desktop `main`.
 
 | Source | Ref | Commit |
 | --- | --- | --- |
-| Desktop LeanBook, `abooodbah/leanbook` | no `v0.1.0` tag yet, so the commit 0.1.0 will be tagged on | `be1a1de7d0e1d788f47f7a22b53768ff41faa788` |
+| Desktop LeanBook, `abooodbah/leanbook` | no tag yet, the commit with bookmarks after `v0.2.0` | `cced9da7f050bb69e3e8a93a5cd5819214b40410` |
 | LeanDoc for Android, `abooodbah/leandoc-android` (the app skeleton) | tag `v0.4.0` | `b43656a137c78c38978fdba57329e5751b9f5eaf` |
 
-## From desktop LeanBook (be1a1de)
+## From desktop LeanBook (cced9da)
 
 These files are copied unchanged by `scripts/update-core.sh` and pinned by
 `third_party/desktop-files.sha256`, whose first line names the desktop
@@ -23,12 +23,12 @@ commit. `DesktopFilesTest` fails when a copied file differs from its sum.
 | `app/src/main/cpp/core/` | `src/core/*.cpp`, `*.h` |
 | `app/src/main/cpp/core/HostText.inc` | written by the desktop's `scripts/host-text.mjs` |
 | `app/src/main/cpp/miniz/`, `app/src/main/cpp/pugixml/` | `third_party/miniz/`, `third_party/pugixml/`, with their licence files |
-| `native-tests/desktop/core/` | `tests/core/` (`CoreTests.cpp`, `ServeTests.cpp`, `FindTests.cpp`, `FuzzOpen.cpp`, `TestZip.*`) |
+| `native-tests/desktop/core/` | `tests/core/` (`CoreTests.cpp`, `BookmarkTests.cpp`, `ServeTests.cpp`, `FindTests.cpp`, `FuzzOpen.cpp`, `TestZip.*`) |
 | `native-tests/desktop/hosts/HostLogicTests.cpp`, `native-tests/desktop/windows/WebViewStart.h` | `tests/hosts/HostLogicTests.cpp` and `src/windows/WebViewStart.h`, which it includes |
 | `native-tests/desktop/fixtures/` | `tests/fixtures/make_books.py`, `check_books.py`, `find-cases.txt` |
 | `native-tests/desktop/inspect/main.cpp` | `tools/inspect/main.cpp`, used by `check_books.py` |
 | `app/src/main/res/drawable/ic_launcher_foreground.xml` | drawn from `brand/leanbook-mark.svg`, without its dark square, scaled into the adaptive icon's safe zone |
-| `app/src/main/res/values-zh-rCN/strings.xml`, `values-ja/strings.xml` | sentences of `assets/text.js`, word for word (`AppStringsTest`) |
+| `app/src/main/res/values-zh-rCN/strings.xml`, `values-ja/strings.xml`, `values-ru/strings.xml` | sentences of `assets/text.js`, word for word (`AppStringsTest`) |
 | `THIRD_PARTY_NOTICES.md` | `THIRD_PARTY_NOTICES.md`, without the Windows and Linux package components |
 
 ## From LeanDoc for Android (v0.4.0)

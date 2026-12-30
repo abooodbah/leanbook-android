@@ -1,5 +1,7 @@
 #include "core/Xml.h"
 
+#include <cstdint>
+#include <cstring>
 #include <unordered_set>
 #include <utility>
 
@@ -131,18 +133,36 @@ std::string DeclaredEncoding(std::string_view source) {
     return name;
 }
 
+// How many bytes from index on are ASCII, eight at a time.
+std::size_t AsciiRun(std::string_view bytes, std::size_t index) {
+    const std::size_t start = index;
+    while (index + sizeof(std::uint64_t) <= bytes.size()) {
+        std::uint64_t word = 0;
+        std::memcpy(&word, bytes.data() + index, sizeof(word));
+        if ((word & 0x8080808080808080u) != 0) {
+            break;
+        }
+        index += sizeof(word);
+    }
+    while (index < bytes.size() && static_cast<unsigned char>(bytes[index]) < 0x80) {
+        ++index;
+    }
+    return index - start;
+}
+
 // Keeps valid UTF-8 and replaces anything else with U+FFFD.
 std::string RepairUtf8(std::string_view bytes) {
     std::string output;
     output.reserve(bytes.size());
     std::size_t index = 0;
     while (index < bytes.size()) {
-        const auto lead = static_cast<unsigned char>(bytes[index]);
-        if (lead < 0x80) {
-            output.push_back(static_cast<char>(lead));
-            ++index;
+        const std::size_t ascii = AsciiRun(bytes, index);
+        if (ascii > 0) {
+            output.append(bytes.substr(index, ascii));
+            index += ascii;
             continue;
         }
+        const auto lead = static_cast<unsigned char>(bytes[index]);
         std::size_t length = 0;
         std::uint32_t value = 0;
         std::uint32_t minimum = 0;
@@ -261,8 +281,13 @@ std::string MapHtmlEntities(const std::string& source) {
                 }
             }
         }
-        output.push_back(character);
-        ++index;
+        // On to the next character that can start any of the above.
+        std::size_t next = index + 1;
+        while (next < source.size() && source[next] != '<' && source[next] != '&') {
+            ++next;
+        }
+        output.append(source, index, next - index);
+        index = next;
     }
     return output;
 }

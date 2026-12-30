@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Simplified Chinese and Japanese (docs/SPEC.md section 6) on a small
+ * Simplified Chinese, Japanese and Russian (docs/SPEC.md section 6) on a small
  * phone: at 320 dp every control and label of the reader, the Contents
  * sheet, the settings sheet and the screen with no book is on screen, and
  * none is cut off. The emulators run in English.
@@ -37,6 +37,9 @@ class LanguageTest {
     fun japaneseFitsASmallPhone() = fitsASmallPhone("ja")
 
     @Test
+    fun russianFitsASmallPhone() = fitsASmallPhone("ru")
+
+    @Test
     fun englishFitsASmallPhone() = fitsASmallPhone("en")
 
     @Test
@@ -53,6 +56,12 @@ class LanguageTest {
         Reader.open("small.epub").use { scenario ->
             Reader.waitForBook(scenario)
             assertEquals("ja", Reader.js(scenario, "document.documentElement.lang"))
+        }
+        setAppLanguage(LocaleList.forLanguageTags("ru-RU"))
+        Reader.open("small.epub").use { scenario ->
+            Reader.waitForBook(scenario)
+            assertEquals("ru", Reader.js(scenario, "document.documentElement.lang"))
+            assertEquals("Содержание", Reader.js(scenario, "document.getElementById('contentsButton').getAttribute('aria-label')"))
         }
         setAppLanguage(LocaleList.forLanguageTags("zh-TW"))
         Reader.open("small.epub").use { scenario ->
@@ -75,6 +84,9 @@ class LanguageTest {
                 Reader.click(scenario, "#contentsButton")
                 Reader.waitFor(scenario, "!document.getElementById('contentsSheet').hidden")
                 assertEquals("$view view, Contents sheet", "", Reader.js(scenario, cutOff(CONTENTS, "#contentsSheet")))
+                Reader.click(scenario, "#addBookmark")
+                Reader.waitFor(scenario, "document.querySelectorAll('#bookmarksList li').length >= 1")
+                assertEquals("$view view, bookmarks", "", Reader.js(scenario, cutOff(CONTENTS, "#contentsSheet")))
                 Reader.click(scenario, "#contentsSheet .android-sheet-close")
                 Reader.waitFor(scenario, "document.getElementById('contentsSheet').hidden")
 
@@ -117,7 +129,8 @@ class LanguageTest {
     private companion object {
         const val MAIN = "#fileName, #fileMeta, #themeButton, #settingsButton, #openButton, #contentsButton, " +
             "#previousChapter, #nextChapter, #previousPage, #nextPage, #chapterPosition"
-        const val CONTENTS = "#contentsSheet h2, #contentsSheet .android-sheet-close, #findInput, #contentsList a"
+        const val CONTENTS = "#contentsSheet h2, #contentsSheet .android-sheet-close, #findInput, #contentsList a, " +
+            "#showContents, #showBookmarks, #addBookmark, #bookmarksList button, #bookmarksList span"
         const val STATE = "#stateEyebrow, #stateTitle, #stateMessage, #stateOpenButton, " +
             "#fileName, #fileMeta, #themeButton, #settingsButton, #openButton"
         const val SHEET = "#settingsPanel h2, #settingsPanel legend, #settingsPanel label, #settingsPanel label > span, " +

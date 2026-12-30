@@ -43,10 +43,14 @@ are not opened, and audio and video are not played.
   Find result.
 - The place in each book is kept for the book, not the file, so it follows
   a moved or renamed file. Turning the phone keeps it too.
+- Bookmarks. The bookmark button in the Contents sheet marks the place
+  shown. The Bookmarks list there names each one by its chapter and how far
+  into the chapter it is, goes to it with a tap, and removes it.
 - A settings sheet: theme (System, Light, Dark, Dim, Dusk), the interface
-  language (English, Simplified Chinese, Japanese, or the phone's), text
+  language (English, Simplified Chinese, Japanese, Russian, or the phone's), text
   size, line spacing, page width, the book's fonts or the reader's own,
-  the view, columns, and a button that forgets every reading place.
+  the view, columns, a button that forgets every reading place, and
+  another that removes every bookmark.
 
 ## Safety and privacy
 
@@ -60,8 +64,9 @@ are not opened, and audio and video are not played.
   never changed. When an app sends a stream instead of a file, the book is
   copied to the app's cache folder and the copy is deleted as soon as it
   is open.
-- The reading places are kept in `places.txt` in the app's no-backup
-  folder, with no text from the books. Android backup is off.
+- The reading places are kept in `places.txt` and the bookmarks in
+  `bookmarks.txt`, in the app's no-backup folder, with no text from the
+  books. Android backup is off, so neither moves to a new phone.
 - WebView's usage metrics and Safe Browsing lookups are off.
 - A web link in a book opens in your browser only when you tap it.
 

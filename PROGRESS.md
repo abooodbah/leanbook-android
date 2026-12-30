@@ -47,7 +47,10 @@ CI is green. Branch names start with `book/`.
 
 ## In progress
 
-Nothing. The six steps are merged.
+Bookmarks, the Russian interface and a faster Find, on a branch that is not
+merged. The desktop files are pinned to a desktop commit with no tag. Once
+the desktop release is tagged, run `scripts/update-core.sh` on the tag and
+update `docs/ORIGIN.md`.
 
 ## Remaining
 
@@ -120,6 +123,28 @@ whether those secrets are set.
 
 All from an API 34 emulator in GitHub Actions (x86_64, software GPU), not a
 phone. LeanDoc for Android 0.4.0 is built from its tag in the same job.
+
+Bookmarks, Russian and the faster Find against main (`3518e8b`), in turns on
+one emulator (`scripts/compare.py`, 24 rounds, 9 for the memory). "Again" is
+main built a second time, so its change is the noise. The brackets hold the
+95% range. Run
+https://github.com/abooodbah/leanbook-android/actions/runs/52723081117.
+
+| | Main | This | Change | Again |
+| --- | --- | --- | --- | --- |
+| Small book drawn (ms) | 3,260 | 3,066 | -6.0% (-13.4 to -1.5) | -0.9% (-9.4 to +8.3) |
+| Biggest book drawn (ms) | 3,454 | 3,348 | -3.1% (-5.3 to +2.1) | -2.4% (-5.1 to +3.7) |
+| Find with no match, 1,000-page book, core alone (ms) | 66.5 | 23.8 | -64.2% (-64.4 to -63.8) | +0.6% (0.0 to +1.3) |
+| PSS with the biggest book, app and renderer (MiB) | 135.7 | 135.9 | +0.1% (-1.1 to +0.5) | +0.5% (-0.8 to +1.3) |
+
+Only Find is faster. The small book's -6.0% did not hold: the same comparison
+of the finished branch gave +1.3% (-8.0 to +15.8), the biggest book -1.9%
+(-4.9 to +3.8), Find -64.3% and the memory 0.0%
+(https://github.com/abooodbah/leanbook-android/actions/runs/52730638289).
+Giving the page its first messages in a script, so that the first chapter
+did not wait for the message port, was tried and taken out: the small book
+was drawn 6.7% sooner (-15.8 to +7.6) with it, no better than without
+(https://github.com/abooodbah/leanbook-android/actions/runs/52723127577).
 
 Version 0.1.1 (one-row buttons, floating Contents button). Same job, API 34
 emulator. The 0.1.0 code was measured twice, in runs
