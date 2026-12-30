@@ -137,7 +137,10 @@ https://github.com/abooodbah/leanbook-android/actions/runs/52723081117.
 | Find with no match, 1,000-page book, core alone (ms) | 66.5 | 23.8 | -64.2% (-64.4 to -63.8) | +0.6% (0.0 to +1.3) |
 | PSS with the biggest book, app and renderer (MiB) | 135.7 | 135.9 | +0.1% (-1.1 to +0.5) | +0.5% (-0.8 to +1.3) |
 
-Only Find is faster. The two times to the first page are within the noise.
+Only Find is faster. The small book's -6.0% did not hold: the same comparison
+of the finished branch gave +1.3% (-8.0 to +15.8), the biggest book -1.9%
+(-4.9 to +3.8), Find -64.3% and the memory 0.0%
+(https://github.com/abooodbah/leanbook-android/actions/runs/52730638289).
 Giving the page its first messages in a script, so that the first chapter
 did not wait for the message port, was tried and taken out: the small book
 was drawn 6.7% sooner (-15.8 to +7.6) with it, no better than without
