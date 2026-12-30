@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app's own text. English is the fallback: values-zh-rCN and values-ja
-     translate only the strings the desktop app translates, with the
+<!-- The app's own text. English is the fallback: values-zh-rCN,
+     values-ja and values-ru translate only the strings the desktop app translates, with the
      desktop's words (assets/reader/text.js), and AppStringsTest lists the
      rest. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">

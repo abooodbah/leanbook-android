@@ -28,7 +28,7 @@ commit. `DesktopFilesTest` fails when a copied file differs from its sum.
 | `native-tests/desktop/fixtures/` | `tests/fixtures/make_books.py`, `check_books.py`, `find-cases.txt` |
 | `native-tests/desktop/inspect/main.cpp` | `tools/inspect/main.cpp`, used by `check_books.py` |
 | `app/src/main/res/drawable/ic_launcher_foreground.xml` | drawn from `brand/leanbook-mark.svg`, without its dark square, scaled into the adaptive icon's safe zone |
-| `app/src/main/res/values-zh-rCN/strings.xml`, `values-ja/strings.xml` | sentences of `assets/text.js`, word for word (`AppStringsTest`) |
+| `app/src/main/res/values-zh-rCN/strings.xml`, `values-ja/strings.xml`, `values-ru/strings.xml` | sentences of `assets/text.js`, word for word (`AppStringsTest`) |
 | `THIRD_PARTY_NOTICES.md` | `THIRD_PARTY_NOTICES.md`, without the Windows and Linux package components |
 
 ## From LeanDoc for Android (v0.4.0)

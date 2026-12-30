@@ -477,7 +477,7 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_readerUr
     return ToByteArray(env, settings::ReaderUrl(base, reader->language, systemTag));
 }
 
-// The interface language the page shows: "en", "zh-CN" or "ja".
+// The interface language the page shows: "en", "zh-CN", "ja" or "ru".
 JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_interfaceLanguage(
     JNIEnv* env, jclass, jlong handle, jbyteArray systemLanguage) {
     Reader* reader = ReaderOf(handle);

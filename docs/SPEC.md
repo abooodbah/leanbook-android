@@ -45,7 +45,7 @@ The same contract as the desktop's Windows host (desktop 3).
 | | Android |
 | --- | --- |
 | App origin | `https://app.leanbook.invalid/` |
-| Reader page | `/reader.html?lang=<en, zh-CN or ja>` |
+| Reader page | `/reader.html?lang=<en, zh-CN, ja or ru>` |
 | Reader assets | `/<name>` from the APK's `assets/reader/` folder |
 | Book parts | `/book/<tab>/<generation>/<archive path>` |
 
@@ -135,7 +135,7 @@ How the file reaches the core:
   recreated.
 - **Settings sheet.** The desktop's settings panel, as a sheet from the
   bottom: theme (System, Light, Dark, Dim, Dusk), language (System, English,
-  简体中文, 日本語), text size, line spacing, page width, book or reader
+  简体中文, 日本語, Русский), text size, line spacing, page width, book or reader
   fonts, scrolling or paged view, columns, reading positions, and the app's
   version. Values are saved in the app's preferences under the desktop's
   names and checked with the desktop's `ReaderSettings.h`.
@@ -163,8 +163,9 @@ How the file reaches the core:
 - The reader page uses the desktop's `text.js`. The app's own strings use
   the desktop's words where the desktop has the same sentence, in English,
   Simplified Chinese (`values-zh-rCN`, which Android also uses for `zh-SG`
-  and `zh-Hans`) and Japanese (`values-ja`). Strings only Android needs stay
-  English in every language and are listed in `AppStringsTest`.
+  and `zh-Hans`), Japanese (`values-ja`) and Russian (`values-ru`). Strings
+  only Android needs stay English in every language and are listed in
+  `AppStringsTest`.
 - The five themes are the desktop's. The window and the system bars take
   the toolbar's colour of the theme shown.
 

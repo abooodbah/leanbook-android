@@ -44,7 +44,7 @@ are not opened, and audio and video are not played.
 - The place in each book is kept for the book, not the file, so it follows
   a moved or renamed file. Turning the phone keeps it too.
 - A settings sheet: theme (System, Light, Dark, Dim, Dusk), the interface
-  language (English, Simplified Chinese, Japanese, or the phone's), text
+  language (English, Simplified Chinese, Japanese, Russian, or the phone's), text
   size, line spacing, page width, the book's fonts or the reader's own,
   the view, columns, and a button that forgets every reading place.
 

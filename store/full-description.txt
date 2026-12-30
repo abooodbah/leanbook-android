@@ -12,7 +12,7 @@ What it does:
 - Text size, line spacing, page width, and the book's fonts or the reader's own
 - Five themes: System, Light, Dark, Dim and Dusk. In the dark themes a book's colours are changed so its text stays readable
 - Keeps your place in each book, even when the file is moved or renamed; Settings can forget every place
-- The interface in English, Simplified Chinese or Japanese: it follows the phone, or you pick one
+- The interface in English, Simplified Chinese, Japanese or Russian: it follows the phone, or you pick one
 
 Privacy:
 LeanBook has no internet permission, so it cannot send or receive anything over the network. It asks for no permissions at all, and it has no analytics, no ads and no accounts. A chapter is shown in a sandboxed frame; scripts, forms and embedded frames in a book are removed. LeanBook reads the book you open and never changes it. It keeps your reading places on the phone, with no text from the books. A web link in a book opens in your browser only when you tap it.

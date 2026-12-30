@@ -143,8 +143,8 @@
     margin-left: 8px;
   }
 
-  /* The position is in the language of the interface (English, Chinese or
-     Japanese, all left to right), not in the book's direction, which
+  /* The position is in the language of the interface (English, Chinese,
+     Japanese or Russian, all left to right), not in the book's direction, which
      reverses the row for a right-to-left book and vertical text. */
   #chapterNav .chapter-position {
     direction: ltr;

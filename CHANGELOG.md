@@ -5,6 +5,8 @@ versioning. Each entry is also the text of that version's GitHub release.
 
 ## Unreleased
 
+- A Russian interface, with the desktop LeanBook's words. It follows a
+  Russian phone, and Settings has a Language choice for Русский.
 - Tap the dot before Settings in the phone's top bar to cycle through the
   five themes. The choice is saved in Settings.
 
