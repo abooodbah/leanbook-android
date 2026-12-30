@@ -237,6 +237,12 @@
   }
 }
 
+/* Vertical text scrolls sideways, so its chapter buttons are always in view
+   and need no room below them; the page takes that height. */
+.reader[data-vertical]:not([data-view="paged"]) #chapterNav.chapter-nav {
+  margin-bottom: 8px;
+}
+
 /* Sheets rise from the bottom edge over a dimmed page. */
 .android-scrim {
   position: fixed;
