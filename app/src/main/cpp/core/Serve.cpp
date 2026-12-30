@@ -130,6 +130,14 @@ std::string_view Trim(std::string_view value) {
 // Text that XML 1.0 can hold: control characters other than tab and line
 // breaks, and U+FFFE and U+FFFF, are dropped.
 std::string CleanText(std::string_view text) {
+    bool clean = true;
+    for (const char character : text) {
+        const auto byte = static_cast<unsigned char>(character);
+        clean &= (byte >= 0x20 && byte != 0xEF) || byte == '\t' || byte == '\n' || byte == '\r';
+    }
+    if (clean) {
+        return std::string(text);
+    }
     std::string output;
     output.reserve(text.size());
     for (std::size_t index = 0; index < text.size(); ++index) {
@@ -247,10 +255,15 @@ public:
         : book_(book), partPath_(partPath), urlPrefix_(urlPrefix), maximumDepth_(maximumDepth) {}
 
     std::string Chapter(const pugi::xml_document& source, bool complete);
+    // The chapter's text alone. The walk is the one Chapter() does, so an
+    // element is kept, opened up or dropped the same way; attributes, style
+    // sheets and the head hold no text and are passed over.
+    void ChapterText(const pugi::xml_document& source, const std::function<void(std::string_view)>& add);
     std::string SvgImage(const pugi::xml_document& source);
     std::string Css(std::string_view css, std::string_view base);
 
 private:
+    pugi::xml_node BuildChapter(const pugi::xml_document& source, pugi::xml_document& output);
     std::string PartUrl(const std::string& entry, std::string_view fragment) const;
     // The app URL of a part of this book that `href` names from `base`, when
     // its type passes `accept`.
@@ -278,6 +291,8 @@ private:
     unsigned maximumDepth_;
     NsScope scope_;
     bool truncated_ = false;
+    // Set while only the text is wanted: where it goes.
+    const std::function<void(std::string_view)>* text_ = nullptr;
 };
 
 std::string Sanitizer::PartUrl(const std::string& entry, std::string_view fragment) const {
@@ -383,6 +398,9 @@ void Sanitizer::LinkAttributes(pugi::xml_node to, std::string_view href) {
 }
 
 void Sanitizer::Attributes(pugi::xml_node from, pugi::xml_node to, Space space, std::string_view element) {
+    if (text_ != nullptr) {
+        return;
+    }
     for (pugi::xml_attribute attribute = from.first_attribute(); attribute;
          attribute = attribute.next_attribute()) {
         const char* raw = attribute.name();
@@ -487,17 +505,27 @@ pugi::xml_node Sanitizer::Open(pugi::xml_node to, const char* name, Space space,
 }
 
 void Sanitizer::StyleElement(pugi::xml_node from, pugi::xml_node to, Space space, Space parentSpace) {
+    if (text_ != nullptr) {
+        return;
+    }
     pugi::xml_node style = Open(to, "style", space, parentSpace);
     const std::string css = Css(TextOf(from), partPath_);
     style.append_child(pugi::node_pcdata).set_value(CleanText(css).c_str());
 }
 
 void Sanitizer::Children(pugi::xml_node from, pugi::xml_node to, Space space, unsigned depth) {
+    // Style and script elements never get here: one is written by
+    // StyleElement and the other is dropped.
+    const bool titled = text_ != nullptr && std::strcmp(to.name(), "title") == 0;
     for (pugi::xml_node child = from.first_child(); child; child = child.next_sibling()) {
         switch (child.type()) {
             case pugi::node_pcdata:
             case pugi::node_cdata:
-                to.append_child(pugi::node_pcdata).set_value(CleanText(child.value()).c_str());
+                if (text_ == nullptr) {
+                    to.append_child(pugi::node_pcdata).set_value(CleanText(child.value()).c_str());
+                } else if (!titled) {
+                    (*text_)(CleanText(child.value()));
+                }
                 break;
             case pugi::node_element:
                 Element(child, to, space, depth + 1);
@@ -653,8 +681,8 @@ void Sanitizer::Head(pugi::xml_node head, pugi::xml_node to) {
     scope_.Pop(mark);
 }
 
-std::string Sanitizer::Chapter(const pugi::xml_document& source, bool complete) {
-    pugi::xml_document output;
+// Writes the chapter into output and returns its html element.
+pugi::xml_node Sanitizer::BuildChapter(const pugi::xml_document& source, pugi::xml_document& output) {
     pugi::xml_node html = output.append_child("html");
     html.append_attribute("xmlns").set_value(kXhtmlUri);
     html.append_attribute("xmlns:epub").set_value(kOpsUri);
@@ -691,7 +719,9 @@ std::string Sanitizer::Chapter(const pugi::xml_document& source, bool complete) 
                 const std::string local = Lower(name.local);
                 if (html5 && local == "head") {
                     scope_.Pop(mark);
-                    Head(child, head);
+                    if (text_ == nullptr) {
+                        Head(child, head);
+                    }
                     continue;
                 }
                 if (!body) {
@@ -716,6 +746,19 @@ std::string Sanitizer::Chapter(const pugi::xml_document& source, bool complete) 
     if (!body) {
         body = html.append_child("body");
     }
+    return html;
+}
+
+void Sanitizer::ChapterText(const pugi::xml_document& source, const std::function<void(std::string_view)>& add) {
+    text_ = &add;
+    pugi::xml_document elements;
+    BuildChapter(source, elements);
+    text_ = nullptr;
+}
+
+std::string Sanitizer::Chapter(const pugi::xml_document& source, bool complete) {
+    pugi::xml_document output;
+    pugi::xml_node html = BuildChapter(source, output);
     if (!complete || truncated_) {
         html.append_attribute("data-leanbook-broken").set_value("1");
     }
@@ -748,7 +791,25 @@ std::string Sanitizer::SvgImage(const pugi::xml_document& source) {
     return std::move(writer.output);
 }
 
+// Elements nested more deeply than this are left out of what is served.
+constexpr unsigned kMaximumDepth = 256;
+
 }  // namespace
+
+bool ReadChapterText(Book& book, std::string_view archivePath,
+                     const std::function<void(std::string_view)>& add) {
+    PartResult part = book.ReadPart(archivePath);
+    if (!part.ok || !IsChapterType(book.MediaTypeOf(part.path))) {
+        return false;
+    }
+    Sanitizer sanitizer(book, part.path, {}, kMaximumDepth);
+    detail::XmlPart xml;
+    xml.source = std::move(part.bytes);
+    bool complete = false;
+    detail::ParseXmlPartial(xml, Limits(), &complete);
+    sanitizer.ChapterText(xml.document, add);
+    return true;
+}
 
 ServedPart ServePart(Book& book, std::string_view archivePath, std::string_view urlPrefix) {
     ServedPart served;
@@ -757,7 +818,6 @@ ServedPart ServePart(Book& book, std::string_view archivePath, std::string_view 
         return served;
     }
     const std::string type = book.MediaTypeOf(part.path);
-    constexpr unsigned kMaximumDepth = 256;
     Sanitizer sanitizer(book, part.path, urlPrefix, kMaximumDepth);
 
     if (IsChapterType(type)) {

@@ -30,6 +30,12 @@ Why "no" is accurate:
     package, and the chapter and spot in it, with no text from the book. It
     sits in the no-backup files folder, holds at most 1,000 books, and
     Settings has a button that forgets every place.
+  - `bookmarks.txt`, in the same folder, the bookmarks a person adds: the
+    same hash, the chapter and spot, how far into the chapter that is, and
+    when it was added, with no text from the book. It holds at most 200
+    bookmarks for a book and 5,000 in all. Settings has a button that
+    removes them all. A damaged file is kept as `bookmarks-damaged.txt`
+    until then.
   - The reader settings: theme, language, text size, line spacing, page
     width, font, view and columns.
 - Android backup is off (`android:allowBackup="false"`).
@@ -37,4 +43,4 @@ Why "no" is accurate:
   Nothing a book points to is fetched by the app.
 
 Data deletion: nothing is collected, so there is nothing to delete on a
-server. Uninstalling removes the places file and the settings.
+server. Uninstalling removes the places, the bookmarks and the settings.

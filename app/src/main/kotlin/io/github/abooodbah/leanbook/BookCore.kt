@@ -28,6 +28,11 @@ object BookCore {
     @JvmStatic external fun placesText(handle: Long): ByteArray
     @JvmStatic external fun setPlace(handle: Long, key: ByteArray, place: ByteArray, seconds: Long): Boolean
     @JvmStatic external fun clearPlaces(handle: Long)
+    @JvmStatic external fun loadBookmarks(handle: Long, text: ByteArray)
+    @JvmStatic external fun changeBookmarks(
+        handle: Long, add: Boolean, key: ByteArray, place: ByteArray, permille: Int, seconds: Long, file: BookmarkFile,
+    ): ByteArray?
+    @JvmStatic external fun clearBookmarks(handle: Long, file: BookmarkFile): Boolean
     @JvmStatic external fun openOversized(handle: Long, displayName: ByteArray, size: Long): ByteArray
     @JvmStatic external fun route(handle: Long, url: ByteArray, isGet: Boolean): Routed?
     @JvmStatic external fun origin(): ByteArray
@@ -87,8 +92,9 @@ object HostRules {
 class ServedPart(val status: Int, val contentType: ByteArray, val body: ByteArray)
 
 /**
- * The desktop's Library and PlaceStore (core/Library.h, core/Places.h): the
- * books open in the app and the remembered places. Thread safe: WebView
+ * The desktop's Library, PlaceStore and BookmarkStore (core/Library.h,
+ * core/Places.h, core/Bookmarks.h): the books open in the app, the remembered
+ * places and the bookmarks. Thread safe: WebView
  * threads may still be serving a part when the activity closes this, so a
  * call that comes after [close] finds nothing instead of freed memory.
  */
@@ -132,6 +138,23 @@ class BookLibrary : Closeable {
     }
 
     fun clearPlaces() = withHandle(Unit) { BookCore.clearPlaces(it) }
+
+    fun loadBookmarks(text: ByteArray) = withHandle(Unit) { BookCore.loadBookmarks(it, text) }
+
+    /**
+     * Carries out the page's addBookmark ([add]) or removeBookmark, saved in
+     * [file] before it counts. Returns the page's answer, or null for a
+     * message that breaks the core's rules.
+     */
+    fun changeBookmarks(add: Boolean, key: String, place: String, permille: Int, seconds: Long, file: BookmarkFile): String? =
+        withHandle(null) {
+            BookCore.changeBookmarks(
+                it, add, key.toByteArray(Charsets.UTF_8), place.toByteArray(Charsets.UTF_8), permille, seconds, file,
+            )
+        }?.let { String(it, Charsets.UTF_8) }
+
+    /** Removes every bookmark of every book; false, and nothing changed, when that could not be saved. */
+    fun clearBookmarks(file: BookmarkFile): Boolean = withHandle(false) { BookCore.clearBookmarks(it, file) }
 
     /** The core's refusal of a book of [size] bytes that was too large to copy. */
     fun openOversized(displayName: String, size: Long): ByteArray {

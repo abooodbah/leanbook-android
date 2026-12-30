@@ -2,7 +2,7 @@
 # Captures one review screenshot of the phone layout on a running emulator:
 #
 #   scripts/review-shots.sh paged-light|paged-dark|scroll-light|scroll-dark|zh-320|ja-320|large-text|rtl|
-#   ru-320|settings-ru-320|
+#   ru-320|settings-ru-320|bookmarks-light|bookmarks-dark|bookmarks-ru-320|
 #   sheet-light|sheet-dark|settings-light|settings-dark|sheet-zh-320|vertical-ja|vertical-scroll|short-scroll-light|short-scroll-dark|empty-light|empty-dark
 #
 # Set up like scripts/screenshots.sh: the debug app and the test APK's book
@@ -15,7 +15,7 @@ PKG=io.github.abooodbah.leanbook
 BOOKS=content://io.github.abooodbah.leanbook.books/file
 shot=$1
 
-book=thousand-pages.epub theme=light language=en view=paged size=100 density=0 font=1.0 swipes=0 tap= swipe='540 1500 540 400 200'
+book=thousand-pages.epub theme=light language=en view=paged size=100 density=0 font=1.0 swipes=0 tap= tap2= swipe='540 1500 540 400 200'
 case "$shot" in
   paged-light) ;;
   paged-dark) theme=dark ;;
@@ -30,6 +30,10 @@ case "$shot" in
   rtl) book=arabic-rtl.epub size=200 ;;
   sheet-light) tap='977 1545' ;;
   sheet-dark) tap='977 1545' theme=dark ;;
+  # The Contents sheet, then its button that adds a bookmark.
+  bookmarks-light) tap='977 1545' tap2='990 887' ;;
+  bookmarks-dark) tap='977 1545' tap2='990 887' theme=dark ;;
+  bookmarks-ru-320) tap='945 1435' tap2='965 986' language=ru density=540 ;;
   settings-light) tap='830 135' ;;
   settings-dark) tap='830 135' theme=dark ;;
   sheet-zh-320) tap='945 1435' language=zh-CN density=540 ;;
@@ -78,6 +82,10 @@ if [ -n "$tap" ]; then
   # The floating button, or the settings button, by its place on this screen.
   adb shell input tap $tap
   sleep 3
+fi
+if [ -n "$tap2" ]; then
+  adb shell input tap $tap2
+  sleep 1
 fi
 for _ in $(seq 1 "$swipes"); do
   adb shell input swipe $swipe

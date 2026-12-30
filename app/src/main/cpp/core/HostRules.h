@@ -177,7 +177,7 @@ inline bool IsBookFileName(std::string_view name) {
 // so the page cannot add other text to the output.
 inline std::optional<std::string> ChapterLine(std::uint64_t index, std::string_view cause) {
     constexpr std::string_view kCauses[] = {"open", "next", "previous", "contents", "link",
-                                            "back", "tab",  "place",    "find"};
+                                            "back", "tab",  "place",    "find", "bookmark"};
     for (const std::string_view known : kCauses) {
         if (cause == known) {
             return "LEANBOOK_CHAPTER " + std::to_string(index) + " " + std::string(cause) + "\n";

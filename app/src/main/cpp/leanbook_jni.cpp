@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 
+#include "core/Bookmarks.h"
 #include "core/ByteSource.h"
 #include "core/HostRules.h"
 #include "core/Json.h"
@@ -104,12 +105,13 @@ private:
     std::uint64_t size_;
 };
 
-// One reader's books and places. WebView threads serve parts while the main
+// One reader's books, places and bookmarks. WebView threads serve parts while the main
 // thread and the Find worker call in, so every call holds the lock.
 struct Reader {
     std::mutex lock;
     core::Library library;
     core::PlaceStore places;
+    core::BookmarkStore bookmarks;
     settings::Theme theme = settings::Theme::System;
     settings::Language language = settings::Language::System;
     settings::ReadingOptions reading;
@@ -139,6 +141,20 @@ jbyteArray ToByteArray(JNIEnv* env, std::string_view value) {
     return array;
 }
 
+// Calls a method of the app's BookmarkFile that returns whether it saved.
+template <typename... Arguments>
+bool CallFile(JNIEnv* env, jobject file, const char* name, const char* signature, Arguments... arguments) {
+    if (file == nullptr || env->ExceptionCheck()) {
+        return false;
+    }
+    jmethodID method = env->GetMethodID(env->GetObjectClass(file), name, signature);
+    if (method == nullptr) {
+        return false;
+    }
+    const bool saved = env->CallBooleanMethod(file, method, arguments...) == JNI_TRUE;
+    return !env->ExceptionCheck() && saved;
+}
+
 }  // namespace
 
 extern "C" {
@@ -161,7 +177,8 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_open(
     std::lock_guard<std::mutex> guard(reader->lock);
     const std::string message = source == nullptr
                                     ? core::Library::OpenFailedMessage(name)
-                                    : reader->library.Open(std::move(source), name, &reader->places);
+                                    : reader->library.Open(std::move(source), name, &reader->places,
+                                                           &reader->bookmarks);
     return ToByteArray(env, message);
 }
 
@@ -271,7 +288,55 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_openOver
     std::lock_guard<std::mutex> guard(reader->lock);
     return ToByteArray(env, reader->library.Open(std::make_unique<SizeOnlySource>(
                                                      static_cast<std::uint64_t>(size < 0 ? 0 : size)),
-                                                 name, &reader->places));
+                                                 name, &reader->places, &reader->bookmarks));
+}
+
+// Bookmarks (docs/SPEC.md section 5), as the places: the core keeps the
+// rules, and the app's BookmarkFile (BookmarkFile.kt) writes the file. A
+// change that it could not save is undone.
+JNIEXPORT void JNICALL Java_io_github_abooodbah_leanbook_BookCore_loadBookmarks(
+    JNIEnv* env, jclass, jlong handle, jbyteArray text) {
+    Reader* reader = ReaderOf(handle);
+    const std::string bytes = Bytes(env, text);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    reader->bookmarks.Load(bytes);
+}
+
+// The reader's answer to addBookmark or removeBookmark, or null for a
+// message that breaks the rules.
+JNIEXPORT jbyteArray JNICALL Java_io_github_abooodbah_leanbook_BookCore_changeBookmarks(
+    JNIEnv* env, jclass, jlong handle, jboolean add, jbyteArray key, jbyteArray place, jint permille,
+    jlong seconds, jobject file) {
+    Reader* reader = ReaderOf(handle);
+    const std::string bookKey = Bytes(env, key);
+    const std::string bookPlace = Bytes(env, place);
+    if (permille < 0 || seconds < 0) {
+        return nullptr;
+    }
+    std::lock_guard<std::mutex> guard(reader->lock);
+    const std::string answer = core::ChangeBookmarks(
+        reader->bookmarks, add ? core::BookmarkChange::Add : core::BookmarkChange::Remove, bookKey, bookPlace,
+        static_cast<unsigned>(permille), static_cast<std::uint64_t>(seconds), [&](const std::string& text) {
+            const bool saved = CallFile(env, file, "save", "([BZ)Z", ToByteArray(env, text),
+                                        reader->bookmarks.Damaged() ? JNI_TRUE : JNI_FALSE);
+            if (saved) {
+                reader->bookmarks.ForgetDamage();
+            }
+            return saved;
+        });
+    return answer.empty() ? nullptr : ToByteArray(env, answer);
+}
+
+JNIEXPORT jboolean JNICALL Java_io_github_abooodbah_leanbook_BookCore_clearBookmarks(
+    JNIEnv* env, jclass, jlong handle, jobject file) {
+    Reader* reader = ReaderOf(handle);
+    std::lock_guard<std::mutex> guard(reader->lock);
+    const bool cleared = core::ClearBookmarks(
+        reader->bookmarks, [&](const std::string&) { return CallFile(env, file, "clear", "()Z"); });
+    if (cleared) {
+        reader->bookmarks.ForgetDamage();
+    }
+    return cleared ? JNI_TRUE : JNI_FALSE;
 }
 
 // Requests (docs/SPEC.md section 3), by the desktop's HostRules.h and the

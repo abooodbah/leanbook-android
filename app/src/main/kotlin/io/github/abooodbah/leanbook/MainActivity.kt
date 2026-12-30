@@ -75,12 +75,14 @@ class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     private lateinit var prefs: SharedPreferences
     private lateinit var library: BookLibrary
+    private lateinit var bookmarkFile: BookmarkFile
     private val main = Handler(Looper.getMainLooper())
 
     // Opening books and Find run here, one at a time, in order.
     private val worker: ExecutorService = Executors.newSingleThreadExecutor()
 
-    // The places file is written here, so a slow disk never holds up the page.
+    // The places and bookmarks files are written here, so a slow disk never
+    // holds up the page.
     private val writer: ExecutorService = Executors.newSingleThreadExecutor()
 
     private var webView: WebView? = null
@@ -132,6 +134,8 @@ class MainActivity : Activity() {
         }
         strings = localized()
         loadPlaces()
+        bookmarkFile = BookmarkFile(noBackupFilesDir)
+        bookmarkFile.read()?.let(library::loadBookmarks)
         clearCopies()
 
         root = FrameLayout(this)
@@ -181,14 +185,15 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         worker.shutdownNow()
-        writer.shutdown()
         // Messages the page sent just before this can still be queued on the
         // main thread. Dropping the port first makes them no-ops.
         readerReady = false
         port?.close()
         port = null
         webView?.destroy()
-        library.close()
+        // After the bookmarks and places asked for before this.
+        writer.execute(library::close)
+        writer.shutdown()
         super.onDestroy()
     }
 
@@ -361,6 +366,22 @@ class MainActivity : Activity() {
                 // The place is kept in memory; the next save tries again.
             }
         }
+    }
+
+    /** On the thread that writes, so that the page waits for the file and nothing else does. */
+    private fun changeBookmark(add: Boolean, message: JSONObject) {
+        val key = message.optString("key")
+        val place = message.optString("place")
+        val permille = if (add) unsigned(message, "permille")?.toInt() ?: return else 0
+        val now = System.currentTimeMillis() / 1000
+        writer.execute {
+            library.changeBookmarks(add, key, place, permille, now, bookmarkFile)?.let { answer -> main.post { send(answer) } }
+        }
+    }
+
+    private fun clearBookmarks() = writer.execute {
+        val cleared = library.clearBookmarks(bookmarkFile)
+        main.post { send("""{"type":"bookmarksCleared","ok":$cleared}""") }
     }
 
     // The reader page
@@ -554,6 +575,9 @@ class MainActivity : Activity() {
                 savePlaces()
                 send(PLACES_CLEARED)
             }
+            "addBookmark" -> changeBookmark(true, message)
+            "removeBookmark" -> changeBookmark(false, message)
+            "clearBookmarks" -> clearBookmarks()
             "setTheme" -> if (library.setSetting("Theme", message.optString("theme"))) {
                 saveSettings()
                 applyBarColors()

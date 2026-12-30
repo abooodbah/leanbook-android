@@ -39,6 +39,8 @@ Over the 14 days, at least once:
 - Use the contents, a footnote and Find, and go back after each.
 - Switch themes and the interface language, change the text size, and
   rotate the phone. Check that the place stays.
+- Add a bookmark in the Contents sheet, read on, and go back to it from the
+  Bookmarks list.
 - Close the app, open the same book again, and check that it opens where
   they stopped.
 - Open a right-to-left book or a vertical Japanese book, if they have one.

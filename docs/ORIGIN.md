@@ -5,10 +5,10 @@ Nothing in this repository was copied from desktop `main`.
 
 | Source | Ref | Commit |
 | --- | --- | --- |
-| Desktop LeanBook, `abooodbah/leanbook` | tag `v0.2.0` | `1836e45151a3657063909cb74f438f552e54ced2` |
+| Desktop LeanBook, `abooodbah/leanbook` | no tag yet, the commit with bookmarks after `v0.2.0` | `3af074b4672e95183fa3b4f90339b39a65c9e754` |
 | LeanDoc for Android, `abooodbah/leandoc-android` (the app skeleton) | tag `v0.4.0` | `b43656a137c78c38978fdba57329e5751b9f5eaf` |
 
-## From desktop LeanBook (v0.2.0)
+## From desktop LeanBook (3af074b)
 
 These files are copied unchanged by `scripts/update-core.sh` and pinned by
 `third_party/desktop-files.sha256`, whose first line names the desktop
@@ -23,7 +23,7 @@ commit. `DesktopFilesTest` fails when a copied file differs from its sum.
 | `app/src/main/cpp/core/` | `src/core/*.cpp`, `*.h` |
 | `app/src/main/cpp/core/HostText.inc` | written by the desktop's `scripts/host-text.mjs` |
 | `app/src/main/cpp/miniz/`, `app/src/main/cpp/pugixml/` | `third_party/miniz/`, `third_party/pugixml/`, with their licence files |
-| `native-tests/desktop/core/` | `tests/core/` (`CoreTests.cpp`, `ServeTests.cpp`, `FindTests.cpp`, `FuzzOpen.cpp`, `TestZip.*`) |
+| `native-tests/desktop/core/` | `tests/core/` (`CoreTests.cpp`, `BookmarkTests.cpp`, `ServeTests.cpp`, `FindTests.cpp`, `FuzzOpen.cpp`, `TestZip.*`) |
 | `native-tests/desktop/hosts/HostLogicTests.cpp`, `native-tests/desktop/windows/WebViewStart.h` | `tests/hosts/HostLogicTests.cpp` and `src/windows/WebViewStart.h`, which it includes |
 | `native-tests/desktop/fixtures/` | `tests/fixtures/make_books.py`, `check_books.py`, `find-cases.txt` |
 | `native-tests/desktop/inspect/main.cpp` | `tools/inspect/main.cpp`, used by `check_books.py` |

@@ -352,12 +352,14 @@
   // Below 760 px the desktop page hides its contents pane, with Find. On a
   // phone the Contents button opens the same pane in a sheet from the
   // bottom edge, so the reader's mark on the current chapter, its Find and
-  // its list work there as in the pane. A tapped entry or Find result
-  // closes the sheet; the reader has already moved (its handlers run first).
+  // its list and the bookmarks work there as in the pane. A tapped entry,
+  // Find result or bookmark closes the sheet; the reader has already moved (its handlers run first).
   function setUpContentsSheet(toolbar, phone) {
     var contents = document.getElementById("contents");
     var list = document.getElementById("contentsList");
     var findList = document.getElementById("findList");
+    var bookmarks = document.getElementById("bookmarksList");
+    var showBookmarks = document.getElementById("showBookmarks");
     if (!contents || !list) {
       return null;
     }
@@ -375,7 +377,9 @@
       if (contents.hasAttribute("data-collapsed") && toggle) {
         toggle.click();
       }
-      var link = showCurrentEntry(list);
+      var link = showBookmarks && showBookmarks.getAttribute("aria-pressed") === "true"
+        ? showBookmarks
+        : showCurrentEntry(list);
       (link || sheet.close).focus({ preventScroll: true });
     });
     contentsSheet = sheet;
@@ -388,6 +392,14 @@
     list.addEventListener("click", closeAfterChoice);
     if (findList) {
       findList.addEventListener("click", closeAfterChoice);
+    }
+    // A bookmark goes there and closes the sheet; its Remove button does not.
+    if (bookmarks) {
+      bookmarks.addEventListener("click", function (event) {
+        if (event.target.closest(".bookmark-go")) {
+          closeAfterChoice(event);
+        }
+      });
     }
     function place() {
       if (phone.matches) {

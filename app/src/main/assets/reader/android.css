@@ -314,8 +314,8 @@
   stroke-width: 1.6;
 }
 
-/* The desktop contents pane, with Find, inside the sheet. Its own heading
-   and collapse button give way to the sheet's. */
+/* The desktop contents pane, with Find and the bookmarks, inside the sheet.
+   Its collapse button gives way to the sheet's own. */
 .android-sheet .outline {
   display: flex;
   width: auto;
@@ -325,11 +325,65 @@
   background: transparent;
 }
 
-.android-sheet .outline-head {
+.android-sheet #contentsToggle {
   display: none;
 }
 
+.android-sheet .outline-head {
+  height: auto;
+  padding: 0 12px 8px;
+}
+
+.android-sheet .find-input {
+  height: 44px;
+  font-size: 15px;
+}
+
+/* Full touch targets for the switch, the button that adds a bookmark, and
+   each bookmark with its Remove button. */
+.android-sheet .outline-switch {
+  padding: 0 12px 8px;
+}
+
+.android-sheet .outline-switch .segmented {
+  height: auto;
+  flex-direction: row;
+}
+
+.android-sheet .outline-switch .segment {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.android-sheet .outline-switch .panel-button,
+.android-sheet .bookmark-remove {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.android-sheet .bookmark-go {
+  min-height: 52px;
+}
+
+.android-sheet .bookmark-go .bookmark-name {
+  font-size: 15px;
+}
+
+.android-sheet .bookmark-go .bookmark-position {
+  font-size: 13px;
+}
+
+/* A message shows on the dimmed page above the open sheet, not over the
+   list it is about. */
+:root[data-sheet] .status-toast {
+  z-index: 42;
+  top: 64px;
+  bottom: auto;
+}
+
 .android-sheet .outline-list,
+.android-sheet .bookmarks,
 .android-sheet .find-results {
   overscroll-behavior: contain;
 }

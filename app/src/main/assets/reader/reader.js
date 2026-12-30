@@ -18,6 +18,13 @@
     chapterNote: document.getElementById("chapterNote"),
     chapterPosition: document.getElementById("chapterPosition"),
     chapterSheet: document.getElementById("chapterSheet"),
+    addBookmark: document.getElementById("addBookmark"),
+    bookmarks: document.getElementById("bookmarks"),
+    bookmarksEmpty: document.getElementById("bookmarksEmpty"),
+    bookmarksList: document.getElementById("bookmarksList"),
+    clearBookmarks: document.getElementById("clearBookmarks"),
+    showBookmarks: document.getElementById("showBookmarks"),
+    showContents: document.getElementById("showContents"),
     clearPlaces: document.getElementById("clearPlaces"),
     contents: document.getElementById("contents"),
     contentsList: document.getElementById("contentsList"),
@@ -165,6 +172,21 @@
     return pause(250);
   }
 
+  // Whether the first character of a place is inside the reading area.
+  function isPlaceInView(place) {
+    var doc = frameDocument();
+    var found = doc && parsePlace(place) ? findPlace(doc, parsePlace(place)) : null;
+    if (!found || !found.node) {
+      return false;
+    }
+    var box = charBox(found.node, found.offset);
+    var frame = elements.chapterFrame.getBoundingClientRect();
+    var view = elements.docScroller.getBoundingClientRect();
+    return box.right > 0 && box.bottom > 0 && box.left < frame.width && box.top < frame.height &&
+      frame.left + box.right > view.left && frame.left + box.left < view.right &&
+      frame.top + box.bottom > view.top && frame.top + box.top < view.bottom;
+  }
+
   function runTestAction(step) {
     var colon = step.indexOf(":");
     var name = colon < 0 ? step : step.slice(0, colon);
@@ -297,6 +319,28 @@
       case "clearPlaces":
         post({ type: "clearPlaces" });
         return pause(300);
+      case "bookmark":
+      case "showBookmarks":
+      case "clickClearBookmarks":
+        // The buttons a person would press.
+        ({ bookmark: elements.addBookmark, showBookmarks: elements.showBookmarks,
+          clickClearBookmarks: elements.clearBookmarks })[name].click();
+        return pause(300);
+      case "goBookmark":
+        return afterTurn(function () {
+          goToBookmark(Number(value));
+        });
+      case "removeBookmark":
+        elements.bookmarksList.querySelectorAll(".bookmark-remove")[Number(value)].click();
+        return pause(300);
+      case "back":
+        return afterTurn(goBack);
+      case "release":
+        // As the reader's first touch would, so the place is read from the
+        // page again. Notes whether the marked place is in view.
+        releaseStart();
+        root.dataset.markInView = isPlaceInView(root.dataset.markedPlace) ? "1" : "0";
+        return pause(0);
       case "wait":
         return pause(Math.min(Number(value) || 0, 5000));
       case "mark":
@@ -553,7 +597,7 @@
       // the frame's height is fitted to what is left. The page must not
       // scroll up and down: on Windows a vertical scrollbar would take width
       // from the view after it was placed at the right edge.
-      frame.style.width = Math.ceil(doc.documentElement.scrollWidth) + "px";
+      fitVerticalWidth(doc, frame);
       var sheet = window.getComputedStyle(frame.parentElement);
       var padding = parseFloat(sheet.paddingTop) + parseFloat(sheet.paddingBottom);
       var height = Math.max(240, scroller.clientHeight - padding -
@@ -564,7 +608,7 @@
         frame.style.height = Math.max(240, height - overflow) + "px";
       }
       // The height sets how many columns the text needs.
-      frame.style.width = Math.ceil(doc.documentElement.scrollWidth) + "px";
+      fitVerticalWidth(doc, frame);
       if (book.hold) {
         applyHold();
       }
@@ -577,6 +621,18 @@
       if (book.hold) {
         applyHold();
       }
+    }
+  }
+
+  // Makes the frame as wide as a vertical chapter. The chapter's own box is
+  // measured, because its scroll width is never less than the frame's: a
+  // frame that was once too wide, after larger text or a first measure at a
+  // low height, would stay so. What reaches past the box is added.
+  function fitVerticalWidth(doc, frame) {
+    var html = doc.documentElement;
+    frame.style.width = Math.max(32, Math.ceil(html.getBoundingClientRect().width)) + "px";
+    if (html.scrollWidth > html.clientWidth) {
+      frame.style.width = Math.ceil(html.scrollWidth) + "px";
     }
   }
 
@@ -855,6 +911,28 @@
     return offset > 1000000 ? start : "v1;" + book.spineIndex + ";" + path + ";" + offset;
   }
 
+  // Where a place is in the chapter shown: its element, and the text node
+  // and offset of its character when the element has it. Nothing for the
+  // chapter's start, or a place this chapter does not have.
+  function findPlace(doc, parsed) {
+    var element = doc.body;
+    for (var index = 0; index < parsed.path.length && element; index += 1) {
+      element = element.children[parsed.path[index]];
+    }
+    if (!element || (!parsed.path.length && parsed.offset === 0)) {
+      return null;
+    }
+    var walker = textWalker(doc, element, false);
+    var remaining = parsed.offset;
+    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (remaining < node.data.length) {
+        return { element: element, node: node, offset: remaining };
+      }
+      remaining -= node.data.length;
+    }
+    return { element: element, node: null, offset: 0 };
+  }
+
   // Scrolls the chapter so the place's character is first in view.
   function scrollToPlace(place) {
     var doc = frameDocument();
@@ -862,25 +940,12 @@
     if (!doc || !doc.body || !parsed || parsed.spine !== book.spineIndex) {
       return;
     }
-    var element = doc.body;
-    for (var index = 0; index < parsed.path.length && element; index += 1) {
-      element = element.children[parsed.path[index]];
-    }
-    if (!element || (!parsed.path.length && parsed.offset === 0)) {
+    var found = findPlace(doc, parsed);
+    if (!found) {
       scrollToStart();
       return;
     }
-    var walker = textWalker(doc, element, false);
-    var remaining = parsed.offset;
-    var box = null;
-    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (remaining < node.data.length) {
-        box = charBox(node, remaining);
-        break;
-      }
-      remaining -= node.data.length;
-    }
-    box = box || element.getBoundingClientRect();
+    var box = found.node ? charBox(found.node, found.offset) : found.element.getBoundingClientRect();
     if (isPaged()) {
       goToPage(pageOfBox(box));
       return;
@@ -902,13 +967,18 @@
     placeTimer = window.setTimeout(savePlace, 400);
   }
 
+  // The place shown: the one held, or the first character in view.
+  function shownPlace() {
+    return book.hold && book.hold.indexOf("v1;") === 0 ? book.hold : currentPlace();
+  }
+
   function savePlace() {
     window.clearTimeout(placeTimer);
     placeTimer = 0;
     if (!book || !frameDocument()) {
       return;
     }
-    var place = book.hold && book.hold.indexOf("v1;") === 0 ? book.hold : currentPlace();
+    var place = shownPlace();
     if (!place) {
       return;
     }
@@ -1306,8 +1376,8 @@
     }
   }
 
-  // cause says what chose the chapter: open, next, previous, contents, link
-  // or back. A test run prints it (LEANBOOK_CHAPTER), so a chapter that was
+  // cause says what chose the chapter: open, next, previous, contents, link,
+  // back, tab, place, find or bookmark. A test run prints it (LEANBOOK_CHAPTER), so a chapter that was
   // not asked for can be traced.
   function showChapter(index, fragment, scroll, cause) {
     if (!book || index < 0 || index >= book.report.spine.length) {
@@ -1319,11 +1389,17 @@
     elements.chapterFrame.title = chapterName(index);
     elements.readerPane.dataset.spine = String(index);
     post({ type: "chapter", index: index, cause: cause });
-    updateChapterControls();
     if (sameChapter) {
+      updateChapterControls();
       var element = findFragment(frameDocument(), fragment);
+      // The reader asked for another place, so one held before is let go.
+      setHold(null);
       if (element) {
         scrollToElement(element);
+      } else if (book.pendingPlace) {
+        setHold(book.pendingPlace);
+        applyHold();
+        book.pendingPlace = "";
       } else if (scroll) {
         restoreScroll(scroll);
       } else {
@@ -1335,9 +1411,11 @@
     hideChapterNote();
     var problem = problemFor(index);
     if (problem) {
+      updateChapterControls();
       // A chapter that cannot be shown is named; the rest of the book reads.
       showChapterNote(t("chapter.missing", { name: chapterName(index) }), problem.path);
       book.loadedUrl = "";
+      book.pendingPlace = "";
       elements.chapterFrame.src = "about:blank";
       elements.chapterFrame.style.height = "0px";
       root.dataset.renderState = "book";
@@ -1350,7 +1428,11 @@
     book.page = 0;
     book.loadedUrl = new URL(book.base + encodePath(book.report.spine[index].path), window.location.href).href;
     elements.docScroller.setAttribute("aria-busy", "true");
+    // The chapter is asked for before the controls are brought up to date:
+    // showing the current entry of the contents lays out the whole page, and
+    // the host can read the chapter in that time.
     elements.chapterFrame.src = book.loadedUrl;
+    updateChapterControls();
   }
 
   function nextChapter() {
@@ -1646,6 +1728,227 @@
     post({ type: "clearPlaces" });
   });
 
+  // Bookmarks (docs/SPEC.md section 7). The host keeps them and answers each
+  // change with the book's list as it now is. A bookmark is a place and how
+  // far through the chapter's text it is; its name is the chapter's, from
+  // the open book, so nothing of the book's text is kept.
+
+  // The list beside the book: its contents, its bookmarks, or the results
+  // of Find while there is a query.
+  var pane = "contents";
+
+  function showPane(name) {
+    pane = name || pane;
+    var found = finding.query !== "";
+    elements.findResults.hidden = !found;
+    elements.contentsList.hidden = found || pane !== "contents";
+    elements.bookmarks.hidden = found || pane !== "bookmarks";
+    elements.showContents.setAttribute("aria-pressed", !found && pane === "contents" ? "true" : "false");
+    elements.showBookmarks.setAttribute("aria-pressed", !found && pane === "bookmarks" ? "true" : "false");
+  }
+
+  function choosePane(name) {
+    elements.findInput.value = "";
+    clearFind();
+    showPane(name);
+  }
+
+  // How much of the chapter's text comes before a place, in thousandths. It
+  // is the same for every text size, page width and view.
+  function placeShare(doc, place) {
+    var found = findPlace(doc, parsePlace(place));
+    if (!found || !found.node) {
+      return 0;
+    }
+    var walker = textWalker(doc, doc.body, false);
+    var total = 0;
+    var before = 0;
+    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node === found.node) {
+        before = total + found.offset;
+      }
+      total += node.data.length;
+    }
+    return total ? Math.round(1000 * before / total) : 0;
+  }
+
+  function addBookmark() {
+    var doc = book && frameDocument();
+    var place = doc && doc.body ? shownPlace() : "";
+    if (place) {
+      post({ type: "addBookmark", key: String(book.report.key || ""), place: place, permille: placeShare(doc, place) });
+    }
+  }
+
+  // The book's bookmarks in the order of the book.
+  function bookmarksOf(items, spine) {
+    return (Array.isArray(items) ? items : []).map(function (item) {
+      var parsed = parsePlace(item.place);
+      return parsed && parsed.spine < spine.length
+        ? { place: item.place, spine: parsed.spine, path: parsed.path.concat(parsed.offset), permille: Number(item.permille) || 0 }
+        : null;
+    }).filter(Boolean).sort(function (one, other) {
+      var order = one.spine - other.spine || one.permille - other.permille;
+      for (var index = 0; !order && index < Math.min(one.path.length, other.path.length); index += 1) {
+        order = one.path[index] - other.path[index];
+      }
+      return order;
+    });
+  }
+
+  function renderBookmarks() {
+    var fragment = document.createDocumentFragment();
+    book.bookmarks.forEach(function (bookmark, index) {
+      var name = chapterName(bookmark.spine);
+      var position = t("bookmarks.position", { percent: Math.floor(bookmark.permille / 10) });
+      var item = document.createElement("li");
+      var go = document.createElement("button");
+      go.type = "button";
+      go.className = "bookmark-go";
+      go.dir = "auto";
+      go.dataset.index = String(index);
+      // The position is the reader's own words, laid out in their own
+      // direction, on the side the book's title is on.
+      var title = document.createElement("span");
+      title.className = "bookmark-name";
+      title.lang = String(book.report.language || "");
+      title.textContent = name;
+      var where = document.createElement("span");
+      where.className = "bookmark-position";
+      where.appendChild(document.createElement("bdi")).textContent = position;
+      go.append(title, where);
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "bookmark-remove";
+      remove.dataset.index = String(index);
+      remove.setAttribute("aria-label", t("bookmarks.remove", { name: name, position: position }));
+      remove.title = remove.getAttribute("aria-label");
+      remove.textContent = "\u00d7";
+      item.append(go, remove);
+      fragment.appendChild(item);
+    });
+    elements.bookmarksList.replaceChildren(fragment);
+    elements.bookmarksList.hidden = !book.bookmarks.length;
+    elements.bookmarksEmpty.hidden = book.bookmarks.length > 0;
+    rovingStops(elements.bookmarksList, ".bookmark-go", "[aria-current]");
+    followBookmarkStop();
+  }
+
+  // Tab goes from the bookmark it is on to that bookmark's Remove button.
+  function followBookmarkStop() {
+    elements.bookmarksList.querySelectorAll("li").forEach(function (item) {
+      item.lastChild.tabIndex = item.firstChild.tabIndex;
+    });
+  }
+
+  function goToBookmark(index) {
+    var bookmark = book && book.bookmarks[index];
+    if (!bookmark) {
+      return;
+    }
+    rememberPlace();
+    book.pendingPlace = bookmark.place;
+    showChapter(bookmark.spine, "", null, "bookmark");
+    focusBook();
+  }
+
+  var removedIndex = -1;
+
+  function removeBookmark(index) {
+    var bookmark = book && book.bookmarks[index];
+    if (bookmark) {
+      removedIndex = index;
+      post({ type: "removeBookmark", key: book.report.key, place: bookmark.place });
+    }
+  }
+
+  // The host's answer to a change.
+  function onBookmarks(message) {
+    books.forEach(function (entry) {
+      if (entry.report.key === message.key) {
+        entry.bookmarks = bookmarksOf(message.items, entry.report.spine);
+      }
+    });
+    if (book && book.report.key === message.key) {
+      var focused = elements.bookmarksList.contains(document.activeElement);
+      renderBookmarks();
+      if (focused) {
+        // The focus stays in the list: on the bookmark after the removed one.
+        var buttons = elements.bookmarksList.querySelectorAll(".bookmark-go");
+        (buttons[Math.min(Math.max(removedIndex, 0), buttons.length - 1)] || elements.addBookmark).focus();
+      }
+    }
+    removedIndex = -1;
+    if (["added", "removed", "exists", "full", "notSaved"].indexOf(message.result) >= 0) {
+      showStatus(t("bookmarks." + message.result), /^(full|notSaved)$/.test(message.result) ? "warning" : "info");
+    }
+  }
+
+  elements.showContents.addEventListener("click", function () {
+    choosePane("contents");
+  });
+  elements.showBookmarks.addEventListener("click", function () {
+    choosePane("bookmarks");
+  });
+  elements.addBookmark.addEventListener("click", function () {
+    showPane("bookmarks");
+    addBookmark();
+  });
+  elements.bookmarksList.addEventListener("click", function (event) {
+    var button = event.target.closest ? event.target.closest("button") : null;
+    if (button) {
+      (button.className === "bookmark-remove" ? removeBookmark : goToBookmark)(Number(button.dataset.index));
+    }
+  });
+  elements.bookmarksList.addEventListener("keydown", function (event) {
+    var button = event.target.closest ? event.target.closest("button") : null;
+    if (button && event.key === "Delete") {
+      event.preventDefault();
+      removeBookmark(Number(button.dataset.index));
+      return;
+    }
+    onRovingKey(elements.bookmarksList, ".bookmark-go", event);
+    followBookmarkStop();
+  });
+
+  // Removing the bookmarks of every book takes a second press of the button,
+  // within a few seconds.
+  var clearTimer = 0;
+
+  function armClearBookmarks(armed) {
+    window.clearTimeout(clearTimer);
+    clearTimer = armed ? window.setTimeout(armClearBookmarks, 8000) : 0;
+    elements.clearBookmarks.dataset.i18n = armed ? "bookmarks.clearConfirm" : "bookmarks.clear";
+    elements.clearBookmarks.textContent = t(elements.clearBookmarks.dataset.i18n);
+  }
+
+  elements.clearBookmarks.addEventListener("click", function () {
+    var confirmed = clearTimer !== 0;
+    armClearBookmarks(!confirmed);
+    if (confirmed) {
+      post({ type: "clearBookmarks" });
+    } else {
+      announce(t("bookmarks.clearConfirm"));
+    }
+  });
+  elements.clearBookmarks.addEventListener("blur", function () {
+    armClearBookmarks(false);
+  });
+
+  function onBookmarksCleared(message) {
+    if (!message.ok) {
+      showStatus(t("bookmarks.notSaved"), "warning");
+      return;
+    }
+    books.forEach(function (entry) {
+      entry.bookmarks = [];
+    });
+    if (book) {
+      renderBookmarks();
+    }
+    showStatus(t("bookmarks.cleared"), "info");
+  }
+
   // Find across the book (docs/SPEC.md section 10). The host's core finds
   // every match; the reader lists them under their chapters and finds the
   // chosen one again in the chapter it shows (assets/find.js).
@@ -1671,8 +1974,7 @@
     finding.started = window.performance.now();
     elements.findList.replaceChildren();
     elements.findSummary.textContent = t("find.searching");
-    elements.findResults.hidden = false;
-    elements.contentsList.hidden = true;
+    showPane();
     post({ type: "find", tab: book.tab, query: query, id: finding.id });
   }
 
@@ -1688,8 +1990,7 @@
     finding.current = -1;
     elements.findList.replaceChildren();
     elements.findSummary.textContent = "";
-    elements.findResults.hidden = true;
-    elements.contentsList.hidden = false;
+    showPane();
     delete root.dataset.findResults;
     delete root.dataset.findChapters;
     resolveFindWaiters();
@@ -2011,6 +2312,8 @@
     // Right-to-left books turn their pages the other way.
     elements.chapterNav.dir = report.direction === "rtl" ? "rtl" : "ltr";
     renderContents();
+    renderBookmarks();
+    showPane("contents");
     post({ type: "documentTitle", title: report.title || book.fileName });
   }
 
@@ -2060,6 +2363,7 @@
       pendingScroll: null,
       pendingPlace: parsePlace(message.place) ? String(message.place) : "",
       place: "",
+      bookmarks: bookmarksOf(message.bookmarks, report.spine || []),
       hold: null,
       page: 0,
       pages: 1,
@@ -2328,7 +2632,8 @@
         targets.push(elements.contentsToggle);
       } else {
         targets.push(elements.findResults.hidden
-          ? elements.contentsList.querySelector('a[tabindex="0"]') || elements.findInput
+          ? (pane === "bookmarks" ? elements.bookmarksList.querySelector('.bookmark-go[tabindex="0"]')
+            : elements.contentsList.querySelector('a[tabindex="0"]')) || elements.findInput
           : elements.findList.querySelector('.find-hit[tabindex="0"]') || elements.findInput);
       }
       targets.push(elements.docScroller);
@@ -2401,6 +2706,9 @@
     { keys: "Alt+Left", label: "shortcut.back", group: "shortcut.group.reading",
       matches: function (event) { return event.altKey && !event.ctrlKey && !event.shiftKey && event.key === "ArrowLeft"; },
       run: goBack },
+    { keys: "Ctrl+D", label: "bookmarks.add", group: "shortcut.group.reading",
+      matches: function (event) { return event.ctrlKey && !event.shiftKey && !event.altKey && event.code === "KeyD"; },
+      run: addBookmark },
     { keys: "Page Down", label: "shortcut.nextPage", group: "shortcut.group.pages",
       matches: bookKey("PageDown"), run: nextPage },
     { keys: "Space", label: "shortcut.nextPage", group: "shortcut.group.pages",
@@ -2584,6 +2892,7 @@
     setContentsShown(!elements.contents.hasAttribute("data-collapsed"));
     if (book) {
       renderContents();
+      renderBookmarks();
       updateChapterControls();
       renderTabs();
       elements.chapterFrame.title = chapterName(book.spineIndex);
@@ -2648,6 +2957,12 @@
         break;
       case "placesCleared":
         showStatus(t("places.cleared"), "info");
+        break;
+      case "bookmarks":
+        onBookmarks(message);
+        break;
+      case "bookmarksCleared":
+        onBookmarksCleared(message);
         break;
       case "testActions":
         testActions = String(message.actions || "");

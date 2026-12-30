@@ -16,7 +16,7 @@ project(leanbook_native_tests C CXX)
 set(LEANBOOK_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/cpp" CACHE PATH "Folder with core/, miniz/ and pugixml/")
 set(DESKTOP_TESTS "${CMAKE_CURRENT_SOURCE_DIR}/desktop")
 
-set(CORE_SOURCES ByteSource Css Entities Epub Find Library Links Paths Places Serve Sha1 Xml Zip)
+set(CORE_SOURCES Bookmarks ByteSource Css Entities Epub Find Library Links Paths Places Serve Sha1 Xml Zip)
 list(TRANSFORM CORE_SOURCES PREPEND "${LEANBOOK_SOURCE}/core/")
 list(TRANSFORM CORE_SOURCES APPEND ".cpp")
 
@@ -43,7 +43,7 @@ endif()
 
 enable_testing()
 
-foreach(test CoreTests ServeTests FindTests)
+foreach(test CoreTests BookmarkTests ServeTests FindTests)
   add_executable(${test} "${DESKTOP_TESTS}/core/${test}.cpp" "${DESKTOP_TESTS}/core/TestZip.cpp")
   target_link_libraries(${test} PRIVATE leanbook_core)
   add_test(NAME ${test} COMMAND ${test})
@@ -63,6 +63,10 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME check_books
     COMMAND Python3::Interpreter "${DESKTOP_TESTS}/fixtures/check_books.py"
             $<TARGET_FILE:leanbook-inspect> "${CMAKE_CURRENT_BINARY_DIR}/books")
+  # Find against a plain search of the chapters as they are served.
+  add_test(NAME find_books COMMAND FindTests "${CMAKE_CURRENT_BINARY_DIR}/books")
+  set_tests_properties(check_books PROPERTIES FIXTURES_SETUP books)
+  set_tests_properties(find_books PROPERTIES FIXTURES_REQUIRED books)
 endif()
 
 add_executable(book-dump BookDump.cpp)

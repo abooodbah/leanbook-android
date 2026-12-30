@@ -62,7 +62,7 @@ std::string Library::OpenFailedMessage(std::string_view displayName) {
 }
 
 std::string Library::Open(std::unique_ptr<ByteSource> source, std::string_view displayName,
-                          const PlaceStore* places) {
+                          const PlaceStore* places, const BookmarkStore* bookmarks) {
     if (source == nullptr) {
         return OpenFailedMessage(displayName);
     }
@@ -81,6 +81,12 @@ std::string Library::Open(std::unique_ptr<ByteSource> source, std::string_view d
             json += ",\"place\":\"";
             AppendJsonString(json, *place);
             json += "\"";
+        }
+    }
+    if (bookmarks != nullptr) {
+        const std::vector<Bookmark> kept = bookmarks->Of(result.book->Info().key);
+        if (!kept.empty()) {
+            json += ",\"bookmarks\":" + BookmarksToJson(kept);
         }
     }
     json += ",\"report\":";

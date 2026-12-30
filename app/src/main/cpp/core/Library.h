@@ -14,6 +14,7 @@
 #include <string>
 #include <string_view>
 
+#include "core/Bookmarks.h"
 #include "core/ByteSource.h"
 #include "core/Epub.h"
 #include "core/Places.h"
@@ -25,14 +26,16 @@ class Library final {
 public:
     // Opens a book and makes it the active tab. displayName is the file's
     // name for the reader, in UTF-8. With places, a place saved for the book
-    // goes with it. Returns the message for the reader:
-    //   {"type":"book","tab":N,"base":"/book/N/G/","fileName":str,["place":str,]"report":{...}}
+    // goes with it, and with bookmarks, the book's own. Returns the message
+    // for the reader:
+    //   {"type":"book","tab":N,"base":"/book/N/G/","fileName":str,["place":str,]
+    //    ["bookmarks":[{"place":str,"permille":N},...],]"report":{...}}
     // or, when the book cannot be opened,
     //   {"type":"bookError","fileName":str,"code":str,"message":str}
     // where code is one of the core's error codes (or "read-failed" when no
     // source could be made) and message is the core's English sentence.
     std::string Open(std::unique_ptr<ByteSource> source, std::string_view displayName,
-                     const PlaceStore* places = nullptr);
+                     const PlaceStore* places = nullptr, const BookmarkStore* bookmarks = nullptr);
 
     // The message for a file that could not even be opened for reading.
     static std::string OpenFailedMessage(std::string_view displayName);

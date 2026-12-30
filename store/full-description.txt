@@ -12,6 +12,7 @@ What it does:
 - Text size, line spacing, page width, and the book's fonts or the reader's own
 - Five themes: System, Light, Dark, Dim and Dusk. In the dark themes a book's colours are changed so its text stays readable
 - Keeps your place in each book, even when the file is moved or renamed; Settings can forget every place
+- Bookmarks, listed by chapter and how far into it, with no text from the book
 - The interface in English, Simplified Chinese, Japanese or Russian: it follows the phone, or you pick one
 
 Privacy:

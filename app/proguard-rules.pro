@@ -8,3 +8,9 @@
 -keep class io.github.abooodbah.leanbook.Routed {
     <init>(int, int, byte[], byte[], byte[]);
 }
+
+# Called from native code (leanbook_jni.cpp).
+-keep class io.github.abooodbah.leanbook.BookmarkFile {
+    boolean save(byte[], boolean);
+    boolean clear();
+}

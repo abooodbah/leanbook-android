@@ -171,7 +171,8 @@ void TestHostRules() {
                   std::optional<std::string>("LEANBOOK_CHAPTER 2 contents\n"),
           "a chapter line names the chapter and the cause");
     bool causes = true;
-    for (const char* cause : {"open", "next", "previous", "contents", "link", "back", "tab", "place", "find"}) {
+    for (const char* cause : {"open", "next", "previous", "contents", "link", "back", "tab", "place", "find",
+                              "bookmark"}) {
         causes = causes && hr::ChapterLine(1, cause).has_value();
     }
     Check(causes, "every cause the reader sends is printed");
