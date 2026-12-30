@@ -598,17 +598,18 @@
       // scroll up and down: on Windows a vertical scrollbar would take width
       // from the view after it was placed at the right edge.
       fitVerticalWidth(doc, frame);
-      var sheet = window.getComputedStyle(frame.parentElement);
-      var padding = parseFloat(sheet.paddingTop) + parseFloat(sheet.paddingBottom);
-      var height = Math.max(240, scroller.clientHeight - padding -
-        elements.chapterNav.offsetHeight - 48);
-      frame.style.height = height + "px";
-      var overflow = scroller.scrollHeight - scroller.clientHeight;
-      if (overflow > 0) {
-        frame.style.height = Math.max(240, height - overflow) + "px";
-      }
+      // The rest of the column, from the top of the reading area to the
+      // margin below the chapter buttons, is measured from its boxes. The
+      // scroll height is not used: WebView2 at times leaves that margin out
+      // of it, so the frame had two heights in turn, and the text broke into
+      // other columns each time.
+      var row = elements.chapterNav;
+      var rest = row.getBoundingClientRect().bottom + parseFloat(window.getComputedStyle(row).marginBottom) -
+        scroller.getBoundingClientRect().top + scroller.scrollTop - frame.getBoundingClientRect().height;
+      frame.style.height = Math.max(240, Math.floor(scroller.clientHeight - rest)) + "px";
       // The height sets how many columns the text needs.
       fitVerticalWidth(doc, frame);
+      noteSize(doc, frame.style.width + "x" + frame.style.height + "@" + scroller.clientHeight);
       if (book.hold) {
         applyHold();
       }

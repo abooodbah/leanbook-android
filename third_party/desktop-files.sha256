@@ -1,4 +1,4 @@
-# Written by scripts/update-core.sh from desktop LeanBook commit da951b531156d84f72b1449401888861751684c3
+# Written by scripts/update-core.sh from desktop LeanBook commit cced9da7f050bb69e3e8a93a5cd5819214b40410
 # The desktop's reader.html, before the two Android lines: 6195cbd6c3031b964e76b183a94a22896442a13acbb607260d703642a3e76f21
 39d2ee558be97fe64d89b0bc9030831744cb432e0291764b060d560216ece3df  app/src/main/assets/reader/find.js
 08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  app/src/main/assets/reader/fonts/ibm-plex-mono-latin-400-normal.woff2
@@ -8,7 +8,7 @@
 e279e4f8baa0d4634d98868092f2198ae0dcd9e142c935822c385b9843352a9b  app/src/main/assets/reader/fonts/ibm-plex-serif-latin-600-normal.woff2
 837c7355c0822b6b2e934ed9a4d3b0e21bac622ed41319d5c909425f5552c81e  app/src/main/assets/reader/reader.css
 2910349e71eb1a8c3aa486d7a7b6a16ded0f8106ef2b32c45080c2df2e86d91d  app/src/main/assets/reader/reader.html
-8eeda3fc31ce41d67d67dd8991960f03a1a59c198e23e93220144571b71d1454  app/src/main/assets/reader/reader.js
+0e214af0063218e9ef170147aedf15e84625471e0dca3ce78ab4ddc023c26fa7  app/src/main/assets/reader/reader.js
 6605fec999d43c7d541729e1b25eab8ec61a720158bcd1824f8010b24af2c518  app/src/main/assets/reader/text.js
 b04abd33518c88caab168cec16a996771b4873a719a8030031655563d32792fa  app/src/main/cpp/core/Bookmarks.cpp
 67657ad71af9628c88ea46f3e70f219ad923684df251191ed2109140391508e4  app/src/main/cpp/core/Bookmarks.h

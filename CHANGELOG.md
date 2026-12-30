@@ -16,6 +16,9 @@ versioning. Each entry is also the text of that version's GitHub release.
   is not in it takes 64% less time, measured on an API 34 emulator.
 - The page of a vertical chapter no longer stays far wider than its text
   after larger text is made smaller again.
+- The page of a vertical chapter is given its height from the boxes around
+  it, so the text no longer risks breaking into other columns by turns, as
+  seen on Windows.
 - Going to the start of the chapter that is open, by its entry in the
   contents, no longer returns to an earlier place when the size changes.
 - A Russian interface, with the desktop LeanBook's words. It follows a
