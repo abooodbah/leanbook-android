@@ -47,7 +47,7 @@ CI is green. Branch names start with `book/`.
 
 ## In progress
 
-Version 0.2.0: the version pull request. The desktop files are pinned to
+Nothing. Version 0.2.0 is released as a pre-release. The desktop files are pinned to
 desktop tag `v0.3.0`.
 
 ## Remaining
