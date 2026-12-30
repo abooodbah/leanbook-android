@@ -107,7 +107,7 @@ inline const char* AssetContentType(std::string_view path) {
 }
 
 // Whether a navigation may proceed: the reader page on the app origin, with
-// no query or with one of the three language queries; a chapter of a book
+// no query or with one of the four language queries; a chapter of a book
 // (the chapter frame's own navigation, under book/); and about:blank (an
 // empty frame before its chapter loads).
 inline bool IsAllowedNavigation(std::string_view url, std::string_view origin) {
@@ -126,7 +126,7 @@ inline bool IsAllowedNavigation(std::string_view url, std::string_view origin) {
     }
     const std::string_view query = rest.substr(kReaderPage.size());
     return query.empty() || query == "?lang=en" || query == "?lang=zh-CN" ||
-           query == "?lang=ja";
+           query == "?lang=ja" || query == "?lang=ru";
 }
 
 // Whether a request may be answered at all: only URLs on the app origin.

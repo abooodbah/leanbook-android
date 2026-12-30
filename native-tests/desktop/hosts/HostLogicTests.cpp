@@ -108,6 +108,9 @@ void TestHostRules() {
     Check(hr::IsAllowedNavigation("leanbook://app/reader.html", lin) &&
               hr::IsAllowedNavigation("leanbook://app/reader.html?lang=ja", lin) &&
               hr::IsAllowedNavigation("https://app.leanbook.invalid/reader.html?lang=zh-CN", win) &&
+              hr::IsAllowedNavigation("leanbook://app/reader.html?lang=ru", lin) &&
+              hr::IsAllowedNavigation("https://app.leanbook.invalid/reader.html?lang=ru", win) &&
+              !hr::IsAllowedNavigation("leanbook://app/reader.html?lang=uk", lin) &&
               hr::IsAllowedNavigation("about:blank", lin),
           "the reader page and a blank frame may load");
     Check(hr::IsAllowedNavigation("leanbook://app/book/1/1/OEBPS/Text/a.xhtml#n1", lin) &&
@@ -287,11 +290,21 @@ void TestReaderSettings() {
           "System paints Dark or Light");
 
     using rs::Language;
+    const auto system = [](const char* tag) { return std::string(rs::SystemInterfaceLanguage(tag)); };
+    Check(rs::ParseLanguage("ru") == Language::Russian && rs::ParseLanguage("RU") == Language::Russian &&
+              std::string(rs::LanguageName(Language::Russian)) == "ru",
+          "Russian is a saved language");
+    Check(system("ru") == "ru" && system("ru-RU") == "ru" && system("ru_RU.UTF-8") == "ru" &&
+              system("uk-UA") == "en" && system("be-BY") == "en" && system("rus") == "en",
+          "the system language picks Russian for ru tags only");
+    Check(rs::ReaderUrl("leanbook://app/reader.html", Language::System, "ru-RU") ==
+                  "leanbook://app/reader.html?lang=ru" &&
+              rs::IsReaderUrl("leanbook://app/reader.html?lang=ru", "leanbook://app/reader.html"),
+          "the reader page opens in Russian");
     Check(rs::ParseLanguage("ja") == Language::Japanese &&
               rs::ParseLanguage("zh-cn") == Language::ChineseSimplified &&
               rs::ParseLanguage("fr") == Language::System,
           "saved languages read back; others read as System");
-    const auto system = [](const char* tag) { return std::string(rs::SystemInterfaceLanguage(tag)); };
     Check(system("ja_JP.UTF-8") == "ja" && system("zh-Hans-HK") == "zh-CN" &&
               system("zh_TW") == "en" && system("fr-FR") == "en" && system("") == "en",
           "the system language picks Japanese, Simplified Chinese or English");
@@ -373,7 +386,7 @@ void TestHostText() {
                           "host.guardDetail", "host.webviewMissing"};
     bool all = true;
     for (const char* key : keys) {
-        for (const char* language : {"zh-CN", "ja"}) {
+        for (const char* language : {"zh-CN", "ja", "ru"}) {
             all = all && ht::Text(language, key) != ht::Text("en", key) && ht::Text(language, key) != key;
         }
     }

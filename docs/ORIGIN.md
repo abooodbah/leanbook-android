@@ -5,10 +5,10 @@ Nothing in this repository was copied from desktop `main`.
 
 | Source | Ref | Commit |
 | --- | --- | --- |
-| Desktop LeanBook, `abooodbah/leanbook` | no `v0.1.0` tag yet, so the commit 0.1.0 will be tagged on | `be1a1de7d0e1d788f47f7a22b53768ff41faa788` |
+| Desktop LeanBook, `abooodbah/leanbook` | tag `v0.2.0` | `1836e45151a3657063909cb74f438f552e54ced2` |
 | LeanDoc for Android, `abooodbah/leandoc-android` (the app skeleton) | tag `v0.4.0` | `b43656a137c78c38978fdba57329e5751b9f5eaf` |
 
-## From desktop LeanBook (be1a1de)
+## From desktop LeanBook (v0.2.0)
 
 These files are copied unchanged by `scripts/update-core.sh` and pinned by
 `third_party/desktop-files.sha256`, whose first line names the desktop

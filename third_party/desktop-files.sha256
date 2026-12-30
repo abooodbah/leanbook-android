@@ -1,15 +1,15 @@
-# Written by scripts/update-core.sh from desktop LeanBook commit be1a1de7d0e1d788f47f7a22b53768ff41faa788
-# The desktop's reader.html, before the two Android lines: b1e51e29643aecfc1725cf01eb6804a7c21a83913d1e1ecdf0de998131067d1c
+# Written by scripts/update-core.sh from desktop LeanBook commit 1836e45151a3657063909cb74f438f552e54ced2
+# The desktop's reader.html, before the two Android lines: ef13c722f1a02e82e2aeea8203922782c80c39dcac541a4cec7de44a96c07b0f
 39d2ee558be97fe64d89b0bc9030831744cb432e0291764b060d560216ece3df  app/src/main/assets/reader/find.js
 08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  app/src/main/assets/reader/fonts/ibm-plex-mono-latin-400-normal.woff2
 3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-400-normal.woff2
 0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-500-normal.woff2
 8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-600-normal.woff2
 e279e4f8baa0d4634d98868092f2198ae0dcd9e142c935822c385b9843352a9b  app/src/main/assets/reader/fonts/ibm-plex-serif-latin-600-normal.woff2
-83c971c630cfcc4adc49ef3091970a66887e5c5d127801a107087afa38904068  app/src/main/assets/reader/reader.css
-c6798f31f604e86f3e8e65456a7ba5fd64ebcd0759af638f48df10ebae31722c  app/src/main/assets/reader/reader.html
-aa7359c49c0ef0d6f0531103fb9915c239d80908cda951febf7f23ccf07d8a46  app/src/main/assets/reader/reader.js
-c0ea1a7ba2eb9e59e4e520d24c41e1784fa0c2b7b15f5b739ad8100738efa513  app/src/main/assets/reader/text.js
+e00a88588a07ebcef096fe99e50c06c9f4ce9ca214a693dbe969b696180c205f  app/src/main/assets/reader/reader.css
+eddf1a15df50317425939b2e85edcbfa4138586972cf04ab8989ffbedc433b38  app/src/main/assets/reader/reader.html
+109ac51c3d081465545be63b23c740d75ef15ae6cb599eb311945f862192654e  app/src/main/assets/reader/reader.js
+7e27ce568a0fff52a207ebc5b75bcf7068cfea20e297f0e38ee7477e71a00368  app/src/main/assets/reader/text.js
 916479cf4c171e7c4404259da6e08cdccc254ee72fa25a5d84885ec598ad1768  app/src/main/cpp/core/ByteSource.cpp
 d91a27eed12837b20aa431e93bc452cf8b68ae31075195fe1864e7dd8b54f4ca  app/src/main/cpp/core/ByteSource.h
 e0f96dda21ab420fb2eb050eb1fcd89651992fab84b192db1e3ee5a464cefe00  app/src/main/cpp/core/Css.cpp
@@ -22,9 +22,9 @@ d53ca00ec597a6b62dfbcb6a6bd949f85ab2c69e11a7f745063dda29b79305b4  app/src/main/c
 487420fa5d5a5e8bc74525e9202433918f323aa2907d8be5fbab9e581840a047  app/src/main/cpp/core/Find.cpp
 f3dd80c1a3ed32d9d5e7ae72b7f97a1a3aee77403c17fb56e709cad25d2c1559  app/src/main/cpp/core/Find.h
 7e4f7192fa96d7414811a33ef45f17cc3085c577e3a6bb64cdc146ec9a367d42  app/src/main/cpp/core/HostJson.h
-9debf9511d5f954c35c30e200ef5ce1d91dea25da2fe02082020947bde47ffc5  app/src/main/cpp/core/HostRules.h
-c46a096b6b548f84e782bde03650c0cbae8d148cf4e97c67584b6cf82291f5b3  app/src/main/cpp/core/HostText.h
-bd606a0e0e5a7cca2ad59ccd2a56e4f1832c6c64abc33183fdc032dbc75ca549  app/src/main/cpp/core/HostText.inc
+34fd50a8ed571aad302038e4f465e2e2ed019d3f43fa3db90a1b87a1f47ece9d  app/src/main/cpp/core/HostRules.h
+48523550ae730503bb63042aa68979763f82da1235c96eb334f39241c2ecbcd6  app/src/main/cpp/core/HostText.h
+9834dcc666b47a0d838b9a1e942c9c8a22694dfa1a4058665b6f96fc26ab98c1  app/src/main/cpp/core/HostText.inc
 615105ca8a4c5c04c4db5adeba70f9b3ca21e745fa1edde535d4b2cbb62dd6d8  app/src/main/cpp/core/Json.h
 c2b0ac664d0d630aa0e109272f9775337dc74868bd93c50483c8850ee23dbeef  app/src/main/cpp/core/Library.cpp
 1b47141ac0eb9cb93dea0e6b7a059aad3a5cc14d79e84d7f84a1b161e1537a12  app/src/main/cpp/core/Library.h
@@ -35,7 +35,7 @@ ad8dfc89e5ca0f5e9d2fda20207630a4be9ad8f375e6d4e981d096d3edc877f5  app/src/main/c
 4bf1e16981fd40fa0bc57ec454f0c82e019826559bd49f004e0df95ef2e1ac6f  app/src/main/cpp/core/Paths.h
 f313bd9740533404de553f775fcfe33ce2cfba84914d2011cf59363bfef5786e  app/src/main/cpp/core/Places.cpp
 481d9852153e4101bc783cd84a1bfab185acacba83d815be692a89a82727e2eb  app/src/main/cpp/core/Places.h
-d38edecd136978075e83879c5e19e557d67518678f05cac5c6c52deac045aec1  app/src/main/cpp/core/ReaderSettings.h
+3a7dd7797d337137ff0a1bc285d6e7ed957687c505c41f383da8be872919e5c6  app/src/main/cpp/core/ReaderSettings.h
 ffbfc852f45c97b44aebfbd7073ecadd6979f6cfd8c667f58067fec7b7ba2d42  app/src/main/cpp/core/Serve.cpp
 d3ef96faeb1a3e7fc39eeec9419569cf65e1594cc23b6a1b054ef474ab8a534d  app/src/main/cpp/core/Serve.h
 c12fd8829d81ef22195741c2e54c96ceb9b6c6d7db3809b63ef575e7ec7e2baf  app/src/main/cpp/core/Sha1.cpp
@@ -62,6 +62,6 @@ d72a952d823cc3ed495eb54787834d5d75d77defc23a44ff074c3df34ec00ec5  native-tests/d
 ae7fd0652754cf7a5e1ed514c116036be900a94e07abdba69eb13a20ff62fe94  native-tests/desktop/fixtures/check_books.py
 769ca7250a51d4d782055dc4c1179f686a99b0defd32e38626712ca52567039c  native-tests/desktop/fixtures/find-cases.txt
 8aaf91e66a99c2d45f1377b1391bdaa860d232550efd37ec1c5e4e778c33b21b  native-tests/desktop/fixtures/make_books.py
-97d519f2109892347920943297dd6017b617220929a84577714cf733bb50d2a3  native-tests/desktop/hosts/HostLogicTests.cpp
+c4a36af2f2a7fd9b79f2f2931bc6a2188ca316af4b54115d70a4d920a508ef48  native-tests/desktop/hosts/HostLogicTests.cpp
 93a0f1711ac6594caddbb1a2fac46d7bf324f4f8ae0d0069e0083b9ac237092e  native-tests/desktop/inspect/main.cpp
 152b1dd403c2b84e0c46325aadafda31ffc3c2d3d152a4290cc89042b1ab4c07  native-tests/desktop/windows/WebViewStart.h

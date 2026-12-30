@@ -252,6 +252,11 @@
   display: none !important;
 }
 
+/* Russian needs no rule of its own: the staged IBM Plex Sans files hold Latin
+   letters only, so Cyrillic is drawn by the next font in --font-sans, which is
+   Segoe UI on Windows, the system font on macOS, and the fontconfig default on
+   Linux. All of them have Cyrillic. */
+
 /* The chrome in Chinese or Japanese (reader.js sets <html lang>). IBM Plex
    has no CJK glyphs, so each language names its system fonts after it, with
    the Japanese or Chinese forms of shared characters. */

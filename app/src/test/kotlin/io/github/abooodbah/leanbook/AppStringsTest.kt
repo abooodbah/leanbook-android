@@ -97,7 +97,7 @@ class AppStringsTest {
                 }
             }
         }
-        assertEquals(setOf("en", "zh-CN", "ja"), tables.keys)
+        assertEquals(setOf("en", "zh-CN", "ja", "ru"), tables.keys)
         assertTrue(tables.getValue("en").size > 100)
         return tables
     }

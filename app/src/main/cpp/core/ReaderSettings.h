@@ -121,10 +121,10 @@ inline Rgb ThemeCanvas(Theme theme, bool systemDark) {
 }
 
 // The interface language: System follows the platform's language, or the
-// reader picks English, Simplified Chinese, or Japanese in the settings panel.
+// reader picks English, Simplified Chinese, Japanese, or Russian in the settings panel.
 // Saved as Language under these names, which the reader page uses too. The
 // page's copy of the rules is in assets/reader.js.
-enum class Language { System, English, ChineseSimplified, Japanese };
+enum class Language { System, English, ChineseSimplified, Japanese, Russian };
 
 inline const char* LanguageName(Language language) {
     switch (language) {
@@ -134,6 +134,8 @@ inline const char* LanguageName(Language language) {
             return "zh-CN";
         case Language::Japanese:
             return "ja";
+        case Language::Russian:
+            return "ru";
         default:
             return "system";
     }
@@ -144,7 +146,8 @@ inline const char* LanguageName(Language language) {
 // gives System.
 inline Language ParseLanguage(std::string_view name) {
     for (const Language language :
-         {Language::English, Language::ChineseSimplified, Language::Japanese}) {
+         {Language::English, Language::ChineseSimplified, Language::Japanese,
+          Language::Russian}) {
         if (EqualsIgnoringAsciiCase(name, LanguageName(language))) {
             return language;
         }
@@ -158,6 +161,7 @@ inline bool IsLanguageName(std::string_view name) {
 
 // The interface language for a system language tag such as ja-JP, zh-Hans-CN,
 // or a POSIX locale such as zh_CN.UTF-8, by the Lean apps' rule: Japanese for ja;
+// Russian for ru;
 // Simplified Chinese for zh, zh-CN, zh-SG, and zh-Hans tags; English for
 // Traditional Chinese (zh-TW, zh-HK, zh-MO, zh-Hant), which has no interface
 // of its own, and for anything else.
@@ -177,6 +181,9 @@ inline const char* SystemInterfaceLanguage(std::string_view tag) {
     };
     if (primary("ja")) {
         return "ja";
+    }
+    if (primary("ru")) {
+        return "ru";
     }
     if (!primary("zh")) {
         return "en";
@@ -311,13 +318,14 @@ inline std::string ReaderUrl(std::string_view base, Language setting, std::strin
 }
 
 // Whether a URI is the reader page: the base URL (ignoring ASCII case, as
-// hosts compare it), alone or with exactly one of the three language queries.
+// hosts compare it), alone or with exactly one of the four language queries.
 inline bool IsReaderUrl(std::string_view uri, std::string_view base) {
     if (uri.size() < base.size() || !EqualsIgnoringAsciiCase(uri.substr(0, base.size()), base)) {
         return false;
     }
     const std::string_view query = uri.substr(base.size());
-    return query.empty() || query == "?lang=en" || query == "?lang=zh-CN" || query == "?lang=ja";
+    return query.empty() || query == "?lang=en" || query == "?lang=zh-CN" || query == "?lang=ja" ||
+           query == "?lang=ru";
 }
 
 }  // namespace leanbook::settings

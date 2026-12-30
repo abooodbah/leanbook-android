@@ -62,7 +62,7 @@
   var THEMES = ["system", "light", "dark", "dim", "dusk"];
   var RTL_LANGUAGES = ["ar", "he", "fa", "ur", "yi", "ps", "sd", "ug", "dv", "ku"];
   var language = "en";
-  // The language setting (system, en, zh-CN or ja) and the system's language
+  // The language setting (system, en, zh-CN, ja or ru) and the system's language
   // tag, from the host; the interface follows them in place.
   var languageChoice = "system";
   var systemTag = "";
