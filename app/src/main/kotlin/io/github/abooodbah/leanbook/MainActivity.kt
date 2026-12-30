@@ -51,9 +51,6 @@ import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
 import kotlin.math.roundToInt
 import org.json.JSONException
 import org.json.JSONObject
@@ -97,16 +94,7 @@ class MainActivity : Activity() {
     /** The book on screen, read again if the page has to start over. */
     private var source: Uri? = null
     private var loads = 0
-
-    @Volatile
     private var loading = false
-
-    // What the start script gives the page (startScript). The book is taken
-    // from the thread that opened it, before the main thread hears of it.
-    private val startLock = ReentrantLock()
-    private val bookOpened = startLock.newCondition()
-    private var opened: String? = null
-    private var given: String? = null
 
     /** The last "book" or "bookError" message the page has not had yet. */
     private var pendingMessage: String? = null
@@ -130,10 +118,6 @@ class MainActivity : Activity() {
 
     /** The book the file picker gave last. Read by the instrumented tests. */
     internal var pickedForTest: Uri? = null
-        private set
-
-    /** Whether the page started from the start script. Read by the instrumented tests. */
-    internal var startedForTest = false
         private set
 
     internal val webViewForTest: WebView? get() = webView
@@ -246,16 +230,9 @@ class MainActivity : Activity() {
     private fun open(uri: Uri) {
         source = uri
         val load = ++loads
-        startLock.withLock {
-            opened = null
-            loading = true
-        }
+        loading = true
         worker.execute {
             val message = String(read(uri), Charsets.UTF_8)
-            startLock.withLock {
-                if (load == loads) opened = message
-                bookOpened.signalAll()
-            }
             main.post {
                 if (isDestroyed) return@post
                 if (load != loads) {
@@ -271,43 +248,13 @@ class MainActivity : Activity() {
     }
 
     private fun show(message: String) {
-        val alreadyGiven = startLock.withLock { given }
         if (readerReady) {
-            if (message !== alreadyGiven) send(message)
+            send(message)
         } else {
             // A book the page never saw is closed in the core.
-            pendingMessage?.takeIf { it !== alreadyGiven }?.let(::tabOf)?.let(library::close)
+            pendingMessage?.let(::tabOf)?.let(library::close)
             pendingMessage = message
         }
-    }
-
-    /**
-     * android-start.js: the messages the page otherwise gets after "ready",
-     * once its port is there. Asked for on a WebView thread, last of the
-     * page's files. The book is nearly always open by then; if not, this
-     * waits a moment for it, and then leaves it all to "ready".
-     */
-    private fun startScript(): ByteArray {
-        val book = startLock.withLock {
-            val deadline = SystemClock.uptimeMillis() + START_WAIT_MS
-            while (loading && opened == null) {
-                val left = deadline - SystemClock.uptimeMillis()
-                if (left <= 0) break
-                bookOpened.await(left, TimeUnit.MILLISECONDS)
-            }
-            given = opened ?: if (loading) null else EMPTY
-            given
-        }
-        val messages = if (book == null) {
-            "null"
-        } else {
-            listOf(
-                library.hostMessage(versionName(), systemLanguage()), library.themeMessage, systemSchemeMessage(),
-                library.readingMessage, book,
-            ).joinToString(",", "[", "]")
-        }
-        val template = assets.open("$ASSET_ROOT$START_SCRIPT").use { String(it.readBytes(), Charsets.UTF_8) }
-        return template.replace("(MESSAGES)", "($messages)").toByteArray(Charsets.UTF_8)
     }
 
     /** Runs on the worker. Returns the reader's "book" or "bookError" message. */
@@ -466,7 +413,6 @@ class MainActivity : Activity() {
         webView = view
         portPosted = false
         readerReady = false
-        startLock.withLock { given = null }
         pageUrl = library.readerUrl(systemLanguage())
         view.loadUrl(pageUrl)
     }
@@ -477,12 +423,7 @@ class MainActivity : Activity() {
             val routed = library.route(url, request.method == "GET")
             return when (routed?.kind) {
                 Routed.ASSET -> try {
-                    val body = when (routed.assetPath) {
-                        START_SCRIPT -> ByteArrayInputStream(startScript())
-                        CONNECT_SCRIPT -> ByteArrayInputStream(ByteArray(0)).also { main.post { connectOnce(view) } }
-                        else -> assets.open(ASSET_ROOT + routed.assetPath)
-                    }
-                    respond(routed.contentType, body, emptyMap())
+                    respond(routed.contentType, assets.open(ASSET_ROOT + routed.assetPath), emptyMap())
                 } catch (error: IOException) {
                     notFound(emptyMap())
                 }
@@ -513,9 +454,10 @@ class MainActivity : Activity() {
         }
 
         override fun onPageFinished(view: WebView, url: String) {
-            if (view === webView && url == pageUrl) {
+            if (view === webView && !portPosted && url == pageUrl) {
+                portPosted = true
                 phase("page loaded")
-                connectOnce(view)
+                connect(view)
             }
         }
 
@@ -528,8 +470,8 @@ class MainActivity : Activity() {
                 port = null
                 readerReady = false
                 view.destroy()
-                source?.let(::open)
                 createWebView()
+                source?.let(::open)
             }
             return true
         }
@@ -571,10 +513,7 @@ class MainActivity : Activity() {
         )
     }
 
-    /** Hands the page its port, when it asks for it or, at the latest, once it has loaded. */
-    private fun connectOnce(view: WebView) {
-        if (view !== webView || portPosted) return
-        portPosted = true
+    private fun connect(view: WebView) {
         val (mine, theirs) = view.createWebMessageChannel()
         mine.setWebMessageCallback(
             object : WebMessagePort.WebMessageCallback() {
@@ -605,22 +544,9 @@ class MainActivity : Activity() {
             return
         }
         when (message.optString("type")) {
-            "started" -> {
-                // The page has what startScript gave it; only what changed since is new.
-                readerReady = true
-                startedForTest = true
-                phase("reader ready")
-                send(systemSchemeMessage())
-                val waiting = pendingMessage
-                pendingMessage = null
-                if (waiting != null && waiting !== startLock.withLock { given }) send(waiting)
-                registerBack()
-            }
             "ready" -> {
                 readerReady = true
                 phase("reader ready")
-                val unused = startLock.withLock { given.also { given = null } }
-                if (unused != null && unused !== pendingMessage) tabOf(unused)?.let(library::close)
                 send(library.hostMessage(versionName(), systemLanguage()))
                 send(library.themeMessage)
                 send(systemSchemeMessage())
@@ -901,13 +827,6 @@ class MainActivity : Activity() {
         const val PLACES_FILE = "places.txt"
         const val COPY_FOLDER = "copies"
         const val PORT_MESSAGE = "leanbook-port"
-
-        /** Files the app answers itself, for android-host.js. */
-        const val START_SCRIPT = "android-start.js"
-        const val CONNECT_SCRIPT = "android-connect.js"
-
-        /** How long the start script waits for a book that is still being opened. */
-        const val START_WAIT_MS = 300L
 
         /** The core's limit for one book (core/Limits.h). */
         const val MAXIMUM_BOOK_BYTES = 2L * 1024 * 1024 * 1024

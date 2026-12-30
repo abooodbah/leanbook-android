@@ -15,12 +15,11 @@ class ReaderAssetsTest {
     private val androidLines = listOf(
         """    <link rel="stylesheet" href="/android.css" />""",
         """    <script src="/android-host.js" defer></script>""",
-        """    <script src="/android-start.js" defer></script>""",
     )
 
-    /** reader.html is the desktop's with three lines added and nothing else changed. */
+    /** reader.html is the desktop's with two lines added and nothing else changed. */
     @Test
-    fun thePageIsTheDesktopsWithThreeAndroidLines() {
+    fun thePageIsTheDesktopsWithTwoAndroidLines() {
         val lines = page.split("\n")
         androidLines.forEach { assertEquals(it, 1, lines.count { line -> line == it }) }
         val desktop = lines.filter { it !in androidLines }.joinToString("\n")
@@ -29,11 +28,11 @@ class ReaderAssetsTest {
         assertEquals(recorded, sha256(desktop.toByteArray()))
     }
 
-    /** The bridge must exist when reader.js starts, and the start script needs the reader listening. */
+    /** The Android files load before the reader: the bridge must exist when reader.js starts. */
     @Test
     fun theBridgeLoadsBeforeTheReader() {
         val scripts = Regex("""<script src="/([^"]+)" defer></script>""").findAll(page).map { it.groupValues[1] }.toList()
-        assertEquals(listOf("android-host.js", "text.js", "find.js", "reader.js", "android-start.js"), scripts)
+        assertEquals(listOf("android-host.js", "text.js", "find.js", "reader.js"), scripts)
         val styles = Regex("""<link rel="stylesheet" href="/([^"]+)" />""").findAll(page).map { it.groupValues[1] }.toList()
         assertEquals(listOf("reader.css", "android.css"), styles)
     }
