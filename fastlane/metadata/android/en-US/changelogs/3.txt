@@ -1,0 +1,1 @@
+You can now bookmark places in a book and go back to them from the Contents sheet. The interface is also in Russian. Tap the dot in the top bar to change the theme. Find is faster, and faults with vertical text are fixed.

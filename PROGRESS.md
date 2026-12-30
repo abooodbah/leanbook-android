@@ -47,10 +47,8 @@ CI is green. Branch names start with `book/`.
 
 ## In progress
 
-Bookmarks, the Russian interface and a faster Find, on a branch that is not
-merged. The desktop files are pinned to a desktop commit with no tag. Once
-the desktop release is tagged, run `scripts/update-core.sh` on the tag and
-update `docs/ORIGIN.md`.
+Version 0.2.0: the version pull request. The desktop files are pinned to
+desktop tag `v0.3.0`.
 
 ## Remaining
 
@@ -58,6 +56,22 @@ The owner tags and releases 0.1.0 (below), if this session could not.
 Then the pull request from branch `book/download`, which offers the
 download in the README and on the site, can be merged. It stays open until
 the release exists.
+
+## Tag and release 0.2.0
+
+Version 0.2.0 adds bookmarks and a Russian interface (see `CHANGELOG.md`).
+The tag goes on the merge commit of the version pull request:
+
+```sh
+git fetch origin
+git tag -a v0.2.0 -m "LeanBook for Android 0.2.0" origin/main
+git push origin v0.2.0
+gh release create v0.2.0 --repo abooodbah/leanbook-android --verify-tag --prerelease \
+  --title "LeanBook for Android 0.2.0" --notes-file docs/releases/v0.2.0.md
+gh workflow run release.yml --repo abooodbah/leanbook-android -f tag=v0.2.0
+```
+
+After the release, point the README and the site at v0.2.0.
 
 ## Tag and release 0.1.1
 
