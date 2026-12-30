@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Simplified Chinese and Japanese (docs/SPEC.md section 6) on a small
+ * Simplified Chinese, Japanese and Russian (docs/SPEC.md section 6) on a small
  * phone: at 320 dp every control and label of the reader, the Contents
  * sheet, the settings sheet and the screen with no book is on screen, and
  * none is cut off. The emulators run in English.
@@ -37,6 +37,9 @@ class LanguageTest {
     fun japaneseFitsASmallPhone() = fitsASmallPhone("ja")
 
     @Test
+    fun russianFitsASmallPhone() = fitsASmallPhone("ru")
+
+    @Test
     fun englishFitsASmallPhone() = fitsASmallPhone("en")
 
     @Test
@@ -53,6 +56,12 @@ class LanguageTest {
         Reader.open("small.epub").use { scenario ->
             Reader.waitForBook(scenario)
             assertEquals("ja", Reader.js(scenario, "document.documentElement.lang"))
+        }
+        setAppLanguage(LocaleList.forLanguageTags("ru-RU"))
+        Reader.open("small.epub").use { scenario ->
+            Reader.waitForBook(scenario)
+            assertEquals("ru", Reader.js(scenario, "document.documentElement.lang"))
+            assertEquals("Содержание", Reader.js(scenario, "document.getElementById('contentsButton').getAttribute('aria-label')"))
         }
         setAppLanguage(LocaleList.forLanguageTags("zh-TW"))
         Reader.open("small.epub").use { scenario ->
