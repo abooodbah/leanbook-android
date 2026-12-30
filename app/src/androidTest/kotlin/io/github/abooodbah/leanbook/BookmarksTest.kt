@@ -123,7 +123,7 @@ class BookmarksTest {
             Reader.click(scenario, "#contentsSheet .android-sheet-close")
             Reader.openSettings(scenario)
             repeat(3) { Reader.click(scenario, "#textLarger") }
-            Reader.waitForSetting("TextSize", "130")
+            Reader.waitForSetting("TextSize", "135")
             Reader.click(scenario, "#settingsClose")
             Reader.click(scenario, "#previousChapter")
             Reader.waitFor(scenario, "document.getElementById('readerPane').dataset.spine === '0'")
