@@ -1,4 +1,4 @@
-# Written by scripts/update-core.sh from desktop LeanBook commit cced9da7f050bb69e3e8a93a5cd5819214b40410
+# Written by scripts/update-core.sh from desktop LeanBook commit e676f948008339961e8c7bed4db8b793db03480a
 # The desktop's reader.html, before the two Android lines: 6195cbd6c3031b964e76b183a94a22896442a13acbb607260d703642a3e76f21
 39d2ee558be97fe64d89b0bc9030831744cb432e0291764b060d560216ece3df  app/src/main/assets/reader/find.js
 08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  app/src/main/assets/reader/fonts/ibm-plex-mono-latin-400-normal.woff2
