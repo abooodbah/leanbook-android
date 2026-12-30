@@ -84,6 +84,9 @@ class LanguageTest {
                 Reader.click(scenario, "#contentsButton")
                 Reader.waitFor(scenario, "!document.getElementById('contentsSheet').hidden")
                 assertEquals("$view view, Contents sheet", "", Reader.js(scenario, cutOff(CONTENTS, "#contentsSheet")))
+                Reader.click(scenario, "#addBookmark")
+                Reader.waitFor(scenario, "document.querySelectorAll('#bookmarksList li').length >= 1")
+                assertEquals("$view view, bookmarks", "", Reader.js(scenario, cutOff(CONTENTS, "#contentsSheet")))
                 Reader.click(scenario, "#contentsSheet .android-sheet-close")
                 Reader.waitFor(scenario, "document.getElementById('contentsSheet').hidden")
 
@@ -126,7 +129,8 @@ class LanguageTest {
     private companion object {
         const val MAIN = "#fileName, #fileMeta, #themeButton, #settingsButton, #openButton, #contentsButton, " +
             "#previousChapter, #nextChapter, #previousPage, #nextPage, #chapterPosition"
-        const val CONTENTS = "#contentsSheet h2, #contentsSheet .android-sheet-close, #findInput, #contentsList a"
+        const val CONTENTS = "#contentsSheet h2, #contentsSheet .android-sheet-close, #findInput, #contentsList a, " +
+            "#showContents, #showBookmarks, #addBookmark, #bookmarksList button, #bookmarksList span"
         const val STATE = "#stateEyebrow, #stateTitle, #stateMessage, #stateOpenButton, " +
             "#fileName, #fileMeta, #themeButton, #settingsButton, #openButton"
         const val SHEET = "#settingsPanel h2, #settingsPanel legend, #settingsPanel label, #settingsPanel label > span, " +

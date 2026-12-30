@@ -36,8 +36,9 @@ object Reader {
     fun openPipe(name: String): ActivityScenario<MainActivity> =
         ActivityScenario.launch(viewIntent(BookProvider.pipe(name)))
 
-    /** Clears the app's saved places and settings, so each test starts the same. */
+    /** Clears the app's saved places, bookmarks and settings, so each test starts the same. */
     fun forgetEverything() {
+        listOf("bookmarks.txt", "bookmarks-damaged.txt").forEach { File(context.noBackupFilesDir, it).delete() }
         File(context.noBackupFilesDir, MainActivity.PLACES_FILE).delete()
         context.getSharedPreferences(MainActivity.PREFERENCES, Activity.MODE_PRIVATE).edit().clear().commit()
     }
