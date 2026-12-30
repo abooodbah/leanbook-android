@@ -25,7 +25,7 @@ case "$shot" in
   ja-320) language=ja density=540 ;;
   ru-320) language=ru density=540 ;;
   # The Language choice, part of the way down the settings sheet.
-  settings-ru-320) tap='759 174' language=ru density=540 swipes=1 swipe='540 1500 540 1000 1500' ;;
+  settings-ru-320) tap='759 174' language=ru density=540 swipes=1 swipe='540 1500 540 650 1500' ;;
   large-text) density=540 font=2.0 ;;
   rtl) book=arabic-rtl.epub size=200 ;;
   sheet-light) tap='977 1545' ;;
