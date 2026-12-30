@@ -7,7 +7,8 @@
 # Run it on a checkout of a desktop release tag (or the commit named in
 # docs/ORIGIN.md), never on desktop main. For a copy of the desktop files
 # that is not a git checkout, give its commit in DESKTOP_COMMIT. The copied
-# files are used unchanged; only android-host.js and android.css are written
+# files are used unchanged; only android-host.js, android-start.js and
+# android.css are written
 # for Android. Review the diff, update docs/ORIGIN.md, then run the tests.
 set -eu
 
@@ -20,16 +21,17 @@ tests="$here/native-tests/desktop"
 
 # The reader page: the desktop's files and the pinned fonts from its
 # node_modules (run "npm ci" in the desktop checkout first). reader.html gets
-# two lines, after reader.css and before text.js, for the Android files;
-# nothing else changes.
+# three lines, after reader.css, before text.js and after reader.js, for the
+# Android files; nothing else changes.
 rm -rf "$assets/fonts"
 mkdir -p "$assets/fonts"
 cp "$desktop/assets/reader.css" "$desktop/assets/reader.js" "$desktop/assets/find.js" \
   "$desktop/assets/text.js" "$assets/"
 sed -e 's#^\(    <link rel="stylesheet" href="/reader.css" />\)$#\1\n    <link rel="stylesheet" href="/android.css" />#' \
   -e 's#^\(    <script src="/text.js" defer></script>\)$#    <script src="/android-host.js" defer></script>\n\1#' \
+  -e 's#^\(    <script src="/reader.js" defer></script>\)$#\1\n    <script src="/android-start.js" defer></script>#' \
   "$desktop/assets/reader.html" > "$assets/reader.html"
-test "$(grep -c 'android' "$assets/reader.html")" = 2
+test "$(grep -c 'android' "$assets/reader.html")" = 3
 for font in ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2 \
   ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2 \
   ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2 \
@@ -68,9 +70,9 @@ cp "$desktop/tools/inspect/main.cpp" "$tests/inspect/"
 cd "$here"
 {
   echo "# Written by scripts/update-core.sh from desktop LeanBook commit ${DESKTOP_COMMIT:-$(git -C "$desktop" rev-parse HEAD)}"
-  echo "# The desktop's reader.html, before the two Android lines: $(sha256sum "$desktop/assets/reader.html" | cut -d' ' -f1)"
+  echo "# The desktop's reader.html, before the three Android lines: $(sha256sum "$desktop/assets/reader.html" | cut -d' ' -f1)"
   find app/src/main/assets/reader app/src/main/cpp/core app/src/main/cpp/miniz \
     app/src/main/cpp/pugixml native-tests/desktop -type f \
-    ! -name android-host.js ! -name android.css | LC_ALL=C sort | xargs sha256sum
+    ! -name android-host.js ! -name android-start.js ! -name android.css | LC_ALL=C sort | xargs sha256sum
 } > third_party/desktop-files.sha256
 echo "Updated. Review the diff, then run the tests."

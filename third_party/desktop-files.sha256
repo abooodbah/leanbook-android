@@ -1,5 +1,5 @@
 # Written by scripts/update-core.sh from desktop LeanBook commit 3af074b4672e95183fa3b4f90339b39a65c9e754
-# The desktop's reader.html, before the two Android lines: 6195cbd6c3031b964e76b183a94a22896442a13acbb607260d703642a3e76f21
+# The desktop's reader.html, before the three Android lines: 6195cbd6c3031b964e76b183a94a22896442a13acbb607260d703642a3e76f21
 39d2ee558be97fe64d89b0bc9030831744cb432e0291764b060d560216ece3df  app/src/main/assets/reader/find.js
 08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  app/src/main/assets/reader/fonts/ibm-plex-mono-latin-400-normal.woff2
 3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-400-normal.woff2
@@ -7,7 +7,7 @@
 8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f  app/src/main/assets/reader/fonts/ibm-plex-sans-latin-600-normal.woff2
 e279e4f8baa0d4634d98868092f2198ae0dcd9e142c935822c385b9843352a9b  app/src/main/assets/reader/fonts/ibm-plex-serif-latin-600-normal.woff2
 837c7355c0822b6b2e934ed9a4d3b0e21bac622ed41319d5c909425f5552c81e  app/src/main/assets/reader/reader.css
-2910349e71eb1a8c3aa486d7a7b6a16ded0f8106ef2b32c45080c2df2e86d91d  app/src/main/assets/reader/reader.html
+157ef91151959383a99509f381e8ac0cbdc62081163fec890d26237932a00fd8  app/src/main/assets/reader/reader.html
 8eeda3fc31ce41d67d67dd8991960f03a1a59c198e23e93220144571b71d1454  app/src/main/assets/reader/reader.js
 6605fec999d43c7d541729e1b25eab8ec61a720158bcd1824f8010b24af2c518  app/src/main/assets/reader/text.js
 b04abd33518c88caab168cec16a996771b4873a719a8030031655563d32792fa  app/src/main/cpp/core/Bookmarks.cpp

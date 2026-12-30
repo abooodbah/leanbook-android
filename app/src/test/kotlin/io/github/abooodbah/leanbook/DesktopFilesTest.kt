@@ -64,6 +64,6 @@ class DesktopFilesTest {
             "app/src/main/cpp/pugixml",
             "native-tests/desktop",
         )
-        val ANDROID_FILES = setOf("android-host.js", "android.css")
+        val ANDROID_FILES = setOf("android-host.js", "android-start.js", "android.css")
     }
 }

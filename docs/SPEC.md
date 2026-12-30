@@ -34,9 +34,17 @@ accounts.
   opens the file, hands it to the core, answers the reader page's requests,
   and passes messages between the page and the core.
 - **Reader** (`app/src/main/assets/reader`): the desktop's reader files,
-  unchanged, plus two Android files: `android-host.js` (the bridge, the
-  sheets and touch) and `android.css` (the phone layout). `reader.html` gets
-  one `<link>` and one `<script>` line for them, and nothing else.
+  unchanged, plus three Android files: `android-host.js` (the bridge, the
+  sheets and touch), `android-start.js` (below) and `android.css` (the phone
+  layout). `reader.html` gets one line for each, and nothing else.
+- **Start.** The page and the app talk through a message port, which a page
+  can only be given once it runs. So that the first chapter does not wait
+  for it, the page's last script, `android-start.js`, is answered by the app
+  with the first messages in it: the host, the theme, the settings and the
+  book. If the book is still being opened, the answer waits for at most 300
+  ms, and then says nothing; the page gets the same messages through the
+  port instead. The page asks for its port by asking for
+  `/android-connect.js`, which is empty.
 
 ## 3. Origins and requests
 

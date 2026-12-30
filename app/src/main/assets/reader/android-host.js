@@ -158,9 +158,12 @@
     } catch (_error) {
       return;
     }
-    if (!message || typeof message !== "object") {
-      return;
+    if (message && typeof message === "object") {
+      deliver(message);
     }
+  }
+
+  function deliver(message) {
     if (message.type === "systemScheme") {
       setSystemDark(message.dark === true);
     } else if (message.type === "androidBack") {
@@ -173,8 +176,29 @@
     }
   }
 
-  // The app posts exactly one port, right after the page loads, before any
-  // book is shown, and a later message cannot replace it. Chapters run no
+  // The start of a book without a wait for the port, which comes only once
+  // the page has loaded. The page asks for android-start.js last, and the
+  // app answers it with the messages it otherwise sends after "ready", or
+  // with null when the book is not open yet. The reader has just posted
+  // "ready", which waits in the queue; "started" takes its place, so that
+  // the app does not send the same again. Then the page asks for its port.
+  window.leanBookStart = function (messages) {
+    delete window.leanBookStart;
+    var ready = queue.findIndex(function (text) {
+      return JSON.parse(text).type === "ready";
+    });
+    if (port || ready < 0 || !Array.isArray(messages)) {
+      return;
+    }
+    queue[ready] = JSON.stringify({ type: "started" });
+    messages.forEach(deliver);
+    var connect = document.createElement("script");
+    connect.src = "/android-connect.js";
+    document.head.appendChild(connect);
+  };
+
+  // The app posts exactly one port, when the page asks for it or right after
+  // the page loads, and a later message cannot replace it. Chapters run no
   // scripts (the core's policy and the frame's sandbox), so nothing else
   // can post here.
   window.addEventListener("message", function (event) {

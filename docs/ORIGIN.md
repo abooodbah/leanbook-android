@@ -17,7 +17,7 @@ commit. `DesktopFilesTest` fails when a copied file differs from its sum.
 | Here | Desktop |
 | --- | --- |
 | `app/src/main/assets/reader/text.js`, `reader.css`, `reader.js`, `find.js` | `assets/` |
-| `app/src/main/assets/reader/reader.html` | `assets/reader.html`, with two lines added: `android.css` and `android-host.js`. The sums file records the desktop's own file before the change, and `ReaderAssetsTest` checks that only those two lines differ |
+| `app/src/main/assets/reader/reader.html` | `assets/reader.html`, with three lines added: `android.css`, `android-host.js` and `android-start.js`. The sums file records the desktop's own file before the change, and `ReaderAssetsTest` checks that only those three lines differ |
 | `app/src/main/assets/reader/fonts/` | the five IBM Plex `.woff2` files the desktop installs from `@fontsource` 5.3.0 (`npm ci`) |
 | `app/src/main/assets/THIRD_PARTY_NOTICES.md` | a copy of this repository's `THIRD_PARTY_NOTICES.md`, so the notices ship in the app |
 | `app/src/main/cpp/core/` | `src/core/*.cpp`, `*.h` |
