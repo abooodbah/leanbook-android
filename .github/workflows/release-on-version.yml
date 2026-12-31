@@ -1,0 +1,29 @@
+name: Release on version change
+
+# A merge to main that changes the version in app/build.gradle.kts releases it. It
+# needs docs/releases/vX.Y.Z.md and play/whats-new.json in the same merge.
+# The steps are shared: abooodbah/abooodbah.github.io, release-on-version.yml.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release-on-version
+
+jobs:
+  release:
+    uses: abooodbah/abooodbah.github.io/.github/workflows/release-on-version.yml@main
+    secrets: inherit
+    with:
+      version_file: "app/build.gradle.kts"
+      build: "release.yml"
+      draft_first: true
+      prerelease: true
+      whats_new: "play/whats-new.json"
+      publish: "play-bundle.yml upload=true"

@@ -10,9 +10,6 @@ name: Play bundle
 # artifact for 7 days; it is not attached to the public release.
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       tag:
