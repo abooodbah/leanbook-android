@@ -3,19 +3,29 @@ name: Play bundle
 # Builds the release bundle signed with the maintainer's upload key, for
 # upload to Google Play. The key and its password come from repository
 # secrets (UPLOAD_KEYSTORE_BASE64, UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS);
-# secrets are not given to workflows started from forks. Run it by hand from
+# secrets are not given to workflows started from forks. A release tag also
+# releases it to the closed test, with the notes in play/whats-new.json on main
+# (no key is stored: GitHub signs in to Google as itself). Or run it by hand from
 # the Actions tab or the API with a tag. The bundle is kept as a workflow
 # artifact for 7 days; it is not attached to the public release.
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       tag:
         description: Release tag, for example v0.1.0
         required: true
+      upload:
+        description: Also release it to the closed test on Google Play
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   bundle:
@@ -26,7 +36,7 @@ jobs:
       - name: Check out the tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ inputs.tag || github.ref_name }}
 
       - name: Install JDK 17
         uses: actions/setup-java@v5
@@ -66,7 +76,7 @@ jobs:
 
       - name: Name and hash
         env:
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           version="${TAG#v}"
           mkdir -p play
@@ -78,9 +88,56 @@ jobs:
       - name: Keep the bundle
         uses: actions/upload-artifact@v7
         with:
-          name: LeanBook-${{ inputs.tag }}-play
+          name: LeanBook-${{ inputs.tag || github.ref_name }}-play
           path: play/
           retention-days: 7
+
+      - name: Take the release notes from main
+        if: github.event_name == 'push' || inputs.upload
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: notes
+          sparse-checkout: play
+
+      - name: Sign in to Google
+        if: github.event_name == 'push' || inputs.upload
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/754286348987/locations/global/workloadIdentityPools/github/providers/github
+          service_account: play-publisher@lean-apps-releases.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: Release to the closed test
+        if: github.event_name == 'push' || inputs.upload
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          PACKAGE: io.github.abooodbah.leanbook
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          notes=notes/play/whats-new.json
+          if [ "$(jq -r .version "$notes")" != "$version" ]; then
+            echo "play/whats-new.json on main is not for $version"; exit 1
+          fi
+          api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE"
+          upload="https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PACKAGE"
+          call() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" "$@" -o reply.json || { cat reply.json; exit 1; }; }
+
+          call -X POST -H 'Content-Type: application/json' -d '{}' "$api/edits"
+          edit=$(jq -r .id reply.json)
+          call -X POST -H 'Content-Type: application/octet-stream' --data-binary "@play/LeanBook-$version-play.aab" \
+            "$upload/edits/$edit/bundles?uploadType=media"
+          code=$(jq -r .versionCode reply.json)
+          body=$(jq --arg code "$code" --arg name "$version" \
+            '{track: "alpha", releases: [{name: $name, status: "completed", versionCodes: [$code],
+              releaseNotes: [.notes | to_entries[] | {language: .key, text: .value}]}]}' "$notes")
+          call -X PUT -H 'Content-Type: application/json' -d "$body" "$api/edits/$edit/tracks/alpha"
+          call -X POST -H 'Content-Length: 0' "$api/edits/$edit:commit"
+          echo "Released $version (version code $code) to the closed test."
 
       - name: Remove the key
         if: always()
